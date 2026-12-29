@@ -79,6 +79,11 @@ func checkpoint(index: int,label: String) -> void:
 	if index < 9:
 		check(view.heading.text == "关卡完成" and not "全部章节" in view._subtitle.text,"partial progress is not the ending")
 		check(view.buttons.next.visible and view.buttons.next.has_focus(),"next retained for unplayed successor")
+		if index in [2,3,4]:
+			var presenter = shell.adapter.level.presenter
+			check(not presenter.get_node("EndpointPair").is_visible_in_tree(), "hide pair behind result")
+			for mark in presenter.link_markers:
+				check(not mark.node.is_visible_in_tree(), "hide endpoint behind result")
 		if index in [4,5,8]: await capture("partial_"+str(index))
 		return
 	check(view.heading.text == "旅程完成" and "全部章节" in view._subtitle.text and "10 / 10" in view._subtitle.text,

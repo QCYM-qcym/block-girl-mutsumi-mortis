@@ -24,9 +24,8 @@ func run() -> void:
 		initial = state()
 		var p = level.presenter
 		fonts = [p.link_markers[0].node.font,p.link_markers[1].node.font]
-		pair = Pair.new()
-		p.add_child(pair)
-		pair.bind(p)
+		pair = p.get_node("EndpointPair")
+		check(pair is Pair, "production endpoint pair")
 		await sample("spawn")
 		var prefix: Array = {"L03":[KEY_D,KEY_D,KEY_D],"L04":[KEY_W,KEY_A,KEY_SPACE,KEY_W,KEY_W,KEY_D,KEY_D,KEY_D],"L05":[KEY_W,KEY_W,KEY_SPACE,KEY_W,KEY_D,KEY_SPACE,KEY_W,KEY_W,KEY_D,KEY_D,KEY_SPACE]}[tag]
 		for key in prefix: await tap(key)
@@ -40,9 +39,12 @@ func run() -> void:
 		await settle()
 		check(state().link,"connected")
 		await sample("east")
-		pair.set_active(false)
-		check(not pair.visible,"decoration off")
-		pair.set_active(true)
+		shell.pause_game()
+		await process_frame
+		check(not pair.visible and not p.link_markers[0].node.visible and not p.link_markers[1].node.visible,"pause hides annotations")
+		shell.resume_game()
+		await process_frame
+		check(pair.visible and pair._marks.size()==1, "resume restores connected pair")
 		await tap(KEY_W)
 		check(level.mover.cell==level.content.link_b,"crossed")
 		await sample("crossed")

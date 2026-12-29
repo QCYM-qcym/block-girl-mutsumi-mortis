@@ -1,6 +1,8 @@
 extends "res://game/levels/mutsumi/batch_01/l01_3d/presenter.gd"
 ## Layout varies; accepted roll, camera, shift and materials remain inherited.
 const Tokens = preload("res://game/shell/visual_01/tokens.gd")
+const EndpointPair = preload("res://game/levels/mutsumi/batch_01/levels_3d/endpoint_pair.gd")
+var _pair: EndpointPair
 var link_markers: Array[Dictionary] = []
 var _annotations_enabled := true
 
@@ -8,6 +10,7 @@ func set_annotations_enabled(enabled: bool) -> void:
 	_annotations_enabled = enabled
 	for row in link_markers:
 		row.node.visible = enabled and graph.can_stand(row.anchor.node, mover.world)
+	if _pair: _pair.set_active(enabled)
 
 func _build_assets() -> void:
 	actor = Node3D.new()
@@ -55,6 +58,10 @@ func _build_assets() -> void:
 			# The EAST edge positions coincide; stagger only the readout height.
 			link_markers.append({"anchor": anchor, "node": label,
 				"lift": 1.4 + 0.5 * link_markers.size()})
+		_pair = EndpointPair.new()
+		_pair.name = "EndpointPair"
+		add_child(_pair)
+		_pair.bind(self)
 
 func _update_mechanisms() -> void:
 	for world in 2:
