@@ -4,6 +4,8 @@ signal presentation_world_selected(layer: int)
 const Palette = preload("res://game/shell/visual_02/palette.gd")
 const MenuRow = preload("res://game/shell/visual_02/menu_row.gd")
 const Backdrop = preload("res://game/shell/visual_02/character_backdrop.gd")
+const Chapters = preload("res://game/shell/visual_02/chapter_catalog.gd")
+const ChapterProgress = preload("res://game/shell/visual_02/chapter_progress.gd")
 var backdrop
 var world_buttons: Array[Button] = []
 var _menu_veil: TextureRect
@@ -13,8 +15,75 @@ var _contrast := false
 var _reduced_motion := false
 var _settings_overlay := false
 
+func show_screen(name: String, data: Dictionary = {}) -> void:
+	super.show_screen(name,data)
+	if name == "select":
+		var index := 0
+		for group in Chapters.groups(data):
+			var header := ChapterProgress.new()
+			header.title = group.title
+			header.completed = group.completed
+			header.total = group.total
+			header.set_meta("chapter_header",true)
+			header.set_meta("completed",group.completed)
+			header.set_meta("total",group.total)
+			body.add_child(header)
+			body.move_child(header,index)
+			_rows.append({"node":header,"height":74.0})
+			index += group.entries.size()+1
+		for entry in data.get("entries",[]):
+			var item = buttons["level:"+str(entry.id)]
+			var state := Chapters.row_state(entry,data)
+			item.detail = state.detail
+			item.completed = state.completed
+			item.recent = state.recent
+			item.unavailable = state.unavailable
+			item.tooltip_text = str(entry.title)+"\n"+str(state.detail)
+		_subtitle.text = "已完成关卡可重访 · 从上次位置接续旅程"
+	elif name == "main":
+		var recent := Chapters.recent_entry(data)
+		if not recent.is_empty():
+			buttons.continue.detail = "上次 · "+str(recent.title)
+			buttons.continue.tooltip_text = buttons.continue.text+"\n从「"+str(recent.title)+"」起点继续"
+	elif name == "complete":
+		var next := Chapters.next_entry(data)
+		if not next.is_empty() and data.get("has_next",false):
+			buttons.next.detail = ("第二章 · " if Chapters.chapter_key(next) == "spatial_01" else "第一章 · ")+str(next.title)
+			buttons.next.tooltip_text = buttons.next.text+"\n"+buttons.next.detail
+		if Chapters.is_final(data):
+			heading.text = "旅程完成"
+			buttons.next.display_text = "终章 · 已抵达"
+			buttons.select.display_text = "回望旅程"
+			buttons.select.detail = "重访已完成的关卡"
+			buttons.select.tooltip_text = "回望旅程 · 返回关卡选择"
+			_subtitle.text = str(data.get("title",""))+"\n"+("旅程进度已保存" if data.get("saved",false) else "进度尚未保存，请重试保存")
+		elif not data.get("has_next",false):
+			buttons.next.display_text = "暂无可前往的下一关"
+	_layout()
+
+func _focus_initial(preferred: String) -> void:
+	if screen == "select" and preferred.is_empty():
+		var recent := Chapters.recent_entry(_data)
+		var id := "level:"+str(recent.get("id",""))
+		if buttons.has(id) and not buttons[id].disabled:
+			buttons[id].grab_focus()
+			_select_scroll.ensure_control_visible(buttons[id])
+			return
+	super._focus_initial(preferred)
+
 func _ready() -> void:
 	super._ready()
+	# Keep the approved pause action/hit target contract, but carry light ink
+	# on a local dark glass surface without modifying the frozen legacy Row.
+	var original_pause := pause_button
+	root.remove_child(original_pause)
+	original_pause.queue_free()
+	pause_button = MenuRow.new()
+	pause_button.text = "暂停  [Esc]"
+	pause_button.display_text = "暂停  Esc"
+	pause_button.glyph = Tokens.icon("pause")
+	pause_button.pressed.connect(func(): action_requested.emit("pause",""))
+	root.add_child(pause_button)
 	backdrop = Backdrop.new()
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(backdrop)
@@ -86,6 +155,7 @@ func set_accessibility(value: Dictionary) -> void:
 	_reduced_motion = bool(value.get("reduced_motion", false))
 	if root: root.theme = Palette.theme(_world_layer, _contrast)
 	if backdrop: backdrop.set_reduced_motion(_reduced_motion)
+	pause_button.set_reduced_motion(_reduced_motion)
 	for row in _rows:
 		if row.node.has_method("set_reduced_motion"): row.node.set_reduced_motion(_reduced_motion)
 	_layout()
@@ -140,7 +210,9 @@ func _layout() -> void:
 	if screen == "main":
 		_identity.text = "方块少女"
 		heading.text = "若叶睦"
-		_subtitle.text = "存档只读，暂不能开始新游戏" if not _data.get("writable", true) else ""
+		_subtitle.text = Chapters.summary(_data)
+		if not _data.get("writable",true):
+			_subtitle.text += ("\n" if not _subtitle.text.is_empty() else "")+"存档只读，暂不能开始新游戏"
 	_identity.position = Vector2(28, 76)
 	_identity.size = Vector2(width - 56, 30)
 	_identity.add_theme_font_size_override("font_size", 18)
@@ -163,6 +235,8 @@ func _layout() -> void:
 	_subtitle.size = Vector2(width - 56, 80)
 	_subtitle.add_theme_font_size_override("font_size", 16)
 	var body_top := 250.0 if screen == "main" else 196.0
+	if screen == "main" and not _subtitle.text.is_empty():
+		body_top = maxf(body_top,_subtitle.position.y+_text_height(_subtitle,width-56)+16)
 	var available := Rect2(24, body_top, width - 48, maxf(80, area.y - body_top - 112))
 	var scroll := screen in ["select", "complete", "settings"]
 	_select_scroll.visible = scroll
@@ -180,7 +254,8 @@ func _layout() -> void:
 		var node: Control = row.node
 		if node.has_method("configure"): node.configure(unit)
 		if node.has_method("set_palette"): node.set_palette(colors)
-		node.custom_minimum_size.y = 78 if node is MenuRow and node.catalog_row else 56 if screen == "main" else 64
+		var row_height := 78 if node is MenuRow and node.catalog_row else 74 if node is ChapterProgress else 72 if node is MenuRow and not node.detail.is_empty() else 56 if screen == "main" else 64
+		node.custom_minimum_size.y = row_height*(1.0 if node is ChapterProgress else maxf(1.0,unit))
 	for item in _sliders_rows:
 		item.row.custom_minimum_size.y = 80
 		item.label.position = Vector2(8, 0)
@@ -202,9 +277,13 @@ func _layout() -> void:
 	status.size = Vector2(width - 48, 72)
 	status.add_theme_font_size_override("font_size", 16)
 	status.visible = not status.text.is_empty() and not _settings_overlay
-	pause_button.position = Vector2(area.x - 208, 24)
-	pause_button.size = Vector2(184, 48)
+	pause_button.position = Vector2(area.x - 164, 20)
+	pause_button.size = Vector2(144, 44)
 	pause_button.configure(0.7)
+	var pause_colors := Palette.colors(1,_contrast)
+	pause_colors.face = Color(0.035,0.055,0.085,0.97 if _contrast else 0.86)
+	if pause_button.has_method("set_palette"): pause_button.set_palette(pause_colors)
+	_pause_surface.color = pause_colors.face
 	_pause_surface.position = pause_button.position
 	_pause_surface.size = pause_button.size
 	if backdrop:
