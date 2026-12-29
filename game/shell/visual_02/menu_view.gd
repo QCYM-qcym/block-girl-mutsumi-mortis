@@ -18,19 +18,7 @@ var _settings_overlay := false
 func show_screen(name: String, data: Dictionary = {}) -> void:
 	super.show_screen(name,data)
 	if name == "select":
-		var index := 0
-		for group in Chapters.groups(data):
-			var header := ChapterProgress.new()
-			header.title = group.title
-			header.completed = group.completed
-			header.total = group.total
-			header.set_meta("chapter_header",true)
-			header.set_meta("completed",group.completed)
-			header.set_meta("total",group.total)
-			body.add_child(header)
-			body.move_child(header,index)
-			_rows.append({"node":header,"height":74.0})
-			index += group.entries.size()+1
+		_add_chapter_progress(data,false)
 		for entry in data.get("entries",[]):
 			var item = buttons["level:"+str(entry.id)]
 			var state := Chapters.row_state(entry,data)
@@ -46,20 +34,48 @@ func show_screen(name: String, data: Dictionary = {}) -> void:
 			buttons.continue.detail = str(recent.title)+" · 起点"
 			buttons.continue.tooltip_text = buttons.continue.text+"\n从「"+str(recent.title)+"」的起点开始"
 	elif name == "complete":
-		var next := Chapters.next_entry(data)
-		if not next.is_empty() and data.get("has_next",false):
-			buttons.next.detail = ("第二章 · " if Chapters.chapter_key(next) == "spatial_01" else "第一章 · ")+str(next.title)
-			buttons.next.tooltip_text = buttons.next.text+"\n"+buttons.next.detail
-		if Chapters.is_final(data):
-			heading.text = "旅程完成"
-			buttons.next.display_text = "终章 · 已抵达"
-			buttons.select.display_text = "回望旅程"
-			buttons.select.detail = "重访已完成的关卡"
-			buttons.select.tooltip_text = "回望旅程 · 返回关卡选择"
-			_subtitle.text = str(data.get("title",""))+"\n"+("旅程进度已保存" if data.get("saved",false) else "进度尚未保存，请重试保存")
-		elif not data.get("has_next",false):
-			buttons.next.display_text = "暂无可前往的下一关"
+		_present_completion(data)
 	_layout()
+
+func _add_chapter_progress(data: Dictionary, compact: bool) -> void:
+	var index := 0
+	for group in Chapters.groups(data):
+		var header := ChapterProgress.new()
+		header.compact = compact
+		header.title = group.title
+		header.completed = group.completed
+		header.total = group.total
+		header.set_meta("chapter_header",true)
+		header.set_meta("completed",group.completed)
+		header.set_meta("total",group.total)
+		body.add_child(header)
+		body.move_child(header,index)
+		_rows.append({"node":header,"height":header.custom_minimum_size.y})
+		index += 1 if compact else group.entries.size()+1
+
+func _present_completion(data: Dictionary) -> void:
+	# Keep the inherited ID and has_next gate. A disabled successor has no
+	# visible row, hit target or focus stop.
+	buttons.next.visible = not buttons.next.disabled
+	var next := Chapters.next_entry(data)
+	if buttons.next.visible and not next.is_empty():
+		if next.id in data.get("completed",[]):
+			buttons.next.display_text = "重玩下一关"
+		buttons.next.detail = ("第二章 · " if Chapters.chapter_key(next) == "spatial_01" else "第一章 · ")+str(next.title)
+		buttons.next.tooltip_text = buttons.next.display_text+"\n"+buttons.next.detail
+	var progress := Chapters.completion_status(data)
+	if progress.is_empty(): return
+	# The controller supplies post-Goal progress, never a first-clear event.
+	var saved := "进度已保存" if data.get("saved",false) else "进度尚未保存，请重试保存"
+	_subtitle.text = str(data.get("title",""))+"\n"+progress+"\n"+saved
+	if Chapters.is_final(data) and buttons.next.disabled:
+		heading.text = "旅程完成"
+		_add_chapter_progress(data,true)
+		buttons.select.display_text = "回看关卡进度"
+		buttons.select.detail = "选择任意关卡重玩"
+		buttons.select.tooltip_text = "返回关卡选择，查看进度或重玩"
+		buttons.replay.display_text = "重玩本关"
+		buttons.replay.tooltip_text = "重玩本关  [R]"
 
 func _focus_initial(preferred: String) -> void:
 	# At boot the Host adds the floating shortcut after the first menu build.
@@ -70,19 +86,29 @@ func _focus_initial(preferred: String) -> void:
 		if buttons.has(id) and not buttons[id].disabled:
 			var item: Control = buttons[id]
 			item.grab_focus()
-			# Wait for the new VBox rows and ScrollContainer to finish sorting.
-			await get_tree().process_frame
-			if not is_instance_valid(item) or not item.has_focus(): return
-			if item.get_index() > 0:
-				var previous := body.get_child(item.get_index()-1)
-				if previous is ChapterProgress:
-					_select_scroll.ensure_control_visible(previous)
-			_select_scroll.ensure_control_visible(item)
+			_reveal_level(item)
 			return
 	super._focus_initial(preferred)
 
+func _keep_review_focus() -> void:
+	if screen != "select" or _settings_overlay or Chapters.completion_status(_data).is_empty(): return
+	var item := get_viewport().gui_get_focus_owner()
+	if item is MenuRow and item.catalog_row and item.get_parent() == body:
+		_reveal_level(item)
+
+func _reveal_level(item: Control) -> void:
+	# Wait for the VBox rows and ScrollContainer to finish sorting.
+	await get_tree().process_frame
+	if not is_instance_valid(item) or not item.has_focus(): return
+	if item.get_index() > 0:
+		var previous := body.get_child(item.get_index()-1)
+		if previous is ChapterProgress:
+			_select_scroll.ensure_control_visible(previous)
+	_select_scroll.ensure_control_visible(item)
+
 func _ready() -> void:
 	super._ready()
+	get_viewport().size_changed.connect(_keep_review_focus)
 	# Keep the approved pause action/hit target contract, but carry light ink
 	# on a local dark glass surface without modifying the frozen legacy Row.
 	var original_pause := pause_button
@@ -277,12 +303,23 @@ func _layout() -> void:
 		body.position = available.position
 		body.size = available.size
 	body.add_theme_constant_override("separation", 6 if screen == "main" else 10)
+	# With the final level focused, keep its entire five-row chapter in the
+	# smallest review viewport. Retain the normal scale whenever it fits.
+	var level_height := 78.0*maxf(1.0,unit)
+	if screen == "select" and not Chapters.completion_status(_data).is_empty():
+		var count: int = Chapters.CHAPTER_SIZES.spatial_01
+		var gaps := (count-1)*body.get_theme_constant("separation")
+		level_height = clampf(floorf((available.size.y-gaps)/count),70.0,level_height)
 	for row in _rows:
 		var node: Control = row.node
 		if node.has_method("configure"): node.configure(unit)
 		if node.has_method("set_palette"): node.set_palette(colors)
-		var row_height := 78 if node is MenuRow and node.catalog_row else 74 if node is ChapterProgress else 72 if node is MenuRow and not node.detail.is_empty() else 56 if screen == "main" else 64
-		node.custom_minimum_size.y = row_height*(1.0 if node is ChapterProgress else maxf(1.0,unit))
+		if node is ChapterProgress: continue
+		if node is MenuRow and node.catalog_row:
+			node.custom_minimum_size.y = level_height
+			continue
+		var row_height := 72 if node is MenuRow and not node.detail.is_empty() else 56 if screen == "main" else 64
+		node.custom_minimum_size.y = row_height*maxf(1.0,unit)
 	for item in _sliders_rows:
 		item.row.custom_minimum_size.y = 80
 		item.label.position = Vector2(8, 0)
