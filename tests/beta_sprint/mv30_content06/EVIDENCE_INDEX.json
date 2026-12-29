@@ -1,0 +1,286 @@
+{
+  "base": "d2dcf255601622e56879d48a1db09d824a831f1b",
+  "branch": "feat/mv30-content06",
+  "native_engine": "4.7.2.stable.official.ed1daf0bf",
+  "verified_utc": "2026-12-29T18:38:52.3458273Z",
+  "final_hint_checks": 506,
+  "final_routes": [
+    {
+      "goal": true,
+      "id": "mutsumi_l01",
+      "moves": 13,
+      "world": 0
+    },
+    {
+      "goal": true,
+      "id": "mutsumi_l02",
+      "moves": 8,
+      "world": 0
+    },
+    {
+      "goal": true,
+      "id": "mutsumi_l03",
+      "moves": 6,
+      "world": 0
+    },
+    {
+      "goal": true,
+      "id": "mutsumi_l04",
+      "moves": 11,
+      "world": 0
+    },
+    {
+      "goal": true,
+      "id": "mutsumi_l05",
+      "moves": 13,
+      "world": 0
+    }
+  ],
+  "runs": [
+    {
+      "run": "baseline-p01-01",
+      "path": "E:\\godot\\qa\\mv30-content06-baseline-p01-01",
+      "final": false,
+      "pid": 21252,
+      "exit": 0,
+      "timeout": false,
+      "checks": 31,
+      "failure_count": 0,
+      "process_sha256": "5c937eb5e42fa04ef0ca31436f2935eab4e258c5bc302ba061c924cd7e60daf1",
+      "report_sha256": null,
+      "stdout_sha256": "3c943c86fe25ef8b328b45de059fa48d253132623aa18a29a4c66d082a3fd24b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "red-01",
+      "path": "E:\\godot\\qa\\mv30-content06-red-01",
+      "final": false,
+      "pid": 17852,
+      "exit": 1,
+      "timeout": false,
+      "checks": 534,
+      "failure_count": 113,
+      "process_sha256": "825654cfbc7490451e0291190bac91f2da5958e341949491657bec1c8360b718",
+      "report_sha256": "c957fd64c8ccc01b5b5873a2ccae8df33d3a78590eb2834d68694f1ce074321c",
+      "stdout_sha256": "dfc231d1de2abcee6b78ea98422b6d0a485588ec41addac4bd5c1d1e0ae31c15",
+      "stderr_sha256": "dd200dcf938e5c67272032ae56b227498f5b202252df8b2ef33feab4551b5754",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "red-02",
+      "path": "E:\\godot\\qa\\mv30-content06-red-02",
+      "final": false,
+      "pid": 31644,
+      "exit": 1,
+      "timeout": false,
+      "checks": 611,
+      "failure_count": 112,
+      "process_sha256": "1793898216a61c32d69302bf3ffd974342e58069113b31f85f9c78c54b5936ac",
+      "report_sha256": "9539bd3b6284b323cd810271eebe8a3701861f9a723d2a0d25a307ad25e7497a",
+      "stdout_sha256": "1ea4e244d1f3fed80905df3fe9edc006fedde09829c314ba40f2566b71566a54",
+      "stderr_sha256": "a021f66316644ca2fb707ce29c12f0854a9959f04e03311d4c82d6cf86fcd400",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "red-03",
+      "path": "E:\\godot\\qa\\mv30-content06-red-03",
+      "final": false,
+      "pid": 22792,
+      "exit": 1,
+      "timeout": false,
+      "checks": 499,
+      "failure_count": 80,
+      "process_sha256": "a413b7eca3166d0a13280a367e19b59f1135229ffab01d2eef3ba7c71632bc3b",
+      "report_sha256": "d1a63786ca5661edfc3a38f75ad8dc30f6e6ca3fe58621fe17e8d829f035b987",
+      "stdout_sha256": "8d6d4a7908c0e1b231077d5c2fabffcf96e595ca01fe1664a90d6d0986c3c04b",
+      "stderr_sha256": "1ca6d5d277414ed72917da9f4dc8f769611c05044a5140780eea58c788c8a692",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "green-01",
+      "path": "E:\\godot\\qa\\mv30-content06-green-01",
+      "final": false,
+      "pid": 26648,
+      "exit": 0,
+      "timeout": false,
+      "checks": 499,
+      "failure_count": 0,
+      "process_sha256": "406c213b062c9583762f1c83c998f61bc83e135d1cec0339dbe913f555f558b3",
+      "report_sha256": "36da9b4073e833206c15027612ddbbeec7be72946baf00e85014db3360c17791",
+      "stdout_sha256": "9d56ac6e508892b8a66b6820a920efd2e304712457847b1afbf7625657c90107",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "final-p01-01",
+      "path": "E:\\godot\\qa\\mv30-content06-final-p01-01",
+      "final": false,
+      "pid": 26464,
+      "exit": 0,
+      "timeout": false,
+      "checks": 31,
+      "failure_count": 0,
+      "process_sha256": "bb7859cfff071e1c4476723e2e6820c054f26cb19c053d54a8a63d316d0880ae",
+      "report_sha256": null,
+      "stdout_sha256": "3c943c86fe25ef8b328b45de059fa48d253132623aa18a29a4c66d082a3fd24b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "final-batch02-01",
+      "path": "E:\\godot\\qa\\mv30-content06-final-batch02-01",
+      "final": false,
+      "pid": 22236,
+      "exit": 0,
+      "timeout": false,
+      "checks": 45,
+      "failure_count": 0,
+      "process_sha256": "8d653195b98875b98fddccaf2581dbebabdb414af9bd29c69642cdd9870259f8",
+      "report_sha256": "9ed814fad0369f71074f5edacdf9bb88fdb0be4c511c93dc66f6ed487f23af47",
+      "stdout_sha256": "fa64a9f4cc31704eb218c656817261aba6cb2aec45844ac0198518470ed9d081",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "final-hints-02",
+      "path": "E:\\godot\\qa\\mv30-content06-final-hints-02",
+      "final": false,
+      "pid": 32912,
+      "exit": 0,
+      "timeout": false,
+      "checks": 499,
+      "failure_count": 0,
+      "process_sha256": "806d69f483c46b19397063b0c1ddddffc4ae1f322f693d680b6762356dbec421",
+      "report_sha256": "0f0c264c5ec9c56be35df8fc523fe1a9f21235b5346e3e0de497039036f084b7",
+      "stdout_sha256": "9d56ac6e508892b8a66b6820a920efd2e304712457847b1afbf7625657c90107",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "final-p01-02",
+      "path": "E:\\godot\\qa\\mv30-content06-final-p01-02",
+      "final": false,
+      "pid": 20340,
+      "exit": 0,
+      "timeout": false,
+      "checks": 31,
+      "failure_count": 0,
+      "process_sha256": "ba9edbd424c071504b6ec0a1a0e4b4c0576e3f74a2c4c869d723eee20c238ab9",
+      "report_sha256": null,
+      "stdout_sha256": "3c943c86fe25ef8b328b45de059fa48d253132623aa18a29a4c66d082a3fd24b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "final-batch02-02",
+      "path": "E:\\godot\\qa\\mv30-content06-final-batch02-02",
+      "final": false,
+      "pid": 26320,
+      "exit": 0,
+      "timeout": false,
+      "checks": 45,
+      "failure_count": 0,
+      "process_sha256": "20818e0f33541a1fb628930fe22cc427e85646d41bf87c5cf6d31bb5f95eb385",
+      "report_sha256": "192c9f993c5c68c2e2928d13e4aa31efaf8a143ba3921a957807a3e8884585a6",
+      "stdout_sha256": "fa64a9f4cc31704eb218c656817261aba6cb2aec45844ac0198518470ed9d081",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "review-red-01",
+      "path": "E:\\godot\\qa\\mv30-content06-review-red-01",
+      "final": false,
+      "pid": 27604,
+      "exit": 1,
+      "timeout": false,
+      "checks": 506,
+      "failure_count": 4,
+      "process_sha256": "c27f9eed71b37c9a8bc92bcf7c5910dce370f8873baf9a74e69f40d2c715eea3",
+      "report_sha256": "e5777681ba03f139c8e040e3ecd6245ce424988f587528fd448f4b8ecf0a9fe2",
+      "stdout_sha256": "5131fb5e7d92f8f4f9588b67b34be1e02d64d4beaf4f7976214da88841807044",
+      "stderr_sha256": "746f1fdd4e1f2a03b952bce8501a3df5cd464925a00444933b4df65228f412d8",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "review-green-01",
+      "path": "E:\\godot\\qa\\mv30-content06-review-green-01",
+      "final": true,
+      "pid": 3112,
+      "exit": 0,
+      "timeout": false,
+      "checks": 506,
+      "failure_count": 0,
+      "process_sha256": "b946397cc0267a93f38910e1a7b532a7cebea49cbbc0334ee3e1f993cf9d8080",
+      "report_sha256": "5a9606102ecc90745ea73cb54496ac9450a49683ff8a8d406ee492169600e999",
+      "stdout_sha256": "6a77f372ab5818ab33c95d35b0e42e1442b1fa00e11a084bcea9e7ee2458cce0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "review-p01-01",
+      "path": "E:\\godot\\qa\\mv30-content06-review-p01-01",
+      "final": true,
+      "pid": 24976,
+      "exit": 0,
+      "timeout": false,
+      "checks": 31,
+      "failure_count": 0,
+      "process_sha256": "11f13a687f4982bc70f9da923fe9f1f063fde3ffedf5a722433addba017763be",
+      "report_sha256": null,
+      "stdout_sha256": "3c943c86fe25ef8b328b45de059fa48d253132623aa18a29a4c66d082a3fd24b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    {
+      "run": "review-batch02-01",
+      "path": "E:\\godot\\qa\\mv30-content06-review-batch02-01",
+      "final": true,
+      "pid": 1724,
+      "exit": 0,
+      "timeout": false,
+      "checks": 45,
+      "failure_count": 0,
+      "process_sha256": "4a97529985718bf6f6e77624015d7fa6d7de0b92f0b0527980bc4797027b0b48",
+      "report_sha256": "22bb5f295ab16500760006bcd3e6867c28be780f249e1a0eb44a561de03e3724",
+      "stdout_sha256": "fa64a9f4cc31704eb218c656817261aba6cb2aec45844ac0198518470ed9d081",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    }
+  ],
+  "files_except_this_index": [
+    {
+      "path": "game/levels/mutsumi/batch_01/content_hints.gd",
+      "bytes": 3485,
+      "sha256": "21c7b5f69295d782f596a60ce08e36630d1d0cc0bf0d43346646bde5ee534264"
+    },
+    {
+      "path": "game/levels/mutsumi/batch_02/batch_02_hints.gd",
+      "bytes": 755,
+      "sha256": "7e252c4e3ef67396069477e6775fd942d304d26fe3c6b00a5b2f53e22a5585b4"
+    },
+    {
+      "path": "tests/beta_sprint/mv30_content06/README.md",
+      "bytes": 4494,
+      "sha256": "57fd7fe0c40d8379d592e4741c6a33d4a4fef97c2cbc6429bcd9f5c2b16e392e"
+    },
+    {
+      "path": "tests/beta_sprint/mv30_content06/run.py",
+      "bytes": 4181,
+      "sha256": "b70f898b9faab5e30886f3e654f197cc8cacd877b09fcb8f1bb646e5ce92bf69"
+    },
+    {
+      "path": "tests/beta_sprint/mv30_content06/test_hints.gd",
+      "bytes": 9652,
+      "sha256": "f72634c219a4739b0f4dc2610605e7cb8240003174e66a607a7b2189fba42842"
+    },
+    {
+      "path": "tests/beta_sprint/mv30_content06/HANDOFF.md",
+      "bytes": 5178,
+      "sha256": "aaa868cb904610251dd6ce5c6ddb7602c87425d4292583124fcbbe99de2c2727"
+    }
+  ],
+  "remaining_review_findings": 0,
+  "graphical_and_human": "NOT_RUN",
+  "integration": "PENDING_00"
+}

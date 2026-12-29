@@ -1,0 +1,125 @@
+extends Node
+## Presentation-only decluttering of the existing billboard action labels.
+## Never changes anchors, transforms, text, materials, visibility or Runtime state.
+const MARGIN := 12.0
+const GAP := 8.0
+var _host: WeakRef
+var _originals: Dictionary = {}
+func bind(host: Node) -> void:
+	if _host != null and _host.get_ref() == host: return
+	_restore()
+	_host = weakref(host) if is_instance_valid(host) else null
+	process_priority = 100
+	set_process(_host != null)
+	if _host != null: _process(0.0)
+func _exit_tree() -> void:
+	_restore()
+	_host = null
+func _restore() -> void:
+	for entry in _originals.values():
+		var label = entry.ref.get_ref()
+		if is_instance_valid(label): label.offset = entry.offset
+	_originals.clear()
+func _process(_delta: float) -> void:
+	var host = _host.get_ref() if _host != null else null
+	if not is_instance_valid(host): return
+	var camera: Camera3D = host.get("camera")
+	var actor: Node3D = host.get("actor")
+	var geometry: Node = host.get("geometry_root")
+	if not is_instance_valid(camera) or not is_instance_valid(actor) or not is_instance_valid(geometry): return
+	var markers := geometry.get_node_or_null("ActionMarkers")
+	var labels: Array[Label3D] = []
+	if markers != null:
+		for marker in markers.get_children():
+			for child in marker.get_children():
+				if child is Label3D and child.billboard == BaseMaterial3D.BILLBOARD_ENABLED:
+					labels.append(child)
+	var alive: Dictionary = {}
+	for label in labels:
+		var id := label.get_instance_id()
+		alive[id] = true
+		if not _originals.has(id): _originals[id] = {"ref":weakref(label),"offset":label.offset}
+	for id in _originals.keys():
+		if not alive.has(id):
+			var old = _originals[id].ref.get_ref()
+			if is_instance_valid(old): old.offset = _originals[id].offset
+			_originals.erase(id)
+	labels.sort_custom(func(a,b): return _sort_key(a) < _sort_key(b))
+	var occupied: Array[Rect2] = [_actor_bounds(actor,camera).grow(GAP)]
+	for block in geometry.get_children():
+		if block is MeshInstance3D and block.is_visible_in_tree():
+			occupied.append(_mesh_bounds(block,camera).grow(4.0))
+	var viewport := camera.get_viewport().get_visible_rect().grow(-MARGIN)
+	for label in labels:
+		var original: Vector2 = _originals[label.get_instance_id()].offset
+		if not label.is_visible_in_tree() or camera.is_position_behind(label.global_position):
+			label.offset = original
+			continue
+		var scale := _pixel_scale(label,camera)
+		if scale.x < 0.0001 or scale.y < 0.0001: continue
+		var rect := _label_rect(label,camera,original,scale).grow(2.0)
+		var displacement := _choose_offset(rect,occupied,viewport)
+		label.offset = original + Vector2(displacement.x/scale.x,-displacement.y/scale.y)
+		occupied.append(Rect2(rect.position+displacement,rect.size).grow(GAP*0.5))
+func _sort_key(label: Label3D) -> String:
+	var marker := label.get_parent()
+	return str(marker.get_meta("face_id",""))+"/"+str(marker.get_meta("kind",""))+"/"+label.text
+func _pixel_scale(label: Label3D,camera: Camera3D) -> Vector2:
+	var p := camera.unproject_position(label.global_position)
+	var scale := label.global_basis.get_scale()
+	return Vector2(
+		p.distance_to(camera.unproject_position(label.global_position+camera.global_basis.x*label.pixel_size*absf(scale.x))),
+		p.distance_to(camera.unproject_position(label.global_position+camera.global_basis.y*label.pixel_size*absf(scale.y))))
+func _label_rect(label: Label3D,camera: Camera3D,original: Vector2,scale: Vector2) -> Rect2:
+	var font: Font = label.font if label.font != null else ThemeDB.fallback_font
+	var dimensions := Vector2.ZERO
+	for line in label.text.split("\n"):
+		dimensions.x = maxf(dimensions.x,font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size).x)
+		dimensions.y += font.get_height(label.font_size)
+	var align := Vector2(0.5,0.5)
+	if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT: align.x = 0
+	elif label.horizontal_alignment == HORIZONTAL_ALIGNMENT_RIGHT: align.x = 1
+	if label.vertical_alignment == VERTICAL_ALIGNMENT_TOP: align.y = 0
+	elif label.vertical_alignment == VERTICAL_ALIGNMENT_BOTTOM: align.y = 1
+	var p := camera.unproject_position(label.global_position)+Vector2(original.x*scale.x,-original.y*scale.y)
+	var padding := Vector2.ONE*label.outline_size
+	return Rect2(p-(dimensions*align+padding)*scale,(dimensions+padding*2)*scale)
+func _actor_bounds(actor: Node3D,camera: Camera3D) -> Rect2:
+	# Formal actor is a unit cube; allow extra room for its face markings.
+	var bounds := Rect2()
+	var first := true
+	for x in [-0.58,0.58]:
+		for y in [-0.58,0.58]:
+			for z in [-0.58,0.58]:
+				var p := camera.unproject_position(actor.global_transform*Vector3(x,y,z))
+				bounds = Rect2(p,Vector2.ZERO) if first else bounds.expand(p)
+				first = false
+	return bounds
+func _choose_offset(rect: Rect2,occupied: Array[Rect2],viewport: Rect2) -> Vector2:
+	var candidates: Array[Vector2] = [Vector2.ZERO]
+	for ring in range(1,17):
+		var distance := float(ring)*16.0
+		for direction in [Vector2.UP,Vector2.RIGHT,Vector2.LEFT,Vector2.DOWN,Vector2(1,-1),Vector2(-1,-1),Vector2(1,1),Vector2(-1,1)]:
+			candidates.append(direction*distance)
+	var best := Vector2.ZERO
+	var best_score := INF
+	for candidate in candidates:
+		var shifted := Rect2(rect.position+candidate,rect.size)
+		var score := candidate.length()*0.001
+		if not viewport.encloses(shifted): score += 100000.0
+		for obstacle in occupied:
+			if shifted.intersects(obstacle): score += shifted.intersection(obstacle).get_area()+1000.0
+		if score < best_score:
+			best_score = score
+			best = candidate
+		if score < 1000.0: return candidate
+	# Dense future scenes retain their text; bounded best-effort, never hide clues.
+	return best
+
+func _mesh_bounds(mesh: MeshInstance3D,camera: Camera3D) -> Rect2:
+	var aabb := mesh.get_aabb()
+	var bounds := Rect2()
+	for index in 8:
+		var p := camera.unproject_position(mesh.global_transform*aabb.get_endpoint(index))
+		bounds = Rect2(p,Vector2.ZERO) if index == 0 else bounds.expand(p)
+	return bounds
