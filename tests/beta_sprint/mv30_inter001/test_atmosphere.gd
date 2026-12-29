@@ -55,9 +55,16 @@ func run() -> void:
 		check(host.camera.projection == Camera3D.PROJECTION_ORTHOGONAL, String(id) + " actual camera")
 		if not baseline: await exercise(host, module)
 		rows.append({"map":id,"loaded":host.runtime.is_loaded()})
-		level.free()
-		await process_frame
+		await retire(level)
 	finish()
+
+func retire(node: Node) -> void:
+	# Test-only teardown: let AudioServer retire local playback before quitting.
+	# This does not change any production audio implementation or system volume.
+	for player in node.find_children("*", "AudioStreamPlayer", true, false): player.stop()
+	node.free()
+	await create_timer(0.12).timeout
+	await process_frame
 
 func subject(host: Node) -> Dictionary:
 	var blocks: Array = []
@@ -163,7 +170,7 @@ func shot(label: String) -> Image:
 		check(image.save_png(evidence.path_join(label + ".png")) == OK, "capture " + label)
 	return image
 
-func compare_subject(original: Image, decorated: Image, id: String) -> void:
+func compare_subject(original: Image, decorated: Image, id: String, clear_colors: Array[Color] = []) -> void:
 	# Green/yellow/blue high-chroma mesh pixels and dark HUD ink must remain
 	# exact. The quiet background occupies only previously cleared pixels.
 	var unchanged := 0
@@ -178,7 +185,12 @@ func compare_subject(original: Image, decorated: Image, id: String) -> void:
 			if interior:
 				for offset in [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]:
 					if not a.is_equal_approx(original.get_pixel(x + offset.x, y + offset.y)): interior = false
-			if interior and (a.s > 0.30 and a.v > 0.18 or a.v < 0.12):
+			var foreground := a.s > 0.30 and a.v > 0.18 or a.v < 0.12
+			if not clear_colors.is_empty():
+				foreground = true
+				for clear in clear_colors:
+					if a.is_equal_approx(clear): foreground = false
+			if interior and foreground:
 				tested += 1
 				if a.is_equal_approx(b): unchanged += 1
 	check(changed > original.get_width() * original.get_height() / 20, id + " backdrop changes actual clear region")

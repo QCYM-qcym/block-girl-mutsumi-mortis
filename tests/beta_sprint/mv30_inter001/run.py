@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,7 +15,7 @@ OUT = Path(sys.argv[1]).resolve()
 OUT.mkdir(parents=True, exist_ok=False)
 COPY = OUT / 'project'
 COPY.mkdir()
-prefixes = ('foundation/', 'game/', 'experiments/', 'production/', 'tools/',
+prefixes = ('foundation/', 'game/', 'experiments/', 'production/', 'prototype/', 'tools/',
             'tests/beta_sprint/mv30_inter001/')
 paths = subprocess.check_output(['git', '-C', str(ROOT), 'ls-files', '-z']).decode().split('\0')
 paths += [p.relative_to(ROOT).as_posix() for folder in [
@@ -55,19 +56,22 @@ def execute(label, args):
             record['exit_code'] = 'TIMEOUT_OWNED_PROCESS_ONLY'
     record['seconds'] = time.time() - record['started']
     record['stderr_bytes'] = (OUT / f'{label}.stderr.log').stat().st_size
+    stderr_text = (OUT / f'{label}.stderr.log').read_text(encoding='utf-8', errors='replace')
+    record['engine_errors'] = len(re.findall(r'^(?:SCRIPT ERROR:|ERROR:)', stderr_text, re.MULTILINE))
     runs.append(record)
-    return record['exit_code'] == 0
+    return record['exit_code'] == 0 and record['engine_errors'] == 0
 
 good = execute('import', ['--headless', '--editor', '--import'])
 if good:
     mode = sys.argv[2] if len(sys.argv) > 2 else 'unit'
-    common = ['--script', 'res://tests/beta_sprint/mv30_inter001/test_atmosphere.gd', '--',
+    script = 'test_classic.gd' if mode.startswith('classic') else 'test_atmosphere.gd'
+    common = ['--script', 'res://tests/beta_sprint/mv30_inter001/' + script, '--',
               '--evidence=' + OUT.as_posix()]
-    if mode == 'graphical':
+    if mode in ['graphical', 'classic-graphical']:
         good = execute('graphical', ['--position', '30000,30000', '--audio-driver', 'Dummy',
                        '--disable-render-loop'] + common + ['--graphical'])
     else:
-        good = execute(mode, ['--headless'] + common + (['--baseline'] if mode == 'baseline' else []))
+        good = execute(mode, ['--headless', '--verbose'] + common + (['--baseline'] if mode.endswith('baseline') else []))
 manifest = {'head': subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD']).decode().strip(),
             'engine': str(ENGINE), 'engine_sha256': hashlib.sha256(ENGINE.read_bytes()).hexdigest(),
             'runs': runs, 'human_qa': 'NOT_RUN',

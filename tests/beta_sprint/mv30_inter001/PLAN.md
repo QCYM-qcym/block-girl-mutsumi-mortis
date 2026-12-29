@@ -26,3 +26,10 @@ CanvasLayer was considered but does not by itself establish depth isolation from
 - [x] Audit allowlist and sizes. Commit/push verification is recorded after the
       delivery commit in external DELIVERY.json. Human QA and integrated
       acceptance remain NOT_RUN/PENDING.
+
+Follow-up reuse request: preserve the completed spatial stage (commit
+9266853a7138e5690319b66f1fd9c96b5d5e8a45), add bind_classic(presenter: Node3D)
+in the same module, read only existing camera/mover/world/transition fields,
+and leave L01-L05 shared wiring to 00. Classic RED is recorded before adding
+the entry point. Final classic tests use all five actual scenes and ten natural
+Shift commits; repeat the full spatial headless/graphical regression afterwards.
