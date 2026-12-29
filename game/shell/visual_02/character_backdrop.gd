@@ -54,6 +54,13 @@ func _ready() -> void:
  fill.light_energy = 0.24
  fill.light_specular = 0.0
  _stage.add_child(fill)
+ # Compatibility shades this non-HDR viewport in sRGB. Keep the bright
+ # face within range while retaining ambient detail in the dark uniform.
+ if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+  _environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+  _environment.ambient_light_energy = 0.40
+  light.light_energy = 0.22
+  fill.light_energy = 0.10
  var ground := MeshInstance3D.new()
  var plane := PlaneMesh.new()
  plane.size = Vector2(200, 200)
