@@ -168,6 +168,11 @@ func shot(_label: String) -> void:
 func settings_checks() -> void:
 	var host = shell.adapter.level.host
 	var before: Dictionary = shell.progress.settings.duplicate(true)
+	var hud = shell.adapter.level.hud
+	var color_before: Color = hud.title_label.get_theme_color("font_color")
+	var palette = load("res://game/shell/visual_02/palette.gd")
+	var layer: int = shell.adapter.level.get_presentation_world()
+	check(color_before == palette.colors(layer,false).ink, "current world uses normal chapter ink before settings")
 	shell.open_settings()
 	shell.game_feel.ui.buttons.reduced_motion.button_pressed = true
 	shell.game_feel.ui.buttons.muted.button_pressed = true
@@ -176,12 +181,12 @@ func settings_checks() -> void:
 	await process_frame
 	check(host._reduced_motion, "settings preview reaches spatial Host reduced motion")
 	check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Master")), "settings preview reaches actual audio bus")
-	check(not shell.adapter.level.hud.footer.visible and shell.adapter.level.hud.title_label.has_theme_color_override("font_color"), "settings preview controls spatial HUD hints and contrast")
+	check(not hud.footer.visible and hud.title_label.get_theme_color("font_color") == palette.colors(layer,true).ink and color_before != palette.colors(layer,true).ink, "settings preview controls spatial HUD hints and contrast")
 	shell.cancel_settings()
 	await process_frame
 	check(not host._reduced_motion and shell.progress.settings == before, "settings cancel restores spatial motion and saved settings")
 	check(not AudioServer.is_bus_mute(AudioServer.get_bus_index("Master")), "settings cancel restores actual audio bus")
-	check(shell.adapter.level.hud.footer.visible and shell.adapter.level.hud.title_label.get_theme_color("font_color") == load("res://game/shell/visual_01/tokens.gd").COLORS.ink, "settings cancel restores approved ink color and HUD hints")
+	check(hud.footer.visible and hud.title_label.get_theme_color("font_color") == color_before, "settings cancel restores exact pre-preview chapter ink and HUD hints")
 	shell.open_settings()
 	shell.game_feel.ui.buttons.reduced_motion.button_pressed = true
 	shell.game_feel.ui.buttons.muted.button_pressed = true
