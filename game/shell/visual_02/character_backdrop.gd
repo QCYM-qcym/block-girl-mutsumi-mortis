@@ -9,7 +9,7 @@ var _stage: Node3D
 var _character: Node3D
 var _camera: Camera3D
 var _environment: Environment
-var _floor_material: StandardMaterial3D
+var _floor_material: ShaderMaterial
 var _layer := 0
 var _active := true
 var _reduced := false
@@ -36,29 +36,30 @@ func _ready() -> void:
  _environment.background_mode = Environment.BG_COLOR
  _environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
  _environment.ambient_light_color = Color("e1e4d9")
- _environment.ambient_light_energy = 0.8
+ _environment.ambient_light_energy = 0.65
  _environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
  var world := WorldEnvironment.new()
  world.environment = _environment
  _stage.add_child(world)
  var light := DirectionalLight3D.new()
  light.rotation_degrees = Vector3(-48, -32, 0)
- light.light_energy = 1.25
+ light.light_energy = 0.72
+ light.light_specular = 0.35
  light.shadow_enabled = true
  light.light_angular_distance = 12.0
  light.directional_shadow_max_distance = 30.0
  _stage.add_child(light)
  var fill := DirectionalLight3D.new()
  fill.rotation_degrees = Vector3(-20, 145, 0)
- fill.light_energy = 0.35
+ fill.light_energy = 0.24
+ fill.light_specular = 0.0
  _stage.add_child(fill)
  var ground := MeshInstance3D.new()
  var plane := PlaneMesh.new()
  plane.size = Vector2(200, 200)
  ground.mesh = plane
- _floor_material = StandardMaterial3D.new()
- _floor_material.roughness = 1.0
- _floor_material.metallic = 0.0
+ _floor_material = ShaderMaterial.new()
+ _floor_material.shader = preload("res://game/shell/visual_02/showcase_ground.gdshader")
  ground.material_override = _floor_material
  _stage.add_child(ground)
  _character = Node3D.new()
@@ -115,7 +116,8 @@ func _load_model() -> void:
  model.position.y = -_bounds.position.y * factor
  _gesture = 0.0
  _environment.background_color = Color("d9e0d3") if _layer == 0 else Color("191d27")
- _floor_material.albedo_color = Color("bfcab6") if _layer == 0 else Color("30323e")
+ _floor_material.set_shader_parameter("ground_color", Color("bfcab6") if _layer == 0 else Color("30323e"))
+ _floor_material.set_shader_parameter("haze_color", Color("d9e0d3") if _layer == 0 else Color("191d27"))
  _pose()
 
 func _visual_only(node: Node) -> void:
@@ -167,14 +169,15 @@ func _process(delta: float) -> void:
 func _pose() -> void:
  if not is_instance_valid(_character): return
  var action := sin(_gesture * PI) * 0.065
- var yaw := sin(_phase * 0.45) * 0.035 + (action if _gesture_kind == "turn" else 0.0)
- var lean := sin(_phase * 0.63) * 0.009 + (action if _gesture_kind == "lean" else 0.0)
+ var yaw := sin(_phase * 0.32) * 0.018 + (action if _gesture_kind == "turn" else 0.0)
+ var lean := sin(_phase * 0.40) * 0.004 + (action if _gesture_kind == "lean" else 0.0)
  _character.rotation = Vector3(0, -0.10 + yaw, lean)
  # Ground the transformed mesh bounds, rather than empty corners of their union.
  var aspect := size.x / maxf(size.y, 1.0)
  _character.position = Vector3(4.8 * aspect * 0.17, 0, 0)
  var transformed := _mesh_bounds(_character, _stage)
  _character.position.y = -transformed.position.y
+ _floor_material.set_shader_parameter("contact_center", Vector2(_character.position.x, _character.position.z))
 
 func debug_state() -> Dictionary:
  return {"world_layer":_layer, "model_path":MODELS[_layer], "active":_active, "reduced_motion":_reduced, "rendering":_can_render(), "pose":_character.transform if is_instance_valid(_character) else Transform3D.IDENTITY}
