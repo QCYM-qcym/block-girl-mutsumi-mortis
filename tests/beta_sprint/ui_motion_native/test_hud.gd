@@ -104,6 +104,8 @@ func verify_spatial(level: Node) -> void:
 			falls.append(event.event_id))
 	var observed := false
 	var initial_goal: String = level.get_hint_presentation().objective
+	check(not level.hud.footer.text.contains("Space"), "no shift shortcut at spawn or locked gate " + str(level.map_id))
+	check(level.hud.footer.text.contains("F：") == (level.map_id == &"perspective_fork_lab"), "F only on authored fork at spawn")
 	if level.map_id in [&"orientation_loop_lab",&"perspective_fork_lab"]:
 		var before: Dictionary = level.host.runtime.get_state()
 		var denied: Dictionary = level.host.runtime.request_action({"kind":1})
@@ -146,6 +148,17 @@ func verify_spatial(level: Node) -> void:
 				await shot("contact_" + str(level.map_id))
 		await settle(level.host)
 		await frames(2)
+		if level.hud.visible:
+			var committed: Dictionary = level.host.runtime.get_state()
+			var cell: StringName = committed.player.location.cube_id
+			var gate: bool = cell in [&"gate", &"inner_gate", &"inner_source"] or (cell == &"source" and committed.mechanism_states.get(&"contact_lock") == &"latched")
+			check(level.hud.footer.text.contains("Space") == gate, "shift shortcut follows live gate " + str(cell))
+			if cell == &"target_a":
+				check(not level.hud.footer.text.contains("F："), "retire fork shortcut on landing")
+				for marker in level.host.geometry_root.get_node("ActionMarkers").get_children():
+					for caption in marker.get_children():
+						if caption is Label3D: check(not caption.text.contains("F "), "no remote F key after landing")
+			if cell == &"inner_source": check(level.hud.footer.text.contains("F："), "inner fork has F")
 		check(markings.snapshot().last_failure.is_empty() and markings.snapshot().scope == level.host.runtime.get_presentation_scope(), "visuals follow committed scope")
 		check(skin.get_child(level.get_presentation_world()).visible and not skin.get_child(1-level.get_presentation_world()).visible,"one skin tracks committed world")
 		if shows_contact:

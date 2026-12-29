@@ -38,6 +38,7 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(UITokens.COLORS.water)
 	host = SpatialHost.new()
 	host.goal_caption = "终点"
+	host.contextual_keys = true
 	host.lab_id = map_id
 	add_child(host)
 	# The wrapper owns input routing; the Shell alone handles Escape.
@@ -173,6 +174,11 @@ func get_world_label() -> String:
 	return "表世界" if host.runtime.get_state().player.location.layer == 0 else "里世界"
 
 func get_hint_presentation() -> Dictionary:
+	var controls := "WASD / 方向键：翻滚"
+	if is_instance_valid(host) and host.show_edge_key: controls += "   F：尝试前进"
+	controls += "   Q/E：视角"
+	if is_instance_valid(host) and host.show_shift_key: controls += "   Space：转换"
+	controls += "   R：重置   Esc：暂停   H：提示"
 	var description: Dictionary = Maps.describe(map_id)
 	var state: Dictionary = host.runtime.get_state() if is_instance_valid(host) and host.runtime.is_loaded() else {}
 	var lines: PackedStringArray = host.status.text.split("\n") if is_instance_valid(host) else PackedStringArray()
@@ -180,7 +186,7 @@ func get_hint_presentation() -> Dictionary:
 		"hint":_guide.get("hint",description.get("hint", "")),"hint_visible":is_instance_valid(host) and host._hint_visible and _options.hint_strength > 0 and not _guide.get("hint","").is_empty(),
 		"camera_quadrant":state.get("camera_quadrant", 0),"contact_face":_contact_face,
 		"feedback":lines[3] if lines.size() > 3 else "",
-		"controls":"WASD / 方向键：翻滚   F：向标记边缘前进   Q/E：视角   Space：转换   R：重置   Esc：暂停   H：提示",
+		"controls":controls,
 		"hint_strength":_options.hint_strength,"input_hints":_options.input_hints,"contrast":_options.contrast}
 
 func _exit_tree() -> void:
