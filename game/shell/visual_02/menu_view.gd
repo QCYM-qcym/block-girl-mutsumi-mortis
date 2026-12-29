@@ -332,7 +332,9 @@ func _layout() -> void:
 	_subtitle.add_theme_font_size_override("font_size", 16)
 	# A short logical viewport still needs 320 px of actions and a 16 px gap
 	# above the toolbar anchored 72 px from the bottom.
-	var body_top := clampf(area.y - 408.0, 236.0, 250.0) if screen == "main" else 196.0
+	# Repeated clicks at Start must land on Keep Progress or empty space.
+	# The OS may report a triple click as a double followed by a single.
+	var body_top := clampf(area.y - 408.0, 236.0, 250.0) if screen in ["main","confirm_new"] else 196.0
 	if screen == "main" and not _subtitle.text.is_empty():
 		body_top = maxf(body_top,_subtitle.position.y+_text_height(_subtitle,width-56)+16)
 	var available := Rect2(24, body_top, width - 48, maxf(80, area.y - body_top - 112))

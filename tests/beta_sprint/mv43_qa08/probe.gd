@@ -157,6 +157,7 @@ func double_at_overlap(flag: bool) -> void:
 	var source: Rect2 = view.buttons.new.get_global_rect()
 	await press(KEY_ENTER)
 	var target: Rect2 = view.buttons.confirm_new.get_global_rect()
+	check(not source.intersects(target), "destructive confirmation separated from Start "+section)
 	await press(KEY_ESCAPE)
 	var point := source.intersection(target).get_center() if source.intersects(target) else source.get_center()
 	await motion(point)
