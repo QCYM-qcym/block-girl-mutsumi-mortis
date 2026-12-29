@@ -39,12 +39,12 @@ func show_screen(name: String, data: Dictionary = {}) -> void:
 			item.recent = state.recent
 			item.unavailable = state.unavailable
 			item.tooltip_text = str(entry.title)+"\n"+str(state.detail)
-		_subtitle.text = "已完成关卡可重访 · 从上次位置接续旅程"
+		_subtitle.text = Chapters.selection_hint(data)
 	elif name == "main":
 		var recent := Chapters.recent_entry(data)
-		if not recent.is_empty():
-			buttons.continue.detail = "上次 · "+str(recent.title)
-			buttons.continue.tooltip_text = buttons.continue.text+"\n从「"+str(recent.title)+"」起点继续"
+		if not recent.is_empty() and not buttons.continue.disabled:
+			buttons.continue.detail = str(recent.title)+" · 起点"
+			buttons.continue.tooltip_text = buttons.continue.text+"\n从「"+str(recent.title)+"」的起点开始"
 	elif name == "complete":
 		var next := Chapters.next_entry(data)
 		if not next.is_empty() and data.get("has_next",false):
@@ -62,12 +62,22 @@ func show_screen(name: String, data: Dictionary = {}) -> void:
 	_layout()
 
 func _focus_initial(preferred: String) -> void:
+	# At boot the Host adds the floating shortcut after the first menu build.
+	if screen == "main": _connect_focus()
 	if screen == "select" and preferred.is_empty():
 		var recent := Chapters.recent_entry(_data)
 		var id := "level:"+str(recent.get("id",""))
 		if buttons.has(id) and not buttons[id].disabled:
-			buttons[id].grab_focus()
-			_select_scroll.ensure_control_visible(buttons[id])
+			var item: Control = buttons[id]
+			item.grab_focus()
+			# Wait for the new VBox rows and ScrollContainer to finish sorting.
+			await get_tree().process_frame
+			if not is_instance_valid(item) or not item.has_focus(): return
+			if item.get_index() > 0:
+				var previous := body.get_child(item.get_index()-1)
+				if previous is ChapterProgress:
+					_select_scroll.ensure_control_visible(previous)
+			_select_scroll.ensure_control_visible(item)
 			return
 	super._focus_initial(preferred)
 
@@ -109,6 +119,7 @@ func _ready() -> void:
 	for item in [["表", 0], ["里", 1]]:
 		var button := Button.new()
 		button.text = item[0]
+		button.toggle_mode = true
 		button.tooltip_text = "展示表世界" if item[1] == 0 else "展示里世界"
 		button.custom_minimum_size = Vector2(48, 48)
 		button.pressed.connect(func():
@@ -161,8 +172,11 @@ func set_accessibility(value: Dictionary) -> void:
 	_layout()
 
 func set_settings_overlay(value: bool) -> void:
+	if _settings_overlay == value: return
 	_settings_overlay = value
 	_layout()
+	# Host rebuilds the underlying screen before dismissing its settings overlay.
+	_connect_focus()
 
 func _update_preview(entry: Dictionary, _unlocked: bool) -> void:
 	_preview_id = str(entry.id)
@@ -175,9 +189,20 @@ func _process(_delta: float) -> void:
 func _connect_focus() -> void:
 	# Persistent toolbar controls join each fresh page loop without accumulating
 	# closures pointing at controls freed by the previous page.
-	if is_instance_valid(_toolbar) and _toolbar.visible:
+	if is_instance_valid(_toolbar):
 		for control in _toolbar.get_children():
-			if not control.disabled: focus_order.append(control)
+			focus_order.erase(control)
+			if _toolbar.visible and not control.disabled: focus_order.append(control)
+		# Directional navigation cannot discover the shortcut in another CanvasLayer.
+		var last: Control = _toolbar.get_child(-1)
+		last.focus_neighbor_right = NodePath()
+		for row in get_tree().get_nodes_in_group(MenuRow.FLOATING_SHORTCUT):
+			if not get_parent().is_ancestor_of(row): continue
+			focus_order.erase(row)
+			if screen == "main" and _toolbar.visible and row.is_visible_in_tree() and not row.disabled:
+				last.focus_neighbor_right = last.get_path_to(row)
+				row.focus_neighbor_left = row.get_path_to(last)
+				focus_order.append(row)
 	for index in focus_order.size():
 		var control := focus_order[index]
 		var previous := focus_order[posmod(index - 1, focus_order.size())]
@@ -234,7 +259,9 @@ func _layout() -> void:
 	_subtitle.position = Vector2(28, 180 if screen == "main" else 110)
 	_subtitle.size = Vector2(width - 56, 80)
 	_subtitle.add_theme_font_size_override("font_size", 16)
-	var body_top := 250.0 if screen == "main" else 196.0
+	# A short logical viewport still needs 320 px of actions and a 16 px gap
+	# above the toolbar anchored 72 px from the bottom.
+	var body_top := clampf(area.y - 408.0, 236.0, 250.0) if screen == "main" else 196.0
 	if screen == "main" and not _subtitle.text.is_empty():
 		body_top = maxf(body_top,_subtitle.position.y+_text_height(_subtitle,width-56)+16)
 	var available := Rect2(24, body_top, width - 48, maxf(80, area.y - body_top - 112))
@@ -292,21 +319,39 @@ func _layout() -> void:
 		backdrop.set_active(show_character)
 	if _toolbar:
 		_toolbar.position = Vector2(28, area.y - 72)
-		_toolbar.visible = show_character or context_is_runtime
-		for button in _toolbar.get_children():
-			button.disabled = context_is_runtime
-			var style := Palette.panel(colors)
-			style.corner_radius_top_left = 24
-			style.corner_radius_top_right = 24
-			style.corner_radius_bottom_left = 24
-			style.corner_radius_bottom_right = 24
-			button.add_theme_stylebox_override("normal", style)
-			var focus := style.duplicate() as StyleBoxFlat
-			focus.bg_color = Color.TRANSPARENT
-			focus.border_color = colors.accent
-			focus.set_border_width_all(2)
-			button.add_theme_stylebox_override("focus", focus)
-			button.add_theme_color_override("font_color", colors.ink)
+		_toolbar.visible = show_character and not _settings_overlay and screen != "settings"
+		_style_toolbar(colors)
+
+func _style_toolbar(colors: Dictionary) -> void:
+	# Keep selection inside the circle and keyboard focus outside it. A pointer
+	# over a selected world must not fall back to the theme's rectangular hover.
+	var normal := _disc(colors.face,colors.seam)
+	var hover := _disc(colors.face.blend(colors.hover),colors.accent)
+	var pressed := _disc(colors.accent,colors.accent)
+	var hovered_selection := _disc(colors.accent.blend(colors.hover),colors.ink)
+	var focus := _disc(Color.TRANSPARENT,colors.ink)
+	focus.set_border_width_all(2)
+	focus.set_expand_margin_all(4)
+	focus.set_corner_radius_all(28)
+	for button in _toolbar.get_children():
+		button.disabled = not _toolbar.visible
+		if button.toggle_mode:
+			button.set_pressed_no_signal(button == world_buttons[_world_layer])
+		button.add_theme_stylebox_override("normal",normal)
+		button.add_theme_stylebox_override("hover",hover)
+		button.add_theme_stylebox_override("pressed",pressed)
+		button.add_theme_stylebox_override("hover_pressed",hovered_selection)
+		button.add_theme_stylebox_override("focus",focus)
+		button.add_theme_color_override("font_pressed_color",Color(colors.face,1.0))
+		button.add_theme_color_override("font_hover_pressed_color",Color(colors.face,1.0))
+
+func _disc(fill: Color, rim: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = rim
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(24)
+	return style
 
 func _animate_page(_name: String) -> void:
 	if _page_tween and _page_tween.is_valid(): _page_tween.kill()
