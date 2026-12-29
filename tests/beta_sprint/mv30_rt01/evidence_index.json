@@ -1,0 +1,58 @@
+{
+  "base": "d2dcf255601622e56879d48a1db09d824a831f1b",
+  "checks": 4071,
+  "runs": {
+    "feedback": {
+      "path": "E:\\godot\\qa\\mv30-rt01-feedback-final",
+      "checks": 2722,
+      "pid": 33632,
+      "status": "PASS",
+      "exit": 0,
+      "stderr_bytes": 0,
+      "process_sha256": "c3085f949d90a25e426bb59f02f751c937c341b3482070cc8490202f1456e9dc",
+      "report_sha256": "a19de2318de97a02ddb9ebcec8b5faf046d82d62bb211ed6c54aba37dd2ecebb"
+    },
+    "cardinal": {
+      "path": "E:\\godot\\qa\\mv30-rt01-cardinal-final",
+      "checks": 1303,
+      "pid": 22320,
+      "status": "PASS",
+      "exit": 0,
+      "stderr_bytes": 0,
+      "process_sha256": "972c722f583fa6e4dcdb783bcb1f9d7e9d6ea578c48fcc3b94acdfe17ad2d319",
+      "report_sha256": "272e98434fccf9fce80d3f56177c59b356c841381ee9afeac7cbe17320f1b688"
+    },
+    "formal": {
+      "path": "E:\\godot\\qa\\mv30-rt01-formal-final",
+      "checks": 46,
+      "pid": 3144,
+      "status": "PASS",
+      "exit": 0,
+      "stderr_bytes": 0,
+      "process_sha256": "a9f8259165ced8182524fd2f6f35de769900ca588bf45fa1dcbefd8844d50407",
+      "report_sha256": "30371ce713449bf504202f9a4e0bb3ed6b9d413beac96c55a07a918678a63bb4"
+    }
+  },
+  "production_changes": [],
+  "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424",
+  "engine": "4.7.2-stable (official)",
+  "mode": "HEADLESS_NOT_GRAPHICAL_OR_HUMAN_QA",
+  "finding": {
+    "id": "MV30-RT01-FEEDBACK-01",
+    "severity": "P2",
+    "maps": [
+      "orientation_loop_lab",
+      "perspective_fork_lab"
+    ],
+    "action": {
+      "kind": 1
+    },
+    "native_status": 1,
+    "native_rejection_code": 1400,
+    "public_reason": "UNCLASSIFIED_REJECTION",
+    "runtime_prefix_samples": 8,
+    "unique_statekeys": 7,
+    "formal_spawn_reproductions": 2,
+    "production_fix": "NOT_IMPLEMENTED_TESTS_ONLY"
+  }
+}
