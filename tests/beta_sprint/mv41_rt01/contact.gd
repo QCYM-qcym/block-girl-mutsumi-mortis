@@ -167,6 +167,7 @@ func sample(label: String, expected_lock: StringName, expected_down: int, captur
 		for child in marker.get_children():
 			if child is Label3D and child.is_visible_in_tree(): labels.append(child.text)
 	if location.layer == 0:
+		check(page.hint.contains("面 %d 已激活感应台" % target) == latched, label + " guidance recalls the activating face only while latched")
 		check(marks.size() == 1 and marks[0].mechanism_id == lock.mechanism_id and marks[0].face_id == pad, label + " marker identity")
 		check(marks.size() == 1 and marks[0].target_local_face == lock.required_local_face and marks[0].target_number == target, label + " retained target")
 		check(marks.size() == 1 and marks[0].display_state == ("MATCHED" if latched else "READY"), label + " retained status")

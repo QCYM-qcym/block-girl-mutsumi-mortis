@@ -27,7 +27,7 @@ static func describe(map_id: StringName, level: Dictionary, state: Dictionary) -
 			return _text("沿环路找通往绿色终点的边缘。", "两条路可以通往同一格。比较抵达时朝下的面。")
 		&"face_lock_lab", &"rubik_spatial_puzzle_01":
 			if location.layer == 0:
-				return _contact(cube, state)
+				return _contact(cube, level, state)
 			if map_id == &"rubik_spatial_puzzle_01":
 				return _fork(cube)
 		&"perspective_fork_lab":
@@ -35,11 +35,14 @@ static func describe(map_id: StringName, level: Dictionary, state: Dictionary) -
 	return {}
 
 
-static func _contact(cube: StringName, state: Dictionary) -> Dictionary:
-	if state.mechanism_states.get(&"contact_lock") == &"latched":
+static func _contact(cube: StringName, level: Dictionary, state: Dictionary) -> Dictionary:
+	for lock in level.get("face_locks", []):
+		if lock.mechanism_id != &"contact_lock" or state.mechanism_states.get(lock.mechanism_id) != lock.latched_state:
+			continue
+		var activation := "面 %d 已激活感应台。" % (int(lock.required_local_face) + 1)
 		if cube == &"source":
-			return _text("在已解锁的转换点按 Space 进入里世界。", "感应台仍亮着。站在标记上主动确认转换。")
-		return _text("感应台已激活，回到转换点。", "离开感应台后仍会保持激活，可以沿环路返回。")
+			return _text("在已解锁的转换点按 Space 进入里世界。", activation + "现在可以切换世界。")
+		return _text("感应台已激活，回到转换点。", activation + "换面后依然有效，沿环路返回即可。")
 	if cube == &"corner":
 		return _text("调整朝下的面，重新接触感应台。", "比对脚下的面号和台上的要求。换条路线翻滚回来试试。")
 	return _text("让指定编号的面朝下接触感应台。", "翻滚会改变朝下的面。转动视角只改变观察方向。")
