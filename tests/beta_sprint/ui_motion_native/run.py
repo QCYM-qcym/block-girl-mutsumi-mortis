@@ -1,14 +1,14 @@
 """Owned-process native-menu checks. Never sends input to another process."""
 import argparse, json, os, subprocess, time
 from pathlib import Path
-p=argparse.ArgumentParser();p.add_argument('--case',choices=['backdrop','settings','integration','palette','view','graphical'],required=True);p.add_argument('--evidence',required=True);p.add_argument('--graphical',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--case',choices=['backdrop','settings','integration','palette','view','graphical','hud'],required=True);p.add_argument('--evidence',required=True);p.add_argument('--graphical',action='store_true');a=p.parse_args()
 root=Path(__file__).resolve().parents[3];out=Path(a.evidence).resolve();out.mkdir(parents=True,exist_ok=True)
 prefix=a.case+('_graphical' if a.graphical else '_headless'); receipt=out/(prefix+'_process.json')
 if receipt.exists():raise SystemExit('Preserve previous evidence; choose a fresh output directory')
 env=os.environ.copy()
 for key in ['APPDATA','LOCALAPPDATA','TEMP','TMP']:
  folder=out/'profiles'/prefix/key;folder.mkdir(parents=True,exist_ok=True);env[key]=str(folder)
-engine='D:/APP/steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe'
+engine=os.environ.get('MV_GODOT','D:/APP/steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe')
 cmd=[engine,'--path',str(root),'--audio-driver','Dummy']
 if not a.graphical:cmd+=['--headless']
 else:cmd+=['--position','30000,30000','--resolution','1280x720']

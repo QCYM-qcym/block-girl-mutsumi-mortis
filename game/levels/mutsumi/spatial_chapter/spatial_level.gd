@@ -3,7 +3,7 @@ extends Node3D
 const SpatialHost = preload("res://experiments/spatial_puzzle_batch_01/host/spatial_lab.gd")
 const Maps = preload("res://experiments/spatial_puzzle_batch_01/maps/map_factory.gd")
 const Goal = preload("res://foundation/rules/goal_evaluator.gd")
-const Hud = preload("res://game/shell/visual_01/hud.gd")
+const Hud = preload("res://game/shell/visual_02/play_hud.gd")
 const UITokens = preload("res://game/shell/visual_01/tokens.gd")
 signal completed
 signal pause_requested

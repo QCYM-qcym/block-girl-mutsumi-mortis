@@ -1,7 +1,7 @@
 extends "res://game/levels/mutsumi/batch_01/content_level.gd"
 ## L01-only presentation attachment. The inherited level owns every action.
 const Presenter3D = preload("res://game/levels/mutsumi/batch_01/l01_3d/presenter.gd")
-const ApprovedHUD = preload("res://game/shell/visual_01/hud.gd")
+const ApprovedHUD = preload("res://game/shell/visual_02/play_hud.gd")
 const UITokens = preload("res://game/shell/visual_01/tokens.gd")
 var presenter: Node3D
 var approved_hud: CanvasLayer
@@ -62,9 +62,16 @@ func layout() -> void:
 	super.layout()
 	if visual_container:
 		var area := get_viewport_rect().size
-		visual_container.position = Vector2(0, 175)
-		visual_container.size = Vector2(area.x, maxf(1, area.y - 315))
+		visual_container.position = Vector2.ZERO
+		visual_container.size = area
 		presenter.sync(0.0)
+
+func set_level_paused(value: bool) -> void:
+	if approved_hud: approved_hud.set_active(using_3d and not value)
+	if legacy_hud: legacy_hud.visible = not using_3d and not value
+
+func apply_accessibility(options: Dictionary) -> void:
+	if approved_hud: approved_hud.apply_accessibility(options)
 
 func _process(delta: float) -> void:
 	super._process(delta)

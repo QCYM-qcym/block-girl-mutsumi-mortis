@@ -13,7 +13,9 @@ static func font(serif: bool = false, weight: int = 400) -> FontVariation:
 		return _fonts[key]
 	var result := FontVariation.new()
 	result.base_font = load(ROOT + "fonts/" + ("NotoSerifSC.ttf" if serif else "NotoSansSC.ttf"))
-	result.variation_opentype = {"wght": weight}
+	# Godot resolves the axis as "weight". An unrecognised name leaves
+	# both bundled Noto variable fonts at their Thin (100) default.
+	result.variation_opentype = {"weight": weight}
 	_fonts[key] = result
 	return result
 

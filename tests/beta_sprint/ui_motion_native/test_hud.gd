@@ -1,0 +1,79 @@
+extends "res://tests/beta_sprint/spatial_formal/graphical.gd"
+## One fresh isolated catalog per scene. This is a UI check, not progression or Human QA.
+func frames(n: int = 5) -> void:
+	for i in n: await process_frame
+
+func run() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shell-save="): save_path = arg.trim_prefix("--shell-save=")
+		elif arg.begins_with("--evidence-dir="): evidence = arg.trim_prefix("--evidence-dir=")
+	if not save_path.begins_with("user://native_menu/") or evidence.is_empty() or DisplayServer.get_name() == "headless":
+		quit(2)
+		return
+	var catalog = load("res://game/shell/level_catalog.gd").new()
+	for entry in catalog.entries:
+		shell = load("res://game/shell/game_feel_shell.tscn").instantiate()
+		shell.save_path = save_path.get_basename() + "_" + entry.id + ".json"
+		check(not FileAccess.file_exists(shell.save_path), "fresh profile " + entry.id)
+		shell.catalog_entries.assign([entry])
+		root.add_child(shell)
+		await frames()
+		shell.new_game()
+		await frames()
+		var level = shell.adapter.level
+		var spatial: bool = entry.id.begins_with("spatial_")
+		var hud = level.hud if spatial else level.approved_hud
+		if spatial: level.host.toggle_hint()
+		await delay(0.42)
+		for extent in [Vector2i(1280,720),Vector2i(960,720),Vector2i(1920,1080)]:
+			root.size = extent
+			await frames()
+			var title: String = entry.id + "_" + str(extent.x)
+			check(root.size == extent, "viewport " + title)
+			check(shell.state == shell.State.PLAYING and hud.visible, "foreground belongs to gameplay " + title)
+			check(not hud.objective_label.get_global_rect().intersects(hud.world_label.get_global_rect()), "separate objective " + title)
+			check(not hud.title_label.get_global_rect().intersects(hud.world_label.get_global_rect()), "separate heading " + title)
+			for item in [hud.title_label,hud.world_label,hud.objective_label,hud._strip,hud.footer,hud.feedback_label]:
+				check(root.get_visible_rect().grow(1).encloses(item.get_global_rect()), "in frame " + title + " " + str(item.name))
+			check(not hud.footer.get_global_rect().intersects(hud.feedback_label.get_global_rect()), "separate footer " + title)
+			check(not hud._strip.get_global_rect().intersects(hud.feedback_label.get_global_rect()), "separate feedback " + title)
+			if spatial:
+				var actual: Dictionary = level.get_hint_presentation()
+				check(actual.hint_visible and hud._strip.get("display_text") == actual.hint and not actual.hint.is_empty(), "real contextual hint painted " + title)
+			else:
+				check(level.visual_viewport.size == extent, "full scene viewport " + title)
+			await shot(title)
+		shell.pause_game()
+		await frames()
+		check(shell.state == shell.State.PAUSED and not hud.visible,"no HUD underneath pause " + entry.id)
+		if entry.id == "mutsumi_l01": await shot("pause")
+		shell.resume_game()
+		await frames()
+		check(hud.visible,"resume HUD " + entry.id)
+		if level.has_method("apply_accessibility"):
+			level.apply_accessibility({"input_hints":false,"hint_strength":0,"contrast":true})
+			await frames()
+			check(not hud.footer.visible and hud._strip.modulate.a == 0.0,"hint preferences " + entry.id)
+			level.apply_accessibility({"input_hints":true,"hint_strength":1,"contrast":false})
+		else: check(false, "supports hint preferences " + entry.id)
+		if entry.id == "spatial_world_shift_gate_lab":
+			for step in Factory.witnesses(level.map_id).solution:
+				var result: Dictionary = level.host.runtime.request_action(step)
+				check(result.status == 0, "natural gate route")
+				await settle(level.host)
+				await frames()
+				if level.get_presentation_world() == 1: break
+			check(level.get_presentation_world() == 1 and hud.get("world_layer") == 1,"HUD follows real World Shift")
+			await shot("inner")
+			shell.pause_game()
+			shell.reset_current()
+			await frames()
+			check(hud.get("world_layer") == 0 and hud.visible,"Reset restores Surface")
+		shell.show_main_menu()
+		shell.queue_free()
+		await frames()
+	var report := {"checks":checks,"failures":failures,"captures":captures,"human_qa":"NOT_RUN","scope":"single-entry scene fixtures, native graphical HUD"}
+	FileAccess.open(evidence.path_join("hud_report.json"),FileAccess.WRITE).store_string(JSON.stringify(report,"\t"))
+	print(JSON.stringify({"checks":checks,"failures":failures.size()}))
+	await delay(0.25)
+	quit(0 if failures.is_empty() else 1)

@@ -281,7 +281,10 @@ func _update_camera() -> void:
 			bounds = bounds.expand(Vector2(point.x, point.y))
 	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
 	var aspect := viewport_size.x / maxf(1.0, viewport_size.y)
-	camera.size = maxf(bounds.size.y + 1.1, (bounds.size.x + 1.1) / aspect)
+	# Keep the board between the chapter heading and hint rail. The background
+	# fills the full viewport even when the route is long in the depth axis.
+	var play_height := clampf(1.0 - 248.0 / maxf(viewport_size.y, 1.0), 0.62, 0.78)
+	camera.size = maxf((bounds.size.y + 0.5) / play_height, (bounds.size.x + 1.1) / aspect)
 	var middle := bounds.get_center()
 	target = camera.global_basis.x * middle.x + camera.global_basis.y * middle.y
 	camera.position = target + Vector3(sin(camera_angle), 0.8 / sqrt(2.0), cos(camera_angle)) * 20

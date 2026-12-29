@@ -29,12 +29,15 @@ func _ready() -> void:
 	objective_label = _label("", 24)
 	hint_label = _label("", 32)
 	hint_label.self_modulate.a = 0.0
-	_strip = Strip.new()
+	_strip = _create_strip()
 	root.add_child(_strip)
 	footer = _label("", 22)
 	feedback_label = _label("", 22)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+
+func _create_strip() -> Control:
+	return Strip.new()
 
 func _label(text: String, pixels: int, serif: bool = false) -> Label:
 	var result := Tokens.label(text, pixels, serif)
