@@ -49,10 +49,9 @@ func run() -> void:
 	shell.save_path="user://mv38_space009/fresh.json"
 	root.add_child(shell)
 	await process_frame
-	if not baseline:
-		framing=load("res://game/levels/mutsumi/batch_01/levels_3d/result_framing.gd").new()
-		shell.add_child(framing)
-		framing.bind(shell)
+	framing=shell.result_framing
+	if baseline:
+		framing.bind(null)
 	await action("new")
 	for index in 3:
 		game=shell.adapter.level
