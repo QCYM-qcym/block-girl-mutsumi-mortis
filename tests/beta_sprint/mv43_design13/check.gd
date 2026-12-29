@@ -99,7 +99,7 @@ func capture(label: String) -> void:
 	check(lookup(id,ctx,0,true) == "" and lookup(id,ctx,1,true) == "" and lookup(id,ctx,2,false) == "", "visibility")
 	if label == "spawn": check(text.is_empty(), "no spawn spoiler")
 	if text.is_empty(): return
-	check(text.length() <= 18 and not page.objective.contains(text) and not page.cue.contains(text) and not book[id].hint.contains(text), "brief and distinct")
+	check(text.length() <= 18 and not page.objective.contains(text) and not page.cue.trim_suffix("\n"+text).contains(text) and not book[id].hint.contains(text), "brief and distinct")
 	for k in data[id].when:
 		var missing := ctx.duplicate()
 		missing.erase(k)

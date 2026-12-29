@@ -92,6 +92,8 @@ func capture(label: String) -> void:
 	var expected: String = frames.back().candidate if frames.size() > count else ""
 	check(actual == expected, "mv43 parity " + label)
 	if not expected.is_empty():
+		check(page.cue.ends_with("\n"+expected) and page.cue.count(expected)==1,"HUD renders one matching clue")
+		check(hud._strip.get_visible_line_count() == hud._strip.get_line_count(),"hint fits")
 		frames.back().helper = actual
 		if spatial or data[str(level.content.level_id)].when.has("world"):
 			check(Extra.describe(level, spatial, 1 - world, cue).is_empty(), "wrong world")

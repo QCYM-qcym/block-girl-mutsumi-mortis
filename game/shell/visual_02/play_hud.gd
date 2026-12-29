@@ -1,6 +1,7 @@
 extends "res://game/shell/visual_01/hud.gd"
 ## Native chapter HUD. Labels mirror the level, including its hint timer and feedback.
 const Palette = preload("res://game/shell/visual_02/palette.gd")
+const ExtraHint = preload("res://game/shell/visual_02/extra_hint.gd")
 const Glyphs = preload("res://game/shell/visual_02/lucide/glyphs.gd")
 const DIRECTIONS := ["北", "东", "南", "西"]
 var world_layer := -1
@@ -57,7 +58,10 @@ func sync() -> void:
 	var feedback: String = page.feedback if spatial else (level.feedback.text if level.feedback.visible else "")
 	var controls: String = page.controls if spatial else level.footer.text
 	var contact := int(page.get("contact_face",0))
-	var signature := [layer_id, camera, title, objective, feedback, controls, cue, page.contrast, page.input_hints, contact]
+	var extra := ""
+	if page.hint_strength == 2 and _strip.modulate.a > 0.0 and feedback.is_empty():
+		extra = ExtraHint.describe(level, spatial, layer_id, cue)
+	var signature := [layer_id, camera, title, objective, feedback, controls, cue, page.contrast, page.input_hints, contact, extra]
 	if _last == signature: return
 	_last = signature
 	world_layer = layer_id
@@ -73,6 +77,7 @@ func sync() -> void:
 		if cue == "Space": _strip.text = "Space    切换世界"
 		elif cue == "W A S D": _strip.text = "W A S D    翻滚移动"
 		elif cue.begins_with("Q / E"): _strip.text = "Q / E    转动视角 · 鼠标左右拖动"
+	if not extra.is_empty(): _strip.text += "\n" + extra
 	footer.text = controls
 	footer.visible = page.input_hints
 	feedback_label.text = feedback
@@ -94,7 +99,7 @@ func _box(color: Color, radius: int, edge: Color) -> StyleBoxFlat:
 func _fit(item: Label, pixels: int, max_width: float, padding: Vector2 = Vector2.ZERO, indent: int = 0) -> Vector2:
 	var font: Font = item.get_theme_font("font")
 	item.add_theme_font_size_override("font_size",pixels)
-	var width := ceilf(font.get_string_size(item.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x) + 4
+	var width := ceilf(font.get_multiline_string_size(item.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x) + 4
 	var box: StyleBox = _box(_palette.face, 18, _palette.seam) if padding != Vector2.ZERO else StyleBoxEmpty.new()
 	box.content_margin_left = padding.x + indent
 	box.content_margin_right = padding.x
