@@ -2,6 +2,7 @@ extends "res://game/levels/mutsumi/p01_another_world.gd"
 const ContentState = preload("res://game/levels/mutsumi/batch_01/content_state.gd")
 const ContentBoard = preload("res://game/levels/mutsumi/batch_01/content_board.gd")
 const ContentHints = preload("res://game/levels/mutsumi/batch_01/content_hints.gd")
+const ContextControls = preload("res://game/levels/mutsumi/batch_01/guidance/context_controls.gd")
 @export var content: Resource
 var objective_label: Label
 
@@ -35,5 +36,5 @@ func layout() -> void:
 
 func refresh() -> void:
 	super.refresh()
-	footer.text = "WASD  翻滚    Q / E  视角    Space  世界    R  重置    M  声音"
+	footer.text = ContextControls.describe(self)
 	if objective_label: objective_label.text = hints.objective(mover,view)

@@ -53,6 +53,7 @@ func run() -> void:
 				check(actual.hint_visible and hud._strip.get("display_text") == actual.hint and not actual.hint.is_empty(), "real contextual hint painted " + title)
 			else:
 				check(level.visual_viewport.size == extent, "full scene viewport " + title)
+				check("Esc" in hud.footer.text and "方向键" in hud.footer.text and "Space" not in hud.footer.text, "first chapter spawn controls " + title)
 			await shot(title)
 		shell.pause_game()
 		await frames()

@@ -5,6 +5,7 @@ const Controls = preload("res://game/levels/mutsumi/batch_01/guidance/context_co
 func guidance() -> Dictionary:
 	var page := super.guidance()
 	var text := Controls.describe(level)
+	check(page.footer == text, "rendered chapter footer follows committed controls")
 	check(Controls.describe(level, false).is_empty(), "disabled controls")
 	check(not text.contains("F") and not text.contains("H"), "no spatial controls")
 	for key in ["WASD", "方向键", "Q/E", "M", "R", "Esc"]:
