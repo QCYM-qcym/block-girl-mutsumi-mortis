@@ -110,6 +110,14 @@ func verify_spatial(level: Node) -> void:
 		await frames()
 		check(denied.rejection_code == 1400 and level.host.runtime.get_state() == before,"mapping denial unchanged")
 		check(level.hud.feedback_label.text == "另一世界在这里没有落脚点。","specific shift feedback")
+		var layout = level.get_node("marker_layout")
+		var supports := 0
+		for mesh in level.host.geometry_root.get_children():
+			if mesh is MeshInstance3D and mesh.is_visible_in_tree():
+				var bounds: Rect2 = layout._mesh_bounds(mesh, level.host.camera)
+				check(bounds.end.y + 4.0 <= level.hud._strip.get_global_rect().position.y, "denial leaves board clear " + str(level.map_id))
+				supports += 1
+		check(supports > 0, "checked actual supports during denied shift")
 		await shot("no_shift_" + str(level.map_id))
 		level.reset_level()
 		await frames()
