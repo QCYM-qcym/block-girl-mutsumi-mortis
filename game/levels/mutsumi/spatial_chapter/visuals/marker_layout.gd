@@ -6,6 +6,21 @@ var enforce_readability := false
 const GAP := 8.0
 var _host: WeakRef
 var _originals: Dictionary = {}
+# Screen-space annotation below the HUD. Only the formal wrapper opts in.
+class EdgeLeaders extends Node2D:
+	var segments: Array[PackedVector2Array] = []
+
+	func _draw() -> void:
+		var rim := Color("172e38")
+		var core := Color("f4e6b9")
+		for line in segments:
+			draw_line(line[0], line[1], rim, 3.6, true)
+			draw_line(line[0], line[1], core, 1.6, true)
+			draw_circle(line[1], 4.0, rim, true, -1.0, true)
+			draw_circle(line[1], 2.35, core, true, -1.0, true)
+
+var _leaders: EdgeLeaders
+
 func bind(host: Node) -> void:
 	if _host != null and _host.get_ref() == host: return
 	_restore()
@@ -17,6 +32,10 @@ func _exit_tree() -> void:
 	_restore()
 	_host = null
 func _restore() -> void:
+	if is_instance_valid(_leaders):
+		_leaders.hide()
+		_leaders.queue_free()
+		_leaders = null
 	for entry in _originals.values():
 		var label = entry.ref.get_ref()
 		if is_instance_valid(label):
@@ -24,12 +43,16 @@ func _restore() -> void:
 			label.pixel_size = entry.pixel_size
 	_originals.clear()
 func _process(_delta: float) -> void:
+	if is_instance_valid(_leaders):
+		_leaders.segments.clear()
+		_leaders.queue_redraw()
 	var host = _host.get_ref() if _host != null else null
 	if not is_instance_valid(host): return
 	var camera: Camera3D = host.get("camera")
 	var actor: Node3D = host.get("actor")
 	var geometry: Node = host.get("geometry_root")
 	if not is_instance_valid(camera) or not is_instance_valid(actor) or not is_instance_valid(geometry): return
+	var show_edges: bool = enforce_readability and host.get("lab_id") in [&"perspective_fork_lab", &"rubik_spatial_puzzle_01"] and not host.get("paused")
 	var markers := geometry.get_node_or_null("ActionMarkers")
 	var labels: Array[Label3D] = []
 	if markers != null:
@@ -74,7 +97,42 @@ func _process(_delta: float) -> void:
 		var rect := _label_rect(label,camera,original,scale).grow(2.0)
 		var displacement := _choose_offset(rect,occupied,viewport)
 		label.offset = original + Vector2(displacement.x/scale.x,-displacement.y/scale.y)
-		occupied.append(Rect2(rect.position+displacement,rect.size).grow(GAP*0.5))
+		var placed := Rect2(rect.position+displacement,rect.size)
+		occupied.append(placed.grow(GAP*0.5))
+		var source := label.get_parent() as Node3D
+		if show_edges and source != null and source.get_meta("kind","") == "MOVE_EDGE":
+			_connect_edge(source, placed, actor, camera)
+
+func _connect_edge(source: Node3D, placed: Rect2, actor: Node3D, camera: Camera3D) -> void:
+	# World anchor comes from the authored edge marker, never from a possible
+	# destination or the label's translated billboard. Keep its original offset.
+	if camera.is_position_behind(source.global_position): return
+	var anchor := camera.unproject_position(source.global_position)
+	if not camera.get_viewport().get_visible_rect().has_point(anchor): return
+	var box := placed.grow(-3.0)
+	var start := anchor.clamp(box.position, box.end)
+	var tip := anchor
+	# Stop at the first projected actor contour, including during physical rolls.
+	# Never draw a line across the character to a hidden edge.
+	var corners := PackedVector2Array()
+	for i in 8:
+		var point := AABB(Vector3.ONE * -0.54, Vector3.ONE * 1.08).get_endpoint(i)
+		corners.append(camera.unproject_position(actor.global_transform * point))
+	var hull := Geometry2D.convex_hull(corners)
+	for i in range(1, hull.size()):
+		var hit: Variant = Geometry2D.segment_intersects_segment(start, anchor, hull[i-1], hull[i])
+		if hit != null and start.distance_squared_to(hit) < start.distance_squared_to(tip):
+			tip = hit
+	if tip != anchor: tip = tip.move_toward(start, 4.0)
+	if start.distance_to(tip) < 5.0: return
+	if not is_instance_valid(_leaders):
+		_leaders = EdgeLeaders.new()
+		_leaders.name = "MoveEdgeLeaders"
+		add_child(_leaders)
+	_leaders.segments.append(PackedVector2Array([start, tip]))
+	_leaders.queue_redraw()
+
+
 func _sort_key(label: Label3D) -> String:
 	var marker := label.get_parent()
 	return str(marker.get_meta("face_id",""))+"/"+str(marker.get_meta("kind",""))+"/"+label.text
