@@ -15,6 +15,8 @@ const Orientation = preload("res://foundation/orientation/discrete_orientation.g
 const Geometry = preload("res://foundation/spatial/surface_geometry.gd")
 var _contact_face := 0
 const GUIDE := "res://game/levels/mutsumi/spatial_chapter/guidance/guide_zh.json"
+const ContextGuide = preload("res://game/levels/mutsumi/spatial_chapter/guidance/contextual_guide.gd")
+var _base_guide: Dictionary = {}
 var _guide: Dictionary = {}
 signal completed
 signal pause_requested
@@ -50,8 +52,8 @@ func _ready() -> void:
 		add_child(visual)
 		visual.bind(host)
 	var book: Variant = JSON.parse_string(FileAccess.get_file_as_string(GUIDE))
-	if book is Dictionary: _guide = book.get(String(map_id), {})
-	_refresh_contact(host.runtime.get_state())
+	if book is Dictionary: _base_guide = book.get(String(map_id), {})
+	_refresh_guidance(host.runtime.get_state())
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(self)
@@ -66,7 +68,7 @@ func _on_committed(state: Dictionary) -> void:
 	var count: int = host.runtime.get_commit_count()
 	if count <= _last_commit: return
 	_last_commit = count
-	_refresh_contact(state)
+	_refresh_guidance(state)
 	var scope: Dictionary = host.runtime.get_presentation_scope()
 	var result: Dictionary = Goal.is_goal(host.runtime.get_level(), state)
 	if result.ok and result.is_goal:
@@ -99,7 +101,7 @@ func reset_level() -> void:
 	_pending_goal = {}
 	host.presenter.release_edge_intent()
 	host.reset_lab()
-	_refresh_contact(host.runtime.get_state())
+	_refresh_guidance(host.runtime.get_state())
 	_last_commit = host.runtime.get_commit_count()
 	_resetting = false
 	set_level_paused(false)
@@ -149,7 +151,9 @@ func apply_accessibility(options: Dictionary) -> void:
 	set_reduced_motion(_options.reduced_motion)
 	if is_instance_valid(hud): hud.sync()
 
-func _refresh_contact(state: Dictionary) -> void:
+func _refresh_guidance(state: Dictionary) -> void:
+	_guide = ContextGuide.describe(map_id,host.runtime.get_level(),state)
+	if _guide.is_empty(): _guide = _base_guide
 	# Use the committed pose and formal support normal. Never infer a lock
 	# state from a number, or sample the moving mesh during a roll.
 	_contact_face = 0
@@ -171,7 +175,7 @@ func get_hint_presentation() -> Dictionary:
 	var state: Dictionary = host.runtime.get_state() if is_instance_valid(host) and host.runtime.is_loaded() else {}
 	var lines: PackedStringArray = host.status.text.split("\n") if is_instance_valid(host) else PackedStringArray()
 	return {"title":description.get("title", ""),"objective":_guide.get("objective",description.get("objective", "")),
-		"hint":_guide.get("hint",description.get("hint", "")),"hint_visible":is_instance_valid(host) and host._hint_visible and _options.hint_strength > 0,
+		"hint":_guide.get("hint",description.get("hint", "")),"hint_visible":is_instance_valid(host) and host._hint_visible and _options.hint_strength > 0 and not _guide.get("hint","").is_empty(),
 		"camera_quadrant":state.get("camera_quadrant", 0),"contact_face":_contact_face,
 		"feedback":lines[3] if lines.size() > 3 else "",
 		"controls":"WASD / 方向键：翻滚   F：向标记边缘前进   Q/E：视角   Space：转换   R：重置   Esc：暂停   H：提示",

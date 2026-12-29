@@ -101,6 +101,7 @@ func verify_spatial(level: Node) -> void:
 		if event.phase == "COMMITTED" and event.semantic == "PERSPECTIVE_FALL_APPLIED":
 			falls.append(event.event_id))
 	var observed := false
+	var initial_goal: String = level.get_hint_presentation().objective
 	if level.map_id in [&"orientation_loop_lab",&"perspective_fork_lab"]:
 		var before: Dictionary = level.host.runtime.get_state()
 		var denied: Dictionary = level.host.runtime.request_action({"kind":1})
@@ -125,6 +126,11 @@ func verify_spatial(level: Node) -> void:
 		while not level.host.runtime.is_idle() and Time.get_ticks_msec() < deadline:
 			await process_frame
 			if not observed and echo.snapshot().active:
+				var page: Dictionary = level.get_hint_presentation()
+				if level.map_id == &"orientation_loop_lab":
+					check(not page.hint_visible and page.hint.is_empty(),"retire hints at actual goal")
+				else:
+					check(page.objective.contains("绿色终点") and not page.hint.contains("感应台"),"landing shows onward goal")
 				check(falls.size() == 1, "contact follows real Fall commit " + str(level.map_id))
 				observed = true
 				await shot("contact_" + str(level.map_id))
@@ -146,4 +152,5 @@ func verify_spatial(level: Node) -> void:
 	shell.reset_current()
 	await frames()
 	check(level.get_hint_presentation().contact_face == (6 if shows_contact else 0),"reset contact face")
+	check(level.get_hint_presentation().objective == initial_goal,"restore initial objective after reset")
 	check(not echo.snapshot().active and level.hud.visible and shell.state == shell.State.PLAYING,"clean replay " + str(level.map_id))
