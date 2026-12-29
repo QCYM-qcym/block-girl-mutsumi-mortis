@@ -216,7 +216,7 @@ func _render_state() -> void:
 	match state:
 		State.MAIN_MENU:
 			view.show_screen("main", {"can_continue": _can_continue(), "writable": not store.read_only,
-				"entries": catalog.entries, "completed": progress.completed,
+				"entries": catalog.entries, "completed": progress.completed, "unlocked": progress.unlocked,
 				"recent": progress.recent if _can_continue() else ""})
 		State.LEVEL_SELECT:
 			var entries: Array[Dictionary] = []
@@ -233,7 +233,8 @@ func _render_state() -> void:
 		State.LEVEL_COMPLETE:
 			var next: String = catalog.next_id(current_id)
 			view.show_screen("complete", {"title": catalog.find(current_id).title, "saved": not dirty,
-				"entries": catalog.entries, "current_id": current_id,
+				"entries": catalog.entries, "current_id": current_id, "completed": progress.completed,
+				"unlocked": progress.unlocked, "recent": progress.recent,
 				"has_next": next in progress.unlocked and catalog.is_available(next)})
 
 func _on_action(action: String, id: String) -> void:

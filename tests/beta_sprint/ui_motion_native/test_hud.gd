@@ -69,6 +69,8 @@ func run() -> void:
 			shell.reset_current()
 			await frames()
 			check(hud.get("world_layer") == 0 and hud.visible,"Reset restores Surface")
+		if spatial:
+			await verify_spatial(level)
 		shell.show_main_menu()
 		shell.queue_free()
 		await frames()
@@ -77,3 +79,36 @@ func run() -> void:
 	print(JSON.stringify({"checks":checks,"failures":failures.size()}))
 	await delay(0.25)
 	quit(0 if failures.is_empty() else 1)
+
+func verify_spatial(level: Node) -> void:
+	root.size = Vector2i(1280,720)
+	await frames()
+	var routes: Dictionary = Factory.witnesses(level.map_id)
+	var route: Array = routes.get("solution",routes.get("solution_a",routes.get("solution_east",[])))
+	check(not route.is_empty(), "registered route")
+	var echo = level.host.get_meta("landing_echo_owner").get_ref()
+	var falls: Array = []
+	level.host.runtime.game_feel_event.connect(func(event: Dictionary):
+		if event.phase == "COMMITTED" and event.semantic == "PERSPECTIVE_FALL_APPLIED":
+			falls.append(event.event_id))
+	var observed := false
+	for step in route:
+		var result: Dictionary = level.host.runtime.request_action(step)
+		check(result.status == 0, "accepted " + str(step))
+		var deadline := Time.get_ticks_msec()+5000
+		while not level.host.runtime.is_idle() and Time.get_ticks_msec() < deadline:
+			await process_frame
+			if not observed and echo.snapshot().active:
+				check(falls.size() == 1, "contact follows real Fall commit " + str(level.map_id))
+				observed = true
+				await shot("contact_" + str(level.map_id))
+		await settle(level.host)
+		await frames(2)
+	var expected_fall := String(level.map_id) in ["orientation_loop_lab","perspective_fork_lab","rubik_spatial_puzzle_01"]
+	check(falls.size() == int(expected_fall) and observed == expected_fall, "contact matches authored Fall count " + str(level.map_id))
+	await frames()
+	check(shell.state == shell.State.LEVEL_COMPLETE and not level.hud.visible,"formal Goal owns foreground " + str(level.map_id))
+	await shot("complete_" + str(level.map_id))
+	shell.reset_current()
+	await frames()
+	check(not echo.snapshot().active and level.hud.visible and shell.state == shell.State.PLAYING,"clean replay " + str(level.map_id))

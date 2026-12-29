@@ -5,6 +5,10 @@ const Maps = preload("res://experiments/spatial_puzzle_batch_01/maps/map_factory
 const Goal = preload("res://foundation/rules/goal_evaluator.gd")
 const Hud = preload("res://game/shell/visual_02/play_hud.gd")
 const UITokens = preload("res://game/shell/visual_01/tokens.gd")
+const RoadFinish = preload("res://game/levels/mutsumi/spatial_chapter/visuals/path_finish.gd")
+const LandingEcho = preload("res://game/levels/mutsumi/spatial_chapter/visuals/landing_echo.gd")
+const GUIDE := "res://game/levels/mutsumi/spatial_chapter/guidance/guide_zh.json"
+var _guide: Dictionary = {}
 signal completed
 signal pause_requested
 @export var map_id: StringName = &"orientation_loop_lab"
@@ -32,6 +36,12 @@ func _ready() -> void:
 	host.menu_requested.connect(_on_menu_requested)
 	host.runtime.committed.connect(_on_committed)
 	_last_commit = host.runtime.get_commit_count()
+	for module in [RoadFinish, LandingEcho]:
+		var visual: Node = module.new()
+		add_child(visual)
+		visual.bind(host)
+	var book: Variant = JSON.parse_string(FileAccess.get_file_as_string(GUIDE))
+	if book is Dictionary: _guide = book.get(String(map_id), {})
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(self)
@@ -135,8 +145,8 @@ func get_hint_presentation() -> Dictionary:
 	var description: Dictionary = Maps.describe(map_id)
 	var state: Dictionary = host.runtime.get_state() if is_instance_valid(host) and host.runtime.is_loaded() else {}
 	var lines: PackedStringArray = host.status.text.split("\n") if is_instance_valid(host) else PackedStringArray()
-	return {"title":description.get("title", ""),"objective":description.get("objective", ""),
-		"hint":description.get("hint", ""),"hint_visible":is_instance_valid(host) and host._hint_visible and _options.hint_strength > 0,
+	return {"title":description.get("title", ""),"objective":_guide.get("objective",description.get("objective", "")),
+		"hint":_guide.get("hint",description.get("hint", "")),"hint_visible":is_instance_valid(host) and host._hint_visible and _options.hint_strength > 0,
 		"camera_quadrant":state.get("camera_quadrant", 0),"feedback":lines[3] if lines.size() > 3 else "",
 		"controls":"WASD / 方向键：翻滚   F：向标记边缘前进   Q/E：视角   Space：转换   R：重置   Esc：暂停   H：提示",
 		"hint_strength":_options.hint_strength,"input_hints":_options.input_hints,"contrast":_options.contrast}
