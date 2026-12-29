@@ -6,6 +6,7 @@ signal goal_reached(level_id: StringName)
 signal native_motion_completed(identity: Dictionary, evidence: Dictionary)
 signal native_motion_cancelled(identity: Dictionary, reason: String)
 var lab_id: StringName = &"orientation_loop_lab"
+var goal_caption := "GOAL"
 var _description: Dictionary = {}
 var _hint_visible := false
 var _goal_announced := false
@@ -132,7 +133,7 @@ func _build_action_markers(level:Dictionary,state:Dictionary) -> void:
 		if anchor.layer!=state.player.location.layer: continue
 		var position:Vector3=Vector3(anchor.position2)*0.5
 		if anchor.face_id==level.goal.face_id:
-			_marker(marks,position,"GOAL",Color("72e7a8"),"GOAL",anchor.face_id)
+			_marker(marks,position,goal_caption,Color("72e7a8"),"GOAL",anchor.face_id)
 		for gate in level.get("shift_gates",[]):
 			if gate.source_face_id==anchor.face_id:
 				# Gate presence is authored. Color does not claim current eligibility.

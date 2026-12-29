@@ -36,6 +36,7 @@ func _ready() -> void:
 	# Cold Continue must use the same approved backdrop as entry after L05.
 	RenderingServer.set_default_clear_color(UITokens.COLORS.water)
 	host = SpatialHost.new()
+	host.goal_caption = "终点"
 	host.lab_id = map_id
 	add_child(host)
 	# The wrapper owns input routing; the Shell alone handles Escape.

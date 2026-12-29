@@ -43,6 +43,8 @@ func run() -> void:
 				for marker in level.host.geometry_root.get_node("ActionMarkers").get_children():
 					for label in marker.get_children():
 						if label is Label3D and label.is_visible_in_tree():
+							if marker.get_meta("kind", "") == "GOAL":
+								check(label.text == "终点", "goal uses Chinese chapter vocabulary " + title)
 							var scale: Vector2 = layout._pixel_scale(label, level.host.camera)
 							check(scale.y * label.font_size >= 17.9, "legible marker " + label.text + " " + title)
 							labels_checked += 1
