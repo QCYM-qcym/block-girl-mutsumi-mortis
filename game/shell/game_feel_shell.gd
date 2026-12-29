@@ -48,6 +48,10 @@ func _leave_level() -> void:
 	if game_feel: game_feel.leave_level()
 	super._leave_level()
 func _set_state(value: State) -> void:
+	# Next has successfully entered its level. Retire the Shell's result
+	# music before routing playback, leaving the new spatial director alone.
+	if game_feel and state == State.LEVEL_COMPLETE and value == State.PLAYING:
+		game_feel.audio.clear()
 	super._set_state(value)
 	if game_feel: game_feel.shell_state_changed()
 func _render_state() -> void:
