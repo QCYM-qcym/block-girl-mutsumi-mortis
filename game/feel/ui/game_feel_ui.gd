@@ -87,10 +87,12 @@ func _build_settings() -> void:
 	settings_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	settings_scroll.follow_focus = true
+	settings_scroll.resized.connect(_reveal_settings_focus,CONNECT_DEFERRED)
 	column.add_child(settings_scroll)
 	var fields := VBoxContainer.new()
 	fields.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fields.add_theme_constant_override("separation",16)
+	fields.add_theme_constant_override("separation",14)
+	fields.child_entered_tree.connect(_bind_check)
 	settings_scroll.add_child(fields)
 	var slider_list := VBoxContainer.new()
 	slider_list.add_theme_constant_override("separation",10)
@@ -112,7 +114,7 @@ func _build_settings() -> void:
 	error_label = Tokens.label("",16)
 	error_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	error_scroll.add_child(error_label)
-	var input_help := Tokens.label("Tab 切换　← → 调整或拖动滑块\nEnter 确认　Esc 取消\n加强模式仅显示已有提示。",16)
+	var input_help := Tokens.label("Tab 切换　← → 调整或拖动滑块\n空格切换开关　Esc 取消\n选中「应用」后按 Enter 保存。",16)
 	input_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(input_help)
 	var footer := HBoxContainer.new()
@@ -166,6 +168,8 @@ func _add_slider(fields: VBoxContainer, key: String, title: String) -> void:
 	amount.custom_minimum_size = Vector2(62,24)
 	header.add_child(amount)
 	var slider := StoneSlider.new()
+	# Wheel events belong to the list even as a track passes under the pointer.
+	slider.scrollable = false
 	slider.min_value = 0
 	slider.max_value = 2 if key=="hint_strength" else 100
 	slider.step = 1
@@ -205,6 +209,48 @@ func _style_slider(key: String) -> void:
 	amount.add_theme_stylebox_override("normal",chip)
 	amount.add_theme_color_override("font_color",Color(colors.face,1.0) if focused else colors.ink)
 
+func _bind_check(control: Node) -> void:
+	# The host adds the remaining switches to this list after _ready.
+	if not control is CheckButton: return
+	control.clip_contents = true
+	control.focus_entered.connect(_style_check.bind(control))
+	control.focus_exited.connect(_style_check.bind(control))
+
+func _style_check(control: CheckButton) -> void:
+	# Native focus decoration may be suppressed after a mouse click or mode change.
+	var colors := Palette.colors(_presentation_world,_presentation_contrast)
+	var focused := control.has_focus() and not control.disabled
+	var plain := Tokens.flat(Color.TRANSPARENT)
+	var active := Tokens.flat(colors.hover)
+	for box in [plain,active]:
+		box.content_margin_left = 12
+		box.content_margin_right = 10
+		box.set_corner_radius_all(9)
+	if focused:
+		active.border_color = colors.ink if _presentation_contrast else colors.accent
+		active.set_border_width_all(2)
+	for state in ["normal","pressed","hover","hover_pressed"]:
+		control.add_theme_stylebox_override(state,active if focused or state.begins_with("hover") else plain)
+	control.add_theme_stylebox_override("disabled",plain)
+
+func _reveal_settings_focus() -> bool:
+	if not settings_open: return false
+	var item := get_viewport().gui_get_focus_owner()
+	if not item or not settings_scroll.is_ancestor_of(item): return false
+	if item is HSlider:
+		var key: Variant = sliders.find_key(item)
+		if key!=null: item = _slider_rows[key].panel
+	if settings_scroll.get_global_rect().encloses(item.get_global_rect()): return false
+	settings_scroll.ensure_control_visible(item)
+	return true
+
+func _input(event: InputEvent) -> void:
+	# Let pointer scrolling stand. The first edit key only reveals a hidden field.
+	if not settings_open or not event is InputEventKey or not event.pressed: return
+	var key: int = event.keycode if event.keycode!=KEY_NONE else event.physical_keycode
+	if key in [KEY_LEFT,KEY_RIGHT,KEY_HOME,KEY_END,KEY_SPACE,KEY_ENTER,KEY_KP_ENTER]:
+		if _reveal_settings_focus(): get_viewport().set_input_as_handled()
+
 func _layout() -> void:
 	var area := get_viewport().get_visible_rect().size
 	var width := clampf(area.x * 0.30,330,440)
@@ -230,6 +276,7 @@ func _style_settings(node: Node, colors: Dictionary) -> void:
 		node.add_theme_color_override("font_disabled_color",colors.disabled)
 		if node is Label: node.add_theme_font_size_override("font_size",clampi(node.get_theme_font_size("font_size"),16,22))
 		if node.has_method("set_palette"): node.set_palette(colors)
+		if node is CheckButton: _style_check(node)
 	for child in node.get_children(): _style_settings(child,colors)
 
 func _values(values: Dictionary) -> Dictionary:
