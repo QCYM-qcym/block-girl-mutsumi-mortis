@@ -12,6 +12,7 @@ var _icons := {}
 var _header := Rect2()
 var _unit := 1.0
 var _last: Array = []
+var enhanced_hints := false
 
 class Cue extends Label:
 	var display_text: String:
@@ -46,6 +47,7 @@ func sync() -> void:
 	if not is_instance_valid(level) or not is_node_ready(): return
 	var spatial := level.has_method("get_hint_presentation")
 	var page: Dictionary = level.get_hint_presentation() if spatial else _options
+	enhanced_hints = page.hint_strength == 2
 	var layer_id := int(level.get_presentation_world())
 	var camera := int(page.camera_quadrant if spatial else level.view.current)
 	var cue: String = page.hint if spatial else level.hints.text
@@ -59,7 +61,7 @@ func sync() -> void:
 	var controls: String = page.controls if spatial else level.footer.text
 	var contact := int(page.get("contact_face",0))
 	var extra := ""
-	if page.hint_strength == 2 and _strip.modulate.a > 0.0 and feedback.is_empty():
+	if enhanced_hints and _strip.modulate.a > 0.0 and feedback.is_empty():
 		extra = ExtraHint.describe(level, spatial, layer_id, cue)
 	var signature := [layer_id, camera, title, objective, feedback, controls, cue, page.contrast, page.input_hints, contact, extra]
 	if _last == signature: return

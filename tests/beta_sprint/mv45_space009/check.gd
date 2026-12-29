@@ -332,6 +332,7 @@ func first_enhanced_h(label: String, extra: String) -> Dictionary:
 	await trace_frames(12)
 	var shown := layout_metrics()
 	check(shown.text == original + "\n" + extra and shown.alpha > 0.99, "first H reveals both real lines")
+	check(is_equal_approx(shown.camera_size, hidden.camera_size), "first H keeps board scale")
 	check(state() == before, "first H and settings preserve gameplay state")
 	transitions.append(active_trace)
 	active_trace = {}

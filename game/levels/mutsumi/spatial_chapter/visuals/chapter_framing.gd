@@ -18,6 +18,7 @@ var _scope: Dictionary = {}
 var _viewport := Vector2.ZERO
 var _top := 0.0
 var _bottom := 0.0
+var _enhanced := false
 
 func bind(host: Node) -> void:
 	if _host != null and _host.get_ref() == host: return
@@ -182,8 +183,14 @@ func _safe_rect(hud: CanvasLayer, viewport: Vector2) -> Rect2:
 	var top := header.end.y + GAP
 	# Reserve two feedback lines before rejection. Fading/clearing feedback must
 	# not pull the goal into the HUD or make the camera pump on every action.
-	var bottom := footer.get_global_rect().position.y - _two_line_height(feedback) - cue.size.y - 12.0 - GAP
-	if _viewport != viewport:
+	# Budget both lines at the settings transition, before H reveals a clue.
+	var enhanced: bool = hud.get("enhanced_hints") == true
+	var cue_height := cue.size.y
+	if enhanced:
+		cue_height = maxf(cue_height, cue.get_line_height() * 2 + cue.get_theme_constant("line_spacing") + cue.get_theme_stylebox("normal").get_minimum_size().y)
+	var bottom := footer.get_global_rect().position.y - _two_line_height(feedback) - cue_height - 12.0 - GAP
+	if _viewport != viewport or _enhanced != enhanced:
+		_enhanced = enhanced
 		_viewport = viewport
 		_top = top
 		_bottom = bottom
