@@ -3,6 +3,27 @@ extends "res://game/levels/mutsumi/batch_01/l01_3d/presenter.gd"
 const Tokens = preload("res://game/shell/visual_01/tokens.gd")
 var link_markers: Array[Dictionary] = []
 
+var _reduced_motion := false
+
+func set_reduced_motion(value: bool) -> void:
+	if _reduced_motion == value:
+		return
+	_reduced_motion = value
+	if shift_active:
+		_apply_materials()
+
+func _apply_materials() -> void:
+	super._apply_materials()
+	if not _reduced_motion or not shift_active:
+		return
+	# Keep the inherited reveal, support commit and occlusion. Only the
+	# extra vertex displacement and edge emission share this uniform.
+	for row in materials:
+		if row.slot == "character":
+			continue
+		var active: ShaderMaterial = row.mesh.get_surface_override_material(row.surface)
+		active.set_shader_parameter("intensity", 0.0)
+
 func _build_assets() -> void:
 	actor = Node3D.new()
 	actor.name = "PhysicalCubePose"
