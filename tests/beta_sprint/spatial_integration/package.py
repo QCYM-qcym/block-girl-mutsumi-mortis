@@ -35,7 +35,11 @@ if mv30:
 selected=git('ls-tree','-r','-z','--name-only',head,'--',*roots).decode('utf-8').split('\0')
 selected=[p for p in selected if p and not any(s in p.split('/') for s in ['evidence','receipts','profile','__pycache__']) and not p.endswith(('.log','.zip','.tmp'))]
 files=[]
-for required in ['docs/beta-sprint/spatial-puzzle-batch-01/full-development/QA_HANDOFF.md','docs/beta-sprint/spatial-puzzle-batch-01/full-development/TEST_REPORT.md','experiments/spatial_puzzle_batch_01/ui/main.tscn']:
+required_paths = ['docs/beta-sprint/spatial-puzzle-batch-01/full-development/QA_HANDOFF.md','docs/beta-sprint/spatial-puzzle-batch-01/full-development/TEST_REPORT.md','experiments/spatial_puzzle_batch_01/ui/main.tscn']
+if mv30:
+    required_paths = ['docs/beta-sprint/mv30/QA_HANDOFF.md', expected_scene.removeprefix('res://'),
+                      'game/shell/visual_02/lucide/LICENSE.txt','game/levels/mutsumi/spatial_chapter/guidance/guide_zh.json']
+for required in required_paths:
     if required not in selected: raise SystemExit('Missing committed delivery input: '+required)
 target.mkdir(parents=True,exist_ok=False)
 project=target/'project'
