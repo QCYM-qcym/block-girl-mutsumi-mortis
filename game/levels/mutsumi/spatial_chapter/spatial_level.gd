@@ -46,6 +46,7 @@ func _ready() -> void:
 	for module in [RoadFinish, LandingEcho, NumberedActor, MarkerLayout, Atmosphere, Accents]:
 		var visual: Node = module.new()
 		visual.name = module.resource_path.get_file().get_basename()
+		if module == MarkerLayout: visual.enforce_readability = true
 		add_child(visual)
 		visual.bind(host)
 	var book: Variant = JSON.parse_string(FileAccess.get_file_as_string(GUIDE))

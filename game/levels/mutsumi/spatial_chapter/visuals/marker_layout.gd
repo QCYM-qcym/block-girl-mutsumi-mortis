@@ -1,7 +1,8 @@
 extends Node
 ## Presentation-only decluttering of the existing billboard action labels.
-## Never changes anchors, transforms, text, materials, visibility or Runtime state.
+## Keep a readable screen size without moving anchors or changing Runtime state.
 const MARGIN := 12.0
+var enforce_readability := false
 const GAP := 8.0
 var _host: WeakRef
 var _originals: Dictionary = {}
@@ -18,7 +19,9 @@ func _exit_tree() -> void:
 func _restore() -> void:
 	for entry in _originals.values():
 		var label = entry.ref.get_ref()
-		if is_instance_valid(label): label.offset = entry.offset
+		if is_instance_valid(label):
+			label.offset = entry.offset
+			label.pixel_size = entry.pixel_size
 	_originals.clear()
 func _process(_delta: float) -> void:
 	var host = _host.get_ref() if _host != null else null
@@ -38,11 +41,14 @@ func _process(_delta: float) -> void:
 	for label in labels:
 		var id := label.get_instance_id()
 		alive[id] = true
-		if not _originals.has(id): _originals[id] = {"ref":weakref(label),"offset":label.offset}
+		if not _originals.has(id):
+			_originals[id] = {"ref":weakref(label),"offset":label.offset,"pixel_size":label.pixel_size}
 	for id in _originals.keys():
 		if not alive.has(id):
 			var old = _originals[id].ref.get_ref()
-			if is_instance_valid(old): old.offset = _originals[id].offset
+			if is_instance_valid(old):
+				old.offset = _originals[id].offset
+				old.pixel_size = _originals[id].pixel_size
 			_originals.erase(id)
 	labels.sort_custom(func(a,b): return _sort_key(a) < _sort_key(b))
 	var occupied: Array[Rect2] = [_actor_bounds(actor,camera).grow(GAP)]
@@ -57,6 +63,14 @@ func _process(_delta: float) -> void:
 			continue
 		var scale := _pixel_scale(label,camera)
 		if scale.x < 0.0001 or scale.y < 0.0001: continue
+		# Long camera spans on Fork shrink the original glyphs to ~9px.
+		# Derive the floor from the original size to support resizing both ways.
+		var minimum := clampf(camera.get_viewport().get_visible_rect().size.y / 40.0,18.0,23.0)
+		var native_size: float = _originals[label.get_instance_id()].pixel_size
+		var wanted := maxf(native_size, label.pixel_size * minimum / (label.font_size * scale.y))
+		if enforce_readability and absf(wanted - label.pixel_size) > 0.000005:
+			label.pixel_size = wanted
+			scale = _pixel_scale(label,camera)
 		var rect := _label_rect(label,camera,original,scale).grow(2.0)
 		var displacement := _choose_offset(rect,occupied,viewport)
 		label.offset = original + Vector2(displacement.x/scale.x,-displacement.y/scale.y)

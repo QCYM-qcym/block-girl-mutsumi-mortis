@@ -38,6 +38,15 @@ func run() -> void:
 			check(not hud.footer.get_global_rect().intersects(hud.feedback_label.get_global_rect()), "separate footer " + title)
 			check(not hud._strip.get_global_rect().intersects(hud.feedback_label.get_global_rect()), "separate feedback " + title)
 			if spatial:
+				var layout: Node = level.get_node("marker_layout")
+				var labels_checked := 0
+				for marker in level.host.geometry_root.get_node("ActionMarkers").get_children():
+					for label in marker.get_children():
+						if label is Label3D and label.is_visible_in_tree():
+							var scale: Vector2 = layout._pixel_scale(label, level.host.camera)
+							check(scale.y * label.font_size >= 17.9, "legible marker " + label.text + " " + title)
+							labels_checked += 1
+				if level.map_id == &"perspective_fork_lab": check(labels_checked >= 3,"visible fork labels")
 				var actual: Dictionary = level.get_hint_presentation()
 				check(actual.hint_visible and hud._strip.get("display_text") == actual.hint and not actual.hint.is_empty(), "real contextual hint painted " + title)
 			else:
