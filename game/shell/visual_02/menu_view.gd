@@ -16,6 +16,8 @@ var _contrast := false
 var _reduced_motion := false
 var _settings_overlay := false
 var _press_screen := ""
+var _press_point := Vector2.ZERO
+var _press_ms := 0
 var _swallow_release := false
 
 func _input(event: InputEvent) -> void:
@@ -26,8 +28,17 @@ func _input(event: InputEvent) -> void:
 	if event.pressed:
 		var page: String = "settings" if _settings_overlay else screen
 		_swallow_release = event.double_click and not _press_screen.is_empty() and _press_screen != page
+		# Some mice deliver consecutive ordinary presses. Only guard the
+		# exposed Quit target beneath the settings footer, not navigation.
+		var now := Time.get_ticks_msec()
+		if _press_screen == "settings" and page == "main" and buttons.has("quit"):
+			if now - _press_ms <= 500 and _press_point.distance_to(event.position) <= 8.0:
+				if buttons.quit.get_global_rect().has_point(event.position):
+					_swallow_release = true
 		if not _swallow_release:
 			_press_screen = page
+			_press_point = event.position
+			_press_ms = now
 	if _swallow_release:
 		get_viewport().set_input_as_handled()
 		if not event.pressed:
