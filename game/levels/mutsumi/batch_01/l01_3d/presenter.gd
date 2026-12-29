@@ -21,6 +21,7 @@ var environment: Environment
 var key_light: DirectionalLight3D
 var transition_progress := 1.0
 var shift_active := false
+var _reduced_motion := false
 var shift_committed := false
 var source_world := 0
 var target_world := 1
@@ -350,8 +351,14 @@ func _update_occlusion(delta: float) -> void:
 				if _occlusion_age[key] >= 0.10 or not node.is_visible_in_tree():
 					occlusion[key] = false
 
+func set_reduced_motion(value: bool) -> void:
+	if _reduced_motion == value: return
+	_reduced_motion = value
+	if shift_active: _apply_materials()
+
 func _apply_materials() -> void:
 	var wave := smoothstep(0.08, 0.96, transition_progress)
+	var intensity := sin(transition_progress * PI) if shift_active else 0.0
 	for row in materials:
 		var kind := "gate" if "_GATE_" in row.slot else "exit" if "_EXIT_" in row.slot else ""
 		var obscured: bool = not kind.is_empty() and occlusion.get("%s:%s" % [row.world, kind], false)
@@ -366,7 +373,7 @@ func _apply_materials() -> void:
 		var material: ShaderMaterial = row.fade if obscured else row.shader
 		material.set_shader_parameter("incoming", 1.0 if incoming else 0.0)
 		material.set_shader_parameter("progress", reveal if shift_active else 1.0)
-		material.set_shader_parameter("intensity", sin(transition_progress * PI) if shift_active else 0.0)
+		material.set_shader_parameter("intensity", 0.0 if _reduced_motion and row.slot != "character" else intensity)
 		material.set_shader_parameter("conceal", 0.84 if obscured else 0.0)
 		row.mesh.set_surface_override_material(row.surface, material)
 

@@ -172,5 +172,7 @@ func sample(key: int, action: String) -> void:
 	check(active > 0 and not samples.back()[4],"active then settled " + action)
 	if action == "turn": check(samples.back()[2] > 89.0, "native turn")
 	if action == "shift" and not rt: check(level.mover.world == 1, "classic shift")
+	if action == "shift" and not rt:
+		check(max_intensity == 0.0 if tag.begins_with("on") else max_intensity > 0.9, "chapter one motion preference " + tag)
 	if action == "fall": check((ring == 0) == tag.begins_with("on"), "landing echo")
 	rows.append({"tag":tag,"action":action,"busy_frames":active,"halo_frames":ring,"palette_blend_frames":blend,"peak_intensity":max_intensity,"min_scale":min_scale,"last_camera_frame":last_camera,"peak_size_fraction":peak,"samples":samples})

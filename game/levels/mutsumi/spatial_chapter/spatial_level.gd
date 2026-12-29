@@ -74,6 +74,8 @@ func _on_committed(state: Dictionary) -> void:
 	var count: int = host.runtime.get_commit_count()
 	if count <= _last_commit: return
 	_last_commit = count
+	# A Tween may rebuild the platform meshes after the normal finish pass.
+	get_node("path_finish")._refresh()
 	_refresh_guidance(state)
 	# Native Tweens can commit after Node processing. Fit the rebuilt board
 	# before the atmosphere's committed listener sizes the backdrop.

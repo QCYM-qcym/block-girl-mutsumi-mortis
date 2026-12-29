@@ -76,6 +76,7 @@ func set_level_paused(value: bool) -> void:
 	if legacy_hud: legacy_hud.visible = not using_3d and not value
 
 func apply_accessibility(options: Dictionary) -> void:
+	if presenter: presenter.set_reduced_motion(bool(options.get("reduced_motion",false)))
 	if approved_hud: approved_hud.apply_accessibility(options)
 	if _scenery: _scenery.set_dynamic_enabled(not options.get("reduced_motion",false))
 
