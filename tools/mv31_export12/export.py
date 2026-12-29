@@ -20,7 +20,9 @@ HASHES = {
     'COPYRIGHT.txt': 'cb1980c88089573bcacd7221d777c689bb8bbd778799f24c27fca0fe5f774d6d',
 }
 ROOT = Path(__file__).resolve().parents[2]
-INPUTS = ['foundation', 'game', 'production', 'prototype', 'tools/foundation/level',
+POLICY = json.loads(Path(__file__).with_name('notices.json').read_text(encoding='utf8'))
+INPUTS = ['docs/beta-sprint/mv38/FONT-CREDITS.txt',
+          'foundation', 'game', 'production', 'prototype', 'tools/foundation/level',
           'experiments/game_feel_01', 'experiments/spatial_puzzle_batch_01',
           'tests/foundation/level/baker_fixture.gd', 'tests/foundation/level/baker_fixture.gd.uid',
           'default_bus_layout.tres', 'project.godot', 'icon.svg', 'icon.svg.import']
@@ -83,13 +85,53 @@ def stage(root, commit):
                 # Preserve mechanism contracts and state tables alongside logical heights.
                 write(path, json.loads(data, object_hook=without_baseline))
             else:
-                path.write_bytes(data)
+                with path.open('xb') as output:
+                    output.write(data)
     cfg = project / 'project.godot'
     name = 'MV31Trial_' + commit[:12]
     text = cfg.read_text(encoding='utf8').replace('[application]', '[application]\n'
         'config/use_custom_user_dir=true\nconfig/custom_user_dir_name="' + name + '"')
     cfg.write_text(text + '\n[editor]\nexport/convert_text_resources_to_binary=false\n', encoding='utf8')
     return project
+
+
+def collect_notices(project, cache, destination):
+    """Preflight the entire set before creating the flat Windows directory."""
+    expected = POLICY['notices']
+    assets = POLICY['assets']
+    found = set()
+    media = set()
+    reserved = {'godot-license.txt', 'godot-copyright.txt'}
+    for path in project.rglob('*'):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(project).as_posix()
+        key = path.name.casefold()
+        if rel in expected or re.search(r'licen[cs]e|copyright|notice|credits|ofl\.txt$', key):
+            if key in reserved:
+                raise ValueError('Notice name collision: ' + rel)
+            reserved.add(key)
+            found.add(rel)
+        if (rel in assets or path.suffix.lower() in {
+                '.ttf', '.otf', '.ttc', '.woff', '.woff2', '.fnt', '.wav', '.mp3', '.ogg'}
+                or '/lucide/' in rel and path.suffix.lower() in {'.gd', '.svg'}):
+            media.add(rel)
+    for label, actual, pins in [('notice', found, expected), ('asset', media, assets)]:
+        if actual != set(pins):
+            raise ValueError(f'Unexpected {label} inventory: {sorted(actual ^ set(pins))}')
+        for rel, pin in pins.items():
+            if sha(project / rel) != pin:
+                raise ValueError(f'Changed {label}: {rel}')
+    copies = {Path(rel).name: (project / rel, pin) for rel, pin in expected.items()}
+    for name in ('LICENSE.txt', 'COPYRIGHT.txt'):
+        copies['Godot-' + name] = (cache / name, HASHES[name])
+    destination.mkdir()
+    for name, (source, pin) in copies.items():
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != pin:
+            raise ValueError('Notice digest mismatch: ' + name)
+        with (destination / name).open('xb') as target:
+            target.write(data)
 
 
 def without_baseline(fields):
@@ -177,13 +219,7 @@ def main():
     dist = root / 'trial'
     dist.mkdir()
     exe = dist / 'Mutsumi.exe'
-    notices = dist / 'licenses'
-    notices.mkdir()
-    for file in ['LICENSE.txt', 'COPYRIGHT.txt']:
-        shutil.copyfile(a.cache / file, notices / ('Godot-' + file))
-    for pattern in ['*OFL.txt', 'LICENSE.txt', 'LICENSE_PROVENANCE.md']:
-        for file in project.rglob(pattern):
-            shutil.copyfile(file, notices / file.name)
+    collect_notices(project, a.cache, dist / 'licenses')
     write(root / 'origin.json', dict(commit=a.commit, template_sha256=sha(template), tpz=PIN, engine=HASHES))
     base = [editor, '--headless', '--path', project]
     run(root, 'import', base + ['--import'], root, 'build-profile')

@@ -11,8 +11,15 @@ ZIP = 'Mutsumi-Win64.zip'
 TOP = 'Mutsumi-Win64/'
 EXE = 'd34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562'
 TPZ = 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011'
-LICENSES = {'Godot-COPYRIGHT.txt', 'Godot-LICENSE.txt', 'LICENSE.txt',
-            'LICENSE_PROVENANCE.md', 'NotoSansSC-OFL.txt', 'NotoSerifSC-OFL.txt'}
+POLICY = json.loads((Path(__file__).resolve().parents[1] / 'mv31_export12/notices.json').read_text(encoding='utf8'))
+PINS = {'Godot-LICENSE.txt': 'b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80',
+        'Godot-COPYRIGHT.txt': 'cb1980c88089573bcacd7221d777c689bb8bbd778799f24c27fca0fe5f774d6d'}
+for path, pin in POLICY['notices'].items():
+    name = Path(path).name
+    if name.casefold() in {key.casefold() for key in PINS}:
+        raise ValueError('Notice name collision: ' + name)
+    PINS[name] = pin
+LICENSES = set(PINS)
 ALLOW = {'Mutsumi.exe', 'Mutsumi.pck'} | {'licenses/' + name for name in LICENSES}
 GUIDE = """方块少女 · 若叶睦 | Mutsumi Veilshift
 Windows 64 位离线试玩
@@ -83,6 +90,21 @@ def check_receipts(root, source):
     require(entries and 'project.binary' in entries and not any(
         n.endswith(('.gd', '.py', '.ps1', '.log', '.bak')) for n in entries), 'Missing or unsafe PCK audit')
     return files
+
+
+def checked_payload(root, source):
+    """Distribution gate over the receipt/byte checks, independent of files.json pins."""
+    data = payload(root, source)
+    for name, pin in PINS.items():
+        require(digest(data['licenses/' + name]) == pin, 'Unexpected notice digest: ' + name)
+    entries = json.loads(plain(root / 'entries.json').read_text(encoding='utf8'))
+    expected = {n + ('c' if n.endswith('.gd') else '.import') for n in POLICY['assets']}
+    actual = {n for n in entries if n.lower().endswith((
+        '.ttf.import', '.otf.import', '.ttc.import', '.woff.import', '.woff2.import',
+        '.fnt.import', '.wav.import', '.ogg.import', '.mp3.import'))
+        or '/lucide/' in n and n.endswith(('.gdc', '.svg.import'))}
+    require(actual == expected, 'Unregistered or missing licensed assets')
+    return data
 
 
 def payload(root, source):
@@ -165,7 +187,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--extract', type=Path)
     args = parser.parse_args()
-    expected = payload(args.root, args.source_sha)
+    expected = checked_payload(args.root, args.source_sha)
     if args.command == 'build':
         require(args.extract is None, 'Use verify for extraction')
         build(args.root, args.output, expected)
