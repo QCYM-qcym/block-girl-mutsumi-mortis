@@ -95,6 +95,8 @@ func verify_spatial(level: Node) -> void:
 	var skin: Node = level.host.actor.get_node("NumberedSkin")
 	check(skin.get_child_count() == 2, "two approved models on authoritative actor")
 	check(level.host.actor.get_node("LocalFaceMarks").get_child_count() == 6, "six local faces preserved")
+	var shows_contact := String(level.map_id) in ["orientation_loop_lab","face_lock_lab","rubik_spatial_puzzle_01"]
+	check(level.get_hint_presentation().contact_face == (6 if shows_contact else 0),"spawn contact face " + str(level.map_id))
 	for step in route:
 		var result: Dictionary = level.host.runtime.request_action(step)
 		check(result.status == 0, "accepted " + str(step))
@@ -108,6 +110,12 @@ func verify_spatial(level: Node) -> void:
 		await settle(level.host)
 		await frames(2)
 		check(skin.get_child(level.get_presentation_world()).visible and not skin.get_child(1-level.get_presentation_world()).visible,"one skin tracks committed world")
+		if shows_contact:
+			var number: int = level.get_hint_presentation().contact_face
+			var badge: Node3D = level.host.actor.get_node("LocalFaceMarks").get_child(number-1)
+			var outward: Vector3 = -badge.global_basis.z.normalized()
+			check(number in range(1,7) and outward.dot(Vector3.DOWN)>0.999,"settled numbered face matches contact display")
+			if level.hud.visible: check(level.hud.world_label.text.ends_with(str(number)),"committed face visible")
 	var expected_fall := String(level.map_id) in ["orientation_loop_lab","perspective_fork_lab","rubik_spatial_puzzle_01"]
 	check(falls.size() == int(expected_fall) and observed == expected_fall, "contact matches authored Fall count " + str(level.map_id))
 	await frames()
@@ -115,4 +123,5 @@ func verify_spatial(level: Node) -> void:
 	await shot("complete_" + str(level.map_id))
 	shell.reset_current()
 	await frames()
+	check(level.get_hint_presentation().contact_face == (6 if shows_contact else 0),"reset contact face")
 	check(not echo.snapshot().active and level.hud.visible and shell.state == shell.State.PLAYING,"clean replay " + str(level.map_id))

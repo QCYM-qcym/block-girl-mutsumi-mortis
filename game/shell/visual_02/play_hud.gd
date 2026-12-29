@@ -56,7 +56,8 @@ func sync() -> void:
 	var objective: String = page.objective if spatial else level.hints.objective(level.mover, level.view)
 	var feedback: String = page.feedback if spatial else (level.feedback.text if level.feedback.visible else "")
 	var controls: String = page.controls if spatial else level.footer.text
-	var signature := [layer_id, camera, title, objective, feedback, controls, cue, page.contrast, page.input_hints]
+	var contact := int(page.get("contact_face",0))
+	var signature := [layer_id, camera, title, objective, feedback, controls, cue, page.contrast, page.input_hints, contact]
 	if _last == signature: return
 	_last = signature
 	world_layer = layer_id
@@ -65,6 +66,7 @@ func sync() -> void:
 	title_label.text = title
 	var world: String = level.get_world_label() if spatial else ("表世界 · 若叶睦" if world_layer == 0 else "里世界 · Mortis")
 	world_label.text = world + "     /     " + DIRECTIONS[camera] + "向"
+	if contact > 0: world_label.text += "     /     朝下  %d" % contact
 	objective_label.text = objective
 	_strip.text = cue
 	if not spatial:

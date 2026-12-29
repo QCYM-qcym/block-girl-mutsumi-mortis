@@ -9,6 +9,10 @@ const RoadFinish = preload("res://game/levels/mutsumi/spatial_chapter/visuals/pa
 const LandingEcho = preload("res://game/levels/mutsumi/spatial_chapter/visuals/landing_echo.gd")
 const NumberedActor = preload("res://game/levels/mutsumi/spatial_chapter/visuals/numbered_actor.gd")
 const MarkerLayout = preload("res://game/levels/mutsumi/spatial_chapter/visuals/marker_layout.gd")
+const Atmosphere = preload("res://game/levels/mutsumi/spatial_chapter/visuals/world_atmosphere.gd")
+const Orientation = preload("res://foundation/orientation/discrete_orientation.gd")
+const Geometry = preload("res://foundation/spatial/surface_geometry.gd")
+var _contact_face := 0
 const GUIDE := "res://game/levels/mutsumi/spatial_chapter/guidance/guide_zh.json"
 var _guide: Dictionary = {}
 signal completed
@@ -38,12 +42,13 @@ func _ready() -> void:
 	host.menu_requested.connect(_on_menu_requested)
 	host.runtime.committed.connect(_on_committed)
 	_last_commit = host.runtime.get_commit_count()
-	for module in [RoadFinish, LandingEcho, NumberedActor, MarkerLayout]:
+	for module in [RoadFinish, LandingEcho, NumberedActor, MarkerLayout, Atmosphere]:
 		var visual: Node = module.new()
 		add_child(visual)
 		visual.bind(host)
 	var book: Variant = JSON.parse_string(FileAccess.get_file_as_string(GUIDE))
 	if book is Dictionary: _guide = book.get(String(map_id), {})
+	_refresh_contact(host.runtime.get_state())
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(self)
@@ -58,6 +63,7 @@ func _on_committed(state: Dictionary) -> void:
 	var count: int = host.runtime.get_commit_count()
 	if count <= _last_commit: return
 	_last_commit = count
+	_refresh_contact(state)
 	var scope: Dictionary = host.runtime.get_presentation_scope()
 	var result: Dictionary = Goal.is_goal(host.runtime.get_level(), state)
 	if result.ok and result.is_goal:
@@ -90,6 +96,7 @@ func reset_level() -> void:
 	_pending_goal = {}
 	host.presenter.release_edge_intent()
 	host.reset_lab()
+	_refresh_contact(host.runtime.get_state())
 	_last_commit = host.runtime.get_commit_count()
 	_resetting = false
 	set_level_paused(false)
@@ -139,6 +146,19 @@ func apply_accessibility(options: Dictionary) -> void:
 	set_reduced_motion(_options.reduced_motion)
 	if is_instance_valid(hud): hud.sync()
 
+func _refresh_contact(state: Dictionary) -> void:
+	# Use the committed pose and formal support normal. Never infer a lock
+	# state from a number, or sample the moving mesh during a roll.
+	_contact_face = 0
+	if map_id not in [&"orientation_loop_lab",&"face_lock_lab",&"rubik_spatial_puzzle_01"]: return
+	var pose: Dictionary = host.project_pose(state.player)
+	if not pose.ok: return
+	for number in 6:
+		var normal: Vector3i = Geometry.face_frame(number).normal
+		if Orientation.apply(state.player.orientation, normal) == -Vector3i(pose.support_normal):
+			_contact_face = number + 1
+			return
+
 func get_world_label() -> String:
 	if not is_instance_valid(host) or not host.runtime.is_loaded(): return ""
 	return "表世界" if host.runtime.get_state().player.location.layer == 0 else "里世界"
@@ -149,7 +169,8 @@ func get_hint_presentation() -> Dictionary:
 	var lines: PackedStringArray = host.status.text.split("\n") if is_instance_valid(host) else PackedStringArray()
 	return {"title":description.get("title", ""),"objective":_guide.get("objective",description.get("objective", "")),
 		"hint":_guide.get("hint",description.get("hint", "")),"hint_visible":is_instance_valid(host) and host._hint_visible and _options.hint_strength > 0,
-		"camera_quadrant":state.get("camera_quadrant", 0),"feedback":lines[3] if lines.size() > 3 else "",
+		"camera_quadrant":state.get("camera_quadrant", 0),"contact_face":_contact_face,
+		"feedback":lines[3] if lines.size() > 3 else "",
 		"controls":"WASD / 方向键：翻滚   F：向标记边缘前进   Q/E：视角   Space：转换   R：重置   Esc：暂停   H：提示",
 		"hint_strength":_options.hint_strength,"input_hints":_options.input_hints,"contrast":_options.contrast}
 

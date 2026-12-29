@@ -3,6 +3,8 @@ extends "res://game/levels/mutsumi/batch_01/content_level.gd"
 const Presenter3D = preload("res://game/levels/mutsumi/batch_01/l01_3d/presenter.gd")
 const ApprovedHUD = preload("res://game/shell/visual_02/play_hud.gd")
 const UITokens = preload("res://game/shell/visual_01/tokens.gd")
+const Atmosphere = preload("res://game/levels/mutsumi/spatial_chapter/visuals/world_atmosphere.gd")
+var _scenery: Node
 var presenter: Node3D
 var approved_hud: CanvasLayer
 var legacy_hud: CanvasLayer
@@ -36,6 +38,9 @@ func _ready() -> void:
 	presenter.name = "L01Presenter3D"
 	visual_viewport.add_child(presenter)
 	presenter.bind(graph, mover, view, content)
+	_scenery = Atmosphere.new()
+	presenter.add_child(_scenery)
+	_scenery.bind_classic(presenter)
 	approved_hud = ApprovedHUD.new()
 	approved_hud.name = "ApprovedL01HUD"
 	add_child(approved_hud)
@@ -72,6 +77,7 @@ func set_level_paused(value: bool) -> void:
 
 func apply_accessibility(options: Dictionary) -> void:
 	if approved_hud: approved_hud.apply_accessibility(options)
+	if _scenery: _scenery.set_dynamic_enabled(not options.get("reduced_motion",false))
 
 func _process(delta: float) -> void:
 	super._process(delta)
