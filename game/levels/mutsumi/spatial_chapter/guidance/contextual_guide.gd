@@ -48,7 +48,7 @@ static func _contact(cube: StringName, state: Dictionary) -> Dictionary:
 static func _fork(cube: StringName) -> Dictionary:
 	match cube:
 		&"source", &"inner_source":
-			return _text("从岔路边缘选择通往终点的落点。", "转动视角比较落点。黄色标出候选平台，按 F 向标记边缘前进。")
+			return _text("从岔路边缘选择通往终点的落点。", "转动视角比较远处的两块黄色平台，按 F 向标记边缘前进。")
 		&"target_a":
 			return _text("沿平台走到绿色终点。", "观察脚下与终点相邻的边，向那一侧翻滚。")
 		&"target_b":

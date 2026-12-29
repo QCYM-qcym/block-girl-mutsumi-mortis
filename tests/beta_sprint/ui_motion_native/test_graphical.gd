@@ -131,6 +131,22 @@ func run() -> void:
 	await click(row.get_child(1))
 	check(lab.map_letter == "b" and lab.runtime.is_loaded() and lab.host_issues.is_empty(), "map B accepted")
 	await shot("lab_b")
+	var guide: Label = lab.status.get_parent().get_node_or_null("LabGuide")
+	check(is_instance_valid(guide) and guide.is_visible_in_tree() and guide.text.contains("F"), "lab shows edge control on entry")
+	if is_instance_valid(guide):
+		var start_text := guide.text
+		await tap(KEY_F)
+		var deadline := Time.get_ticks_msec()+3000
+		while guide.text == start_text and Time.get_ticks_msec()<deadline: await process_frame
+		check(guide.text.contains("翻滚"), "landing switches to roll objective")
+		await shot("lab_landed")
+		await tap(KEY_D)
+		deadline = Time.get_ticks_msec()+3000
+		while not guide.text.contains("已抵达") and Time.get_ticks_msec()<deadline: await process_frame
+		check(guide.text.contains("已抵达") and lab.runtime.get_commit_count()==2, "real fall and roll finish lab once")
+		await shot("lab_goal")
+		await click(row.get_child(2))
+		check(guide.text == start_text, "reset restores lab edge objective")
 	shell.show_main_menu()
 	await frames()
 	check(shell.progress == progress_before, "lab visit preserves actual chapter progress")
