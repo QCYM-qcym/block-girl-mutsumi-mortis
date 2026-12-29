@@ -127,7 +127,9 @@ func sample(stage: String, expected: bool) -> void:
 		"ms":Time.get_ticks_msec(), "cue_hash":strip.text.sha256_text()})
 	check(shown == expected, stage + " cue")
 	check(footer == options.input_hints, stage + " footer")
-	check(advertised == (footer and rt != null), stage + " H legend")
+	check(advertised == (footer and rt != null and options.hint_strength > 0), stage + " H legend")
+	if rt and options.hint_strength == 0:
+		check(not level.host._hint_visible, stage + " no latent toggle")
 	check(hud.objective_label.is_visible_in_tree() and not hud.objective_label.text.is_empty(), "objective")
 
 func audit(index: int) -> void:
@@ -142,7 +144,7 @@ func audit(index: int) -> void:
 			if keys and strength == 0:
 				await capture("minimum")
 				await configure(1, true)
-				sample("raise", true)
+				sample("raise", rt == null)
 				await configure(0, true)
 			if keys and strength > 0 and index in [0,5]:
 				await create_timer(6.1).timeout

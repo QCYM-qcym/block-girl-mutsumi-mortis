@@ -148,6 +148,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not _pending_goal.is_empty(): return
+	if key == KEY_H and not _can_toggle_hint():
+		get_viewport().set_input_as_handled()
+		return
 	host._unhandled_key_input(event)
 
 func _input(event: InputEvent) -> void:
@@ -197,17 +200,21 @@ func get_world_label() -> String:
 	if not is_instance_valid(host) or not host.runtime.is_loaded(): return ""
 	return "表世界" if host.runtime.get_state().player.location.layer == 0 else "里世界"
 
+func _can_toggle_hint() -> bool:
+	return _options.hint_strength > 0 and not _guide.get("hint","").is_empty()
+
 func get_hint_presentation() -> Dictionary:
 	var controls := "WASD / 方向键：翻滚"
 	if _offer_edge_key: controls += "   F：尝试前进"
 	controls += "   Q/E：视角"
 	if is_instance_valid(host) and host.show_shift_key: controls += "   Space：转换"
-	controls += "   R：重置   Esc：暂停   H：提示"
+	controls += "   R：重置   Esc：暂停"
+	if _can_toggle_hint(): controls += "   H：提示"
 	var description: Dictionary = Maps.describe(map_id)
 	var state: Dictionary = host.runtime.get_state() if is_instance_valid(host) and host.runtime.is_loaded() else {}
 	var lines: PackedStringArray = host.status.text.split("\n") if is_instance_valid(host) else PackedStringArray()
 	return {"title":description.get("title", ""),"objective":_guide.get("objective",description.get("objective", "")),
-		"hint":_guide.get("hint",description.get("hint", "")),"hint_visible":is_instance_valid(host) and host._hint_visible and _options.hint_strength > 0 and not _guide.get("hint","").is_empty(),
+		"hint":_guide.get("hint",description.get("hint", "")),"hint_visible":is_instance_valid(host) and host._hint_visible and _can_toggle_hint(),
 		"camera_quadrant":state.get("camera_quadrant", 0),"contact_face":_contact_face,
 		"feedback":lines[3] if lines.size() > 3 else "",
 		"controls":controls,

@@ -53,7 +53,7 @@ func inspect_hint(label: String, strength: int, classic_cue := "W A S D") -> voi
 	if spatial:
 		check(level.host._hint_visible == latched and page.hint_visible == expected, label + " H state")
 		check(text == page.hint and hud.objective_label.text == page.objective, label + " current text")
-		check("H" in hud.footer.text, label + " H advertised")
+		check(("H：" in hud.footer.text) == (strength > 0), label + " H advertised only when available")
 	else:
 		check(level.hints.text == classic_cue and (text.begins_with(classic_cue) if classic_cue != "" else text == ""), label + " classic cue")
 	rows.append({"tag":tag, "step":label, "mode":strength, "H":latched, "shown":shown,
@@ -110,7 +110,7 @@ func audit(catalog, store) -> void:
 				latched = false
 				await inspect_hint("H off",strength)
 			send_key(KEY_H)
-			latched = spatial
+			latched = spatial and strength > 0
 			await inspect_hint("H",strength)
 			await shot("spawn")
 			if spatial:
