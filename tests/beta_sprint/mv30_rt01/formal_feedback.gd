@@ -37,6 +37,28 @@ func observe(id: StringName, label: String, action: Dictionary, expected_reason:
 	for repeat in 5: level.get_hint_presentation()
 	check(runtime.get_state()==immutable_before and runtime.get_presentation_scope()==scope_before and runtime.get_commit_count()==count,"HUD read-only calls have no gameplay side effect")
 	observations.append({"map_id":id,"label":label,"input_action":action,"native_result":result,"semantic":event.semantic,"reason":event.reason_category,"public_feedback":dto.feedback,"rendered_label_text":level.hud.feedback_label.text,"statekey":hash_before,"commit_delta":runtime.get_commit_count()-count})
+func audio_stream_refs() -> Array[WeakRef]:
+	var refs: Array[WeakRef] = []
+	for child in level.host.audio_bridge.director.get_children():
+		if child is AudioStreamPlayer and child.stream is AudioStreamWAV:
+			refs.append(weakref(child.stream))
+	return refs
+
+func unload_level(id: StringName) -> void:
+	# The mixer can retain a playback and its WAV past queue_free and two frames.
+	# Observe the actual stream lifetime without holding a strong reference.
+	var streams := audio_stream_refs()
+	var wrapper: WeakRef = weakref(level)
+	level.queue_free()
+	level = null
+	var deadline := Time.get_ticks_msec() + 2000
+	while wrapper.get_ref() != null or streams.any(func(ref: WeakRef): return ref.get_ref() != null):
+		if Time.get_ticks_msec() >= deadline: break
+		await process_frame
+	var remaining := streams.filter(func(ref: WeakRef): return ref.get_ref() != null).size()
+	print("FORMAL_UNLOAD ", id, " wav_count=", streams.size(), " retained=", remaining)
+	check(not streams.is_empty() and wrapper.get_ref() == null and remaining == 0, String(id) + " wrapper and WAV streams released")
+
 func run() -> void:
 	var version: Dictionary=Engine.get_version_info()
 	check(version.major==4 and version.minor==7 and version.patch==2,"formal baseline requires Godot4.7.2")
@@ -69,10 +91,7 @@ func run() -> void:
 			await settle()
 			await observe(id,"fall_wrong_camera",{"kind":0,"face_axis":2},"CAMERA_NOT_ALLOWED",2101)
 		check(level.host.host_issues.is_empty(),"Host reports no gameplay/presentation issue")
-		level.queue_free()
-		level=null
-		await process_frame
-		await process_frame
+		await unload_level(id)
 	FileAccess.open(OS.get_environment("MV30_EVIDENCE").path_join("report.json"),FileAccess.WRITE).store_string(JSON.stringify({"checks":checks,"failures":failures,"observations":observations,"doubles":[],"engine":Engine.get_version_info(),"mode":"HEADLESS_FORMAL_HUD_TEXT_NOT_RENDERED_QA"},"\t"))
 	print("MV30_FORMAL_FEEDBACK checks=",checks," failures=",failures)
 	quit(0 if failures.is_empty() else 1)

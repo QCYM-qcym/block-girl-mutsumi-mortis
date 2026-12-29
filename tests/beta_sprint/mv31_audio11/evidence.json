@@ -1,0 +1,115 @@
+{
+  "base": "8bfd7c0f07b2dff840f429229fdc1f9972224662",
+  "scope": "Headless Godot 4.7.2 Dummy formal_feedback only",
+  "evidence_root": "E:/godot/qa",
+  "reference": "mv30-rt01-00-postfix01",
+  "unchanged_observations": 9,
+  "script_sha256": "05bc2f11168dc892b14c9f42483cf19e915179ef4fbf82fd2208967927f6108c",
+  "notes": [
+    "red01 lacked imported GLBs. red02 lacked UID cache. Both excluded, raw logs preserved.",
+    "red03 through red06 use the unchanged test and full cache. red06 leaked three WAV/playback pairs.",
+    "green01 verbose, green02 through green05 original engine arguments. All five runs use isolated profiles.",
+    "External driver mv31-audio11-driver01 adapts the original run.py evidence prefix and root. No production changes or hardware audio claims."
+  ],
+  "runs": [
+    {
+      "directory": "mv31-audio11-red03",
+      "checks": 46,
+      "stderr_bytes": 0,
+      "sha256": {
+        "process.json": "15b29cc232d2ae09534c33319daefcbc9151418dc238fabc55c47d09d2625f56",
+        "report.json": "b156c948ccaddd419b8be40199a697353087982dbf8ff5e2b902862b199ff2b4",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "e8c0ea1da0fa22c2ce28d8ddcf660bd610e6e91991888ed566d5bb089e3e76f3"
+      }
+    },
+    {
+      "directory": "mv31-audio11-red04",
+      "checks": 46,
+      "stderr_bytes": 0,
+      "sha256": {
+        "process.json": "48f66b86a7193f0238fdeeeef4b1074c2eabdce9414900d4bc3f475799232e5d",
+        "report.json": "b156c948ccaddd419b8be40199a697353087982dbf8ff5e2b902862b199ff2b4",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "e8c0ea1da0fa22c2ce28d8ddcf660bd610e6e91991888ed566d5bb089e3e76f3"
+      }
+    },
+    {
+      "directory": "mv31-audio11-red05",
+      "checks": 46,
+      "stderr_bytes": 0,
+      "sha256": {
+        "process.json": "2840376142fa98e06ef6fefcf19446d2373256bb7233b388554b56b6b29da3f3",
+        "report.json": "b156c948ccaddd419b8be40199a697353087982dbf8ff5e2b902862b199ff2b4",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "e8c0ea1da0fa22c2ce28d8ddcf660bd610e6e91991888ed566d5bb089e3e76f3"
+      }
+    },
+    {
+      "directory": "mv31-audio11-red06",
+      "checks": 46,
+      "stderr_bytes": 133,
+      "sha256": {
+        "process.json": "52aab705e0e473b02e6729b2d4fdbf8b5e78c52d032057ed1defe6b3fc0b5fe5",
+        "report.json": "b156c948ccaddd419b8be40199a697353087982dbf8ff5e2b902862b199ff2b4",
+        "stderr.log": "fcff52e75c1465650523306fd8ea8e8aba7f761254ff8040e24060742b5aa498",
+        "stdout.log": "26b1dd0ba77e8be5bd6933166daeb2c7f5906e4f9ff8190506d8062f5fdac1dc"
+      }
+    },
+    {
+      "directory": "mv31-audio11-green01",
+      "checks": 51,
+      "stderr_bytes": 0,
+      "sha256": {
+        "process.json": "d65cecde1a8e689b1b9a4a5ac0490b985c351aebc51cbe881ae779ec33bd9113",
+        "report.json": "9933e201e9edfe5fdbc37f10a0c83d359901ecec1f913632a4e9c5b3b89e4b0a",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "fd7ec7f9cdb24481b6ab2ea549b817f410ae686c05458c13967c6fed4f71521c"
+      }
+    },
+    {
+      "directory": "mv31-audio11-green02",
+      "checks": 51,
+      "stderr_bytes": 0,
+      "sha256": {
+        "process.json": "94a5af127d98243fd0354711f3f8a836468de421be1f91083fb31bad903271e3",
+        "report.json": "9933e201e9edfe5fdbc37f10a0c83d359901ecec1f913632a4e9c5b3b89e4b0a",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "bef13d75981cc73c31e09cbedd04a5221f434b7c68ff84a958de77d431267c81"
+      }
+    },
+    {
+      "directory": "mv31-audio11-green03",
+      "checks": 51,
+      "stderr_bytes": 0,
+      "sha256": {
+        "process.json": "fb5ae2bf15a82ce5f9c73009bcf084f9e17dd43b45b12b6cd5724dc7af2ab310",
+        "report.json": "9933e201e9edfe5fdbc37f10a0c83d359901ecec1f913632a4e9c5b3b89e4b0a",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "bef13d75981cc73c31e09cbedd04a5221f434b7c68ff84a958de77d431267c81"
+      }
+    },
+    {
+      "directory": "mv31-audio11-green04",
+      "checks": 51,
+      "stderr_bytes": 0,
+      "sha256": {
+        "process.json": "7a7116a87407d472bc90f9e13bdca4d850b127b6365a1faad23e00a60dbebbe8",
+        "report.json": "9933e201e9edfe5fdbc37f10a0c83d359901ecec1f913632a4e9c5b3b89e4b0a",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "bef13d75981cc73c31e09cbedd04a5221f434b7c68ff84a958de77d431267c81"
+      }
+    },
+    {
+      "directory": "mv31-audio11-green05",
+      "checks": 51,
+      "stderr_bytes": 0,
+      "sha256": {
+        "process.json": "c4508bee4d4c5bcbd09966644b24560318701b04d4b545be72466177aeddb677",
+        "report.json": "9933e201e9edfe5fdbc37f10a0c83d359901ecec1f913632a4e9c5b3b89e4b0a",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "bef13d75981cc73c31e09cbedd04a5221f434b7c68ff84a958de77d431267c81"
+      }
+    }
+  ]
+}
