@@ -1,0 +1,11 @@
+# MV30 / Quality03 — ten-level earned progression and cold Continue
+
+Owner branch feat/mv30-quality03; worktree E:/godot/worktrees/mv30-quality03; exact baseline d2dcf255601622e56879d48a1db09d824a831f1b. New worktree/branch absent before authorized creation; original00worktree read-only. Only tests/beta_sprint/mv30_quality03 changes. Append-only raw evidence and isolated execution copies/profiles under fresh E:/godot/qa/mv30-quality03-* directories. No production/import-noise/oldpackage/userwindow/usersave writes.
+
+Reuse spatial_formal/shell_lifecycle.gd route helpers and real Shell/adapter/Runtime/Presenter/SaveStore. No seeded progress,manual Runtime completion,state assignment,forged completion,OS input or GUI. Headless in-process Input.parse_input_event for legacy routes is explicitly not physical keyboard/Human QA. Resource/import caches are copied,never linked back or overwritten.
+
+1. Reexecute original ten-level lifecycle on an isolated project/profile. Record engine version and exact tested bytes,errors and complete report. Godot4.8 is compatibility evidence only; consume00's4.7.2when available without substituting its version identity.
+2. Improve Owner-only harness: each naturally earned Goal must yield exactly the expected completed/unlocked IDs and next level; retain native completion evidence,actual save SHA/path,unique PID,canonicalspawn on cold Continue. Test intermediate progress and final completion across independent processes using the same isolated actual save. Do not patch production defects; report exact reproduction/Owner.
+3. Fail closed on missing/partial/malformed report,stderr errors,timeout,source drift,mismatched profile/PID,incorrect progress or zero checks. Test reporting utility with TDD; no Unit double counted as Real.
+4. Run scoped earned ten-level progression,fresh process exits naturally,then independent cold Continue from actual persisted bytes. Preserve failed attempts. Add independent read-only review,one focused fix pass if needed,source/raw hash manifest and accurate partial/actual scope.
+5. Commit and normalPush feat/mv30-quality03 only,verify exactRemoteSHA,report SHA/scope/results/risks/integration command. No integration/main/tag/force/reset/clean or new thread/automation. Finish promptly; deadline2026-12-30 11:00Asia/Shanghai is an upper bound,not a waiting instruction.
