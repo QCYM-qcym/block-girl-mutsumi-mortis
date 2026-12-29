@@ -1,0 +1,209 @@
+{
+  "base": "d2dcf255601622e56879d48a1db09d824a831f1b",
+  "diagnostic_exit_cases": 14,
+  "production_changes": [],
+  "timed_exit_warning": "REPRODUCED_NOT_FIXED",
+  "normal_shell_quit": "ZERO_WARNINGS_BOTH_ENGINES",
+  "renderer": "headless / Dummy audio; no user window or OS input",
+  "human_qa": "NOT_RUN",
+  "rows": [
+    {
+      "engine": "4.7.2",
+      "case": "director",
+      "directory": "E:\\godot\\qa\\mv30-audio11-final47-director",
+      "leaked_instances": 2,
+      "exit_code": 0,
+      "engine_sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643",
+      "files": {
+        "process.json": "4d518523116e94fea6de25ce47d29987a7451e5940e5a8c5d1f8018a5543cbe2",
+        "stderr.log": "23f60e542ff9a09a2b8f942ac0d8006dec22bbf92f6fdcfa1562f5d46b28f1fe",
+        "stdout.log": "11f7c5b1257f154e3444cf7c3ed936cb34c10d2c5ce3d07f16651c0eb9517a18"
+      }
+    },
+    {
+      "engine": "4.7.2",
+      "case": "plain",
+      "directory": "E:\\godot\\qa\\mv30-audio11-final47-plain",
+      "leaked_instances": 2,
+      "exit_code": 0,
+      "engine_sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643",
+      "files": {
+        "process.json": "37ff50097d25cd64483bb9d3a9783feca1cb3e5c5efa37f4d6ba4ca6a420cb3d",
+        "stderr.log": "23f60e542ff9a09a2b8f942ac0d8006dec22bbf92f6fdcfa1562f5d46b28f1fe",
+        "stdout.log": "a2f6aa5b007d0c0d5c6302a28742ce3d0bfb27a2f9ec89e01df5431b19f2c1e3"
+      }
+    },
+    {
+      "engine": "4.7.2",
+      "case": "director_wait",
+      "directory": "E:\\godot\\qa\\mv30-audio11-final47-director_wait",
+      "leaked_instances": 0,
+      "exit_code": 0,
+      "engine_sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643",
+      "files": {
+        "process.json": "59b533b312fc2d893c7f20ba7de8837cd15c358978203279b488462e10f53f4d",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "be84a6b59df075d9e91202a4eab2551f56654e7f48ca73a35ce0709449b17d1b"
+      }
+    },
+    {
+      "engine": "4.7.2",
+      "case": "plain_wait",
+      "directory": "E:\\godot\\qa\\mv30-audio11-final47-plain_wait",
+      "leaked_instances": 0,
+      "exit_code": 0,
+      "engine_sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643",
+      "files": {
+        "process.json": "acde77051542ce2f4952530f9eeb6c7196d8c97ff0e73fe2cf1812375b9dcff5",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "4c5c03c231d32988294a7f720f7187b34cd13f56f2ee68fb2b9f9b03dd7131ab"
+      }
+    },
+    {
+      "engine": "4.7.2",
+      "case": "empty",
+      "directory": "E:\\godot\\qa\\mv30-audio11-final47-empty",
+      "leaked_instances": 0,
+      "exit_code": 0,
+      "engine_sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643",
+      "files": {
+        "process.json": "659f4f6abeb5888931cb79bf409496586b2b51d7f078aad3b056b0884b0a098b",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "580c1d8300aeaf5b2fd0e4e7d84c444455d6d5a880b7fef1697cba60fd783220"
+      }
+    },
+    {
+      "engine": "4.8",
+      "case": "director",
+      "directory": "E:\\godot\\qa\\mv30-audio11-final48b-director",
+      "leaked_instances": 2,
+      "exit_code": 0,
+      "engine_sha256": "d21451c39a8d2163c4556f276e1b1a5e6c43a53b34d423bb878a8dfd037810dc",
+      "files": {
+        "process.json": "350c0adc1edb277ce701050c9c7c0e8bf0ace4064ee65d94ddf66ec2f341fbdf",
+        "stderr.log": "1f3f06b00595620b5024926dc07650626769af4e131584ae6ed367f42b126d52",
+        "stdout.log": "fef9a972b5cc8e2a2f4744409fb98ed3ab1c3456fb6f8e3f5b0a9de09907914b"
+      }
+    },
+    {
+      "engine": "4.8",
+      "case": "plain",
+      "directory": "E:\\godot\\qa\\mv30-audio11-final48b-plain",
+      "leaked_instances": 2,
+      "exit_code": 0,
+      "engine_sha256": "d21451c39a8d2163c4556f276e1b1a5e6c43a53b34d423bb878a8dfd037810dc",
+      "files": {
+        "process.json": "f9e70b6b2513a684ed28004dbed47a11525ca8e78f3016018ebd4e3ceb15772b",
+        "stderr.log": "1f3f06b00595620b5024926dc07650626769af4e131584ae6ed367f42b126d52",
+        "stdout.log": "7abda768370ad1667e89e7eea57f787a052c36b22f9fc260d7f8b92b438cdfb2"
+      }
+    },
+    {
+      "engine": "4.8",
+      "case": "director_wait",
+      "directory": "E:\\godot\\qa\\mv30-audio11-final48b-director_wait",
+      "leaked_instances": 0,
+      "exit_code": 0,
+      "engine_sha256": "d21451c39a8d2163c4556f276e1b1a5e6c43a53b34d423bb878a8dfd037810dc",
+      "files": {
+        "process.json": "4afda74cfca3cd05115296cca39f9056c35d2e788f7b132b098ba4485456d637",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "0b27da586c4a305dbb837ea1e53ba334e55dfe11becf267db7231592145671d4"
+      }
+    },
+    {
+      "engine": "4.8",
+      "case": "plain_wait",
+      "directory": "E:\\godot\\qa\\mv30-audio11-final48b-plain_wait",
+      "leaked_instances": 0,
+      "exit_code": 0,
+      "engine_sha256": "d21451c39a8d2163c4556f276e1b1a5e6c43a53b34d423bb878a8dfd037810dc",
+      "files": {
+        "process.json": "65e6a04a4a5eb4f47664eee8b8e3b9266481fdbf40c7c3dc4b3b0b180149db01",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "d238b0839740ff04849bcdf4e5df33409154eec0d21c4ce9c719ea07bbb2506e"
+      }
+    },
+    {
+      "engine": "4.8",
+      "case": "empty",
+      "directory": "E:\\godot\\qa\\mv30-audio11-final48b-empty",
+      "leaked_instances": 0,
+      "exit_code": 0,
+      "engine_sha256": "d21451c39a8d2163c4556f276e1b1a5e6c43a53b34d423bb878a8dfd037810dc",
+      "files": {
+        "process.json": "94b4bf9ab35b8272b0c4f30e930718dbd41dad26e220e06817eb9b457ad3cfbc",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "97988456272e62e555a5c234f2c590282d8542822a9894e05c991ec3e016c8d4"
+      }
+    },
+    {
+      "engine": "4.7.2",
+      "case": "menu_timed",
+      "directory": "E:\\godot\\qa\\mv30-audio11-application47-01",
+      "leaked_instances": 2,
+      "exit_code": 0,
+      "engine_sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643",
+      "files": {
+        "import.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "import.stdout.log": "720a4418e566d25a33ae33e2a2dbacf094be9e157d29f08333440602b7bd1fdb",
+        "menu_graceful.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "menu_graceful.stdout.log": "a311e19fc47d83d9659e914093b0b542f33cf50f589ecaa20b9b842bb77107a0",
+        "menu_timed.stderr.log": "23f60e542ff9a09a2b8f942ac0d8006dec22bbf92f6fdcfa1562f5d46b28f1fe",
+        "menu_timed.stdout.log": "5e08c61aa363ebf81a9784a4536ffe849a939f92cda0917f945d182e85cdfe41",
+        "process.json": "5bc183c0a87b3b5c23cb9749d3bfc28810f46784dce62afc9867f4ed976d467b"
+      }
+    },
+    {
+      "engine": "4.7.2",
+      "case": "menu_graceful",
+      "directory": "E:\\godot\\qa\\mv30-audio11-application47-01",
+      "leaked_instances": 0,
+      "exit_code": 0,
+      "engine_sha256": "c8f0a6bc45a19b33541501e57f6f7cd972ab18453743266339d495cbbe846643",
+      "files": {
+        "import.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "import.stdout.log": "720a4418e566d25a33ae33e2a2dbacf094be9e157d29f08333440602b7bd1fdb",
+        "menu_graceful.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "menu_graceful.stdout.log": "a311e19fc47d83d9659e914093b0b542f33cf50f589ecaa20b9b842bb77107a0",
+        "menu_timed.stderr.log": "23f60e542ff9a09a2b8f942ac0d8006dec22bbf92f6fdcfa1562f5d46b28f1fe",
+        "menu_timed.stdout.log": "5e08c61aa363ebf81a9784a4536ffe849a939f92cda0917f945d182e85cdfe41",
+        "process.json": "5bc183c0a87b3b5c23cb9749d3bfc28810f46784dce62afc9867f4ed976d467b"
+      }
+    },
+    {
+      "engine": "4.8",
+      "case": "menu_timed",
+      "directory": "E:\\godot\\qa\\mv30-audio11-application48-02",
+      "leaked_instances": 2,
+      "exit_code": 0,
+      "engine_sha256": "d21451c39a8d2163c4556f276e1b1a5e6c43a53b34d423bb878a8dfd037810dc",
+      "files": {
+        "import.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "import.stdout.log": "fc0bb8f7909e9a328ae8dede48df718ceacda01b2c86758b1785e7a0b6aa4e67",
+        "menu_graceful.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "menu_graceful.stdout.log": "b832a9ca14bc20caf34ba45e6b5992fcbdb1b34268f471e0eb5bccc6ae6fe1f9",
+        "menu_timed.stderr.log": "1f3f06b00595620b5024926dc07650626769af4e131584ae6ed367f42b126d52",
+        "menu_timed.stdout.log": "a589845a5a9fbef84d87f917e4147274f450792c0c820749a6b9e38cb23a2d8d",
+        "process.json": "38dd4a29cebd4daf651f1ac8df557d50e916ad6f8d50bdee6f8c17dc65c89519"
+      }
+    },
+    {
+      "engine": "4.8",
+      "case": "menu_graceful",
+      "directory": "E:\\godot\\qa\\mv30-audio11-application48-02",
+      "leaked_instances": 0,
+      "exit_code": 0,
+      "engine_sha256": "d21451c39a8d2163c4556f276e1b1a5e6c43a53b34d423bb878a8dfd037810dc",
+      "files": {
+        "import.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "import.stdout.log": "fc0bb8f7909e9a328ae8dede48df718ceacda01b2c86758b1785e7a0b6aa4e67",
+        "menu_graceful.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "menu_graceful.stdout.log": "b832a9ca14bc20caf34ba45e6b5992fcbdb1b34268f471e0eb5bccc6ae6fe1f9",
+        "menu_timed.stderr.log": "1f3f06b00595620b5024926dc07650626769af4e131584ae6ed367f42b126d52",
+        "menu_timed.stdout.log": "a589845a5a9fbef84d87f917e4147274f450792c0c820749a6b9e38cb23a2d8d",
+        "process.json": "38dd4a29cebd4daf651f1ac8df557d50e916ad6f8d50bdee6f8c17dc65c89519"
+      }
+    }
+  ]
+}
