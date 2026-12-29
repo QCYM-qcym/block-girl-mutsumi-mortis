@@ -256,6 +256,10 @@ func _symbol(parent: Node3D, key: String, ink: String, quadrants: Array = [], cu
 		material.albedo_texture = ImageTexture.create_from_image(image)
 		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		# The road's transparent stone pass and the offset arrow swap depth
+		# order on rotation. Draw this inlay after stone, still depth-tested
+		# against the actor and opaque geometry, below the label layer.
+		if key == "forward": material.render_priority = 1
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_materials[cache_key] = material
