@@ -33,6 +33,7 @@ func _refresh() -> void:
 			walkable = walkable or face.walkable
 			special = special or excluded.has(face.face_id)
 		if not walkable or special: continue
+		if block.get_meta("presentation_role", "") in ["FALL_TARGET_SUPPORT", "EXIT_GOAL"]: continue
 		if not block.material_override is StandardMaterial3D: continue
 		var material: StandardMaterial3D = block.material_override
 		if material.next_pass != null: continue # Respect another owner's finish.
