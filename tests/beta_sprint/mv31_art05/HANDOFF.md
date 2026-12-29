@@ -1,0 +1,4 @@
+# MV31 Art05 numbered actor
+Base 8bfd7c0f07b2dff840f429229fdc1f9972224662. Pick this commit including numbered_actor_enamel.gdshader. Existing bind(host) unchanged. Uses SpatialHost 0.55 BoxMesh, local face indices and outward -Z. No gameplay edits.
+Godot 4.7.2 ed1daf0bf Forward+ D3D12 960x540. Run numbered_actor_views.gd via --script with ART_OUTPUT set to an existing empty absolute folder in an isolated project copy. No OS inputs.
+Evidence E:/godot/qa/mv31-art05-1798570677340/review.png and before/ and release/ run.log plus original PNGs. Left and right crops from matching camera positions. Compared S01-S05 spawn x four quadrants plus S01 Inner after roll and shift x four. Each run completed 24 captures with six local face ids, normals, text, actor pose and camera checks. Both logs clean. S04 distant view has small strokes. Human readability approval pending. Other routes, other renderers and packaged integration not run.
