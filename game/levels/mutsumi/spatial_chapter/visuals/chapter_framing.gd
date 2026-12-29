@@ -10,8 +10,6 @@ var _applied_size := -1.0
 var _layers: Dictionary = {}
 var _shifting := false
 var _shift_source: Array = []
-var _shift_origin := Vector3.ZERO
-var _last_actor := Vector3.ZERO
 var _release: Array = []
 var _release_age := 0.0
 var _valid := false
@@ -49,6 +47,9 @@ func _restore() -> void:
 	_applied_size = -1.0
 
 func _process(delta: float) -> void:
+	fit_board(delta)
+
+func fit_board(delta: float = 0.0) -> void:
 	var host = _host.get_ref() if _host != null else null
 	if not is_instance_valid(host) or host.get("lab_id") not in MAPS: return
 	var camera: Camera3D = host.get("camera")
@@ -69,7 +70,6 @@ func _process(delta: float) -> void:
 	if not _scope.is_empty() and _scope != scope:
 		_shifting = false
 		_release = []
-		_last_actor = host.get("actor").position
 	if _commit != runtime.get_commit_count() or _scope != scope:
 		_commit = runtime.get_commit_count()
 		_scope = scope.duplicate(true)
@@ -92,20 +92,17 @@ func _process(delta: float) -> void:
 		if not _shifting:
 			_shifting = true
 			_shift_source = points.duplicate()
-			_shift_origin = _last_actor
-		var target: Transform3D = host.get("_shift_target")
-		var distance := _shift_origin.distance_to(target.origin)
-		var progress := clampf(_shift_origin.distance_to(actor.position) / maxf(distance, 0.001), 0.0, 1.0)
+		# Aligned gates can have zero actor displacement. Follow the actual
+		# tween, keeping reduced motion on the current board until commit.
+		var progress: float = 0.0 if host.get("_reduced_motion") else host.get("shift_progress")
 		# The destination is still hidden by the native Host. Expand toward it
 		# continuously, retaining every currently visible support and the actor.
 		for point in _layers.get(1 - world, []): points.append(center.lerp(point, progress))
 		_add_envelope(points, actor.global_position)
 	elif _shifting:
 		_shifting = false
-		_release = _shift_source
+		_release = [] if host.get("_reduced_motion") else _shift_source
 		_release_age = 0.0
-	else:
-		_last_actor = actor.position
 	if not _release.is_empty():
 		_release_age += delta
 		var fraction := smoothstep(0.0, 0.35, _release_age)

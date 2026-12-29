@@ -49,6 +49,9 @@ func _restore() -> void:
 			label.pixel_size = entry.pixel_size
 	_originals.clear()
 func _process(_delta: float) -> void:
+	layout_markers()
+
+func layout_markers() -> void:
 	if is_instance_valid(_leaders):
 		_leaders.segments.clear()
 		_leaders.queue_redraw()

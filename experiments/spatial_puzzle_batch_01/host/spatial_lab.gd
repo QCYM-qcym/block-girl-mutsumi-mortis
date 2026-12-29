@@ -18,6 +18,7 @@ var _reduced_motion := false
 var _shift_tween: Tween
 var _shift_identity: Dictionary = {}
 var _shift_target := Transform3D.IDENTITY
+var shift_progress := 0.0
 var _shift_completed_count := 0
 var audio_bridge: Node
 
@@ -204,6 +205,7 @@ func _on_native_started(result: Dictionary, transaction_id: int, generation: int
 	presenter.clear("WORLD_SHIFT")
 	_shift_identity=identity.duplicate(true)
 	_shift_target=projected.transform
+	shift_progress=0.0
 	var source:=actor.transform
 	_shift_tween=create_tween()
 	_shift_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -221,6 +223,7 @@ func _identity_is_current(identity:Dictionary) -> bool:
 func _sample_shift(progress:float,source:Transform3D,target:Transform3D) -> void:
 	if _shift_identity.is_empty() or not _identity_is_current(_shift_identity): return
 	actor.transform=source.interpolate_with(target,progress)
+	shift_progress=progress
 	# Visual-only pulse remains within the single native Shift lifecycle.
 	if not _reduced_motion: actor.scale*=1.0-0.08*sin(progress*PI)
 

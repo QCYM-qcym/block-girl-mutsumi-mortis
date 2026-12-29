@@ -110,6 +110,11 @@ func audit(catalog, store) -> void:
 					await sample(key,OS.get_keycode_string(key))
 				await sample(KEY_SPACE,"shift")
 				check(rt.get_state().player.location.layer == 1,"shift committed")
+				await sample(KEY_SPACE,"reverse")
+				check(rt.get_state().player.location.layer == 0, "reversed shift")
+				level.reset_level()
+				for j in 3: await RenderingServer.frame_post_draw
+				check(rt.is_idle() and rt.get_state().player.location.layer == 0, "reset after reverse")
 			elif i == 8:
 				await sample(KEY_E,"turn")
 				await sample(KEY_F,"fall")
@@ -141,6 +146,11 @@ func sample(key: int, action: String) -> void:
 		var halo: bool = rt != null and level.get_node("landing_echo").snapshot().active
 		var busy: bool = not rt.is_idle() if rt else (level.view.busy or level.presenter.shift_active)
 		var palette: float = sky._material.get_shader_parameter("inner_world")
+		if rt and action in ["shift","reverse"]:
+			check(level.hud.world_layer == rt.get_state().player.location.layer, "committed HUD world " + tag + action + str(tick))
+			check(sky._plane.scale.y >= cam.size and sky._plane.scale.x >= cam.size * root.size.x / root.size.y, "backdrop covers frame " + tag + action + str(tick))
+			if tag.begins_with("on") and not busy and not samples.is_empty() and not samples.back()[4]:
+				check(is_equal_approx(previous,cam.size), "no post-commit zoom in reduced motion")
 		if not rt and level.presenter.shift_active:
 			var row: Dictionary = level.presenter.materials[0]
 			var material: ShaderMaterial = row.mesh.get_surface_override_material(row.surface)
@@ -154,7 +164,7 @@ func sample(key: int, action: String) -> void:
 		previous = cam.size
 		prev_transform = cam.transform
 		samples.append([tick,cam.size,angle,halo,busy,palette,actor.scale.x,cam.position])
-		if action == "shift" and rt and tick in ([7,8,9] if tag.begins_with("on") else [19,20,21]):
+		if action in ["shift","reverse"] and rt and tick in ([7,8,9] if tag.begins_with("on") else [19,20,21]):
 			shot(action + str(tick))
 		if tag.get_slice("_",1) in ["L01","S01","S04","S05"] and action in ["shift","fall","turn"] and (tick in [6,15,43] or (halo and ring == 1)):
 			shot(action + str(tick))

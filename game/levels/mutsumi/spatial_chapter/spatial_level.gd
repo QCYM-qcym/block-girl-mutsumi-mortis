@@ -75,6 +75,11 @@ func _on_committed(state: Dictionary) -> void:
 	if count <= _last_commit: return
 	_last_commit = count
 	_refresh_guidance(state)
+	# Native Tweens can commit after Node processing. Fit the rebuilt board
+	# before the atmosphere's committed listener sizes the backdrop.
+	hud.sync()
+	get_node("chapter_framing").fit_board()
+	get_node("marker_layout").layout_markers()
 	var scope: Dictionary = host.runtime.get_presentation_scope()
 	var result: Dictionary = Goal.is_goal(host.runtime.get_level(), state)
 	if result.ok and result.is_goal:
