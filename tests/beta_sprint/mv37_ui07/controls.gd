@@ -299,9 +299,23 @@ func menu() -> bool:
 	for text in ["表","里","转","倾"]:
 		await press(KEY_TAB)
 		focus(text)
+		var caption: String = view._preview_caption_line.text
+		var world_name := "表世界" if view._world_layer == 0 else "里世界"
+		if text in ["表","里"]:
+			var target: String = text+"世界"
+			check(caption==(target if target==world_name else "切换到"+target),"focus describes world "+text)
+		else:
+			var motion := "轻转身" if text=="转" else "侧倾回正"
+			check(caption==("已减少动态效果" if view._reduced_motion else motion),"focus describes motion "+text)
 	await press(KEY_RIGHT)
 	focus("lab")
+	check(view._preview_caption_line.text==("表世界" if view._world_layer==0 else "里世界"),"restore current world")
+	await motion(view._toolbar.get_child(3).get_global_rect().get_center())
+	await frames()
+	check(view._preview_caption_line.text==("已减少动态效果" if view._reduced_motion else "侧倾回正"),"pointer describes lean")
 	await motion(view.buttons.new.get_global_rect().get_center())
+	await frames()
+	check(view._preview_caption_line.text==("表世界" if view._world_layer==0 else "里世界"),"pointer leaves preview")
 	await shot("lab_focus")
 	await press(KEY_ENTER)
 	if not await lab_pause(true): return false

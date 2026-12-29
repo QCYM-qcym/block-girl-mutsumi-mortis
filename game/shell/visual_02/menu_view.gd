@@ -10,6 +10,7 @@ var backdrop
 var world_buttons: Array[Button] = []
 var _menu_veil: TextureRect
 var _toolbar: HBoxContainer
+var _preview_caption_line := Label.new()
 var _world_layer := 0
 var _contrast := false
 var _reduced_motion := false
@@ -177,7 +178,34 @@ func _ready() -> void:
 		button.custom_minimum_size = Vector2(48, 48)
 		button.pressed.connect(func(): backdrop.request_motion(item[1]))
 		_toolbar.add_child(button)
+	_preview_caption_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview_caption_line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_preview_caption_line.add_theme_font_size_override("font_size",16)
+	_preview_caption_line.add_theme_constant_override("outline_size",4)
+	_preview_caption_line.add_theme_color_override("font_outline_color",Color("121d28b0"))
+	root.add_child(_preview_caption_line)
+	for control in _toolbar.get_children():
+		control.focus_entered.connect(_describe_preview)
+		control.focus_exited.connect(_describe_preview)
+		control.mouse_entered.connect(_describe_preview)
+		control.mouse_exited.connect(_describe_preview)
 	_layout()
+
+func _describe_preview() -> void:
+	if not _preview_caption_line.is_inside_tree(): return
+	var choice := -1
+	for button in _toolbar.get_children():
+		if button.is_hovered():
+			choice = button.get_index()
+			break
+		if button.has_focus(): choice = button.get_index()
+	var caption := "表世界" if _world_layer == 0 else "里世界"
+	if choice in [0,1] and choice != _world_layer:
+		caption = "切换到表世界" if choice == 0 else "切换到里世界"
+	elif choice >= 2:
+		caption = "轻转身" if choice == 2 else "侧倾回正"
+		if _reduced_motion: caption = "已减少动态效果"
+	_preview_caption_line.text = caption
 
 func _button(id: String, text: String, action: String, disabled: bool = false,
 		level_id: String = "", icon_name: String = "arrow", detail: String = "", parent: Node = null):
@@ -375,6 +403,11 @@ func _layout() -> void:
 		_toolbar.position = Vector2(28, area.y - 72)
 		_toolbar.visible = show_character and not _settings_overlay and screen != "settings"
 		_style_toolbar(colors)
+		_preview_caption_line.visible = _toolbar.visible
+		_preview_caption_line.position = _toolbar.position + Vector2(248,0)
+		_preview_caption_line.size = Vector2(144,48)
+		_preview_caption_line.add_theme_color_override("font_color",colors.ink)
+		_describe_preview()
 
 func _style_toolbar(colors: Dictionary) -> void:
 	# Keep selection inside the circle and keyboard focus outside it. A pointer
@@ -389,6 +422,9 @@ func _style_toolbar(colors: Dictionary) -> void:
 	focus.set_corner_radius_all(28)
 	for button in _toolbar.get_children():
 		button.disabled = not _toolbar.visible
+		if not button.toggle_mode:
+			button.tooltip_text = "已减少动态效果" if _reduced_motion else ("轻轻转身" if button.get_index() == 2 else "轻轻侧倾")
+			button.modulate.a = 0.68 if _reduced_motion and not _contrast else 1.0
 		if button.toggle_mode:
 			button.set_pressed_no_signal(button == world_buttons[_world_layer])
 		button.add_theme_stylebox_override("normal",normal)
