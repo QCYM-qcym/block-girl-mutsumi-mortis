@@ -10,6 +10,7 @@ const LandingEcho = preload("res://game/levels/mutsumi/spatial_chapter/visuals/l
 const NumberedActor = preload("res://game/levels/mutsumi/spatial_chapter/visuals/numbered_actor.gd")
 const MarkerLayout = preload("res://game/levels/mutsumi/spatial_chapter/visuals/marker_layout.gd")
 const Atmosphere = preload("res://game/levels/mutsumi/spatial_chapter/visuals/world_atmosphere.gd")
+const Accents = preload("res://game/levels/mutsumi/spatial_chapter/visuals/mechanism_accents.gd")
 const Orientation = preload("res://foundation/orientation/discrete_orientation.gd")
 const Geometry = preload("res://foundation/spatial/surface_geometry.gd")
 var _contact_face := 0
@@ -42,8 +43,9 @@ func _ready() -> void:
 	host.menu_requested.connect(_on_menu_requested)
 	host.runtime.committed.connect(_on_committed)
 	_last_commit = host.runtime.get_commit_count()
-	for module in [RoadFinish, LandingEcho, NumberedActor, MarkerLayout, Atmosphere]:
+	for module in [RoadFinish, LandingEcho, NumberedActor, MarkerLayout, Atmosphere, Accents]:
 		var visual: Node = module.new()
+		visual.name = module.resource_path.get_file().get_basename()
 		add_child(visual)
 		visual.bind(host)
 	var book: Variant = JSON.parse_string(FileAccess.get_file_as_string(GUIDE))

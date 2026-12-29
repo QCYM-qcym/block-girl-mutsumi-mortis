@@ -93,6 +93,8 @@ func verify_spatial(level: Node) -> void:
 			falls.append(event.event_id))
 	var observed := false
 	var skin: Node = level.host.actor.get_node("NumberedSkin")
+	var markings := level.get_node("mechanism_accents")
+	check(markings.snapshot().bound and markings.snapshot().last_failure.is_empty(),"bound mechanism visuals")
 	check(skin.get_child_count() == 2, "two approved models on authoritative actor")
 	check(level.host.actor.get_node("LocalFaceMarks").get_child_count() == 6, "six local faces preserved")
 	var shows_contact := String(level.map_id) in ["orientation_loop_lab","face_lock_lab","rubik_spatial_puzzle_01"]
@@ -109,6 +111,7 @@ func verify_spatial(level: Node) -> void:
 				await shot("contact_" + str(level.map_id))
 		await settle(level.host)
 		await frames(2)
+		check(markings.snapshot().last_failure.is_empty() and markings.snapshot().scope == level.host.runtime.get_presentation_scope(), "visuals follow committed scope")
 		check(skin.get_child(level.get_presentation_world()).visible and not skin.get_child(1-level.get_presentation_world()).visible,"one skin tracks committed world")
 		if shows_contact:
 			var number: int = level.get_hint_presentation().contact_face
