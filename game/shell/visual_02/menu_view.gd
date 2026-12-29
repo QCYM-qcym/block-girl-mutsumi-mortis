@@ -14,6 +14,23 @@ var _world_layer := 0
 var _contrast := false
 var _reduced_motion := false
 var _settings_overlay := false
+var _press_screen := ""
+var _swallow_release := false
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	# The second click belongs to the first page, even if a new button
+	# (including destructive confirmation) is now under the pointer.
+	if event.pressed:
+		var page: String = "settings" if _settings_overlay else screen
+		_swallow_release = event.double_click and not _press_screen.is_empty() and _press_screen != page
+		if not _swallow_release:
+			_press_screen = page
+	if _swallow_release:
+		get_viewport().set_input_as_handled()
+		if not event.pressed:
+			_swallow_release = false
 
 func show_screen(name: String, data: Dictionary = {}) -> void:
 	super.show_screen(name,data)
