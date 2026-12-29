@@ -92,6 +92,9 @@ func verify_spatial(level: Node) -> void:
 		if event.phase == "COMMITTED" and event.semantic == "PERSPECTIVE_FALL_APPLIED":
 			falls.append(event.event_id))
 	var observed := false
+	var skin: Node = level.host.actor.get_node("NumberedSkin")
+	check(skin.get_child_count() == 2, "two approved models on authoritative actor")
+	check(level.host.actor.get_node("LocalFaceMarks").get_child_count() == 6, "six local faces preserved")
 	for step in route:
 		var result: Dictionary = level.host.runtime.request_action(step)
 		check(result.status == 0, "accepted " + str(step))
@@ -104,6 +107,7 @@ func verify_spatial(level: Node) -> void:
 				await shot("contact_" + str(level.map_id))
 		await settle(level.host)
 		await frames(2)
+		check(skin.get_child(level.get_presentation_world()).visible and not skin.get_child(1-level.get_presentation_world()).visible,"one skin tracks committed world")
 	var expected_fall := String(level.map_id) in ["orientation_loop_lab","perspective_fork_lab","rubik_spatial_puzzle_01"]
 	check(falls.size() == int(expected_fall) and observed == expected_fall, "contact matches authored Fall count " + str(level.map_id))
 	await frames()

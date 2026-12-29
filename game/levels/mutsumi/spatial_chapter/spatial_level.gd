@@ -7,6 +7,8 @@ const Hud = preload("res://game/shell/visual_02/play_hud.gd")
 const UITokens = preload("res://game/shell/visual_01/tokens.gd")
 const RoadFinish = preload("res://game/levels/mutsumi/spatial_chapter/visuals/path_finish.gd")
 const LandingEcho = preload("res://game/levels/mutsumi/spatial_chapter/visuals/landing_echo.gd")
+const NumberedActor = preload("res://game/levels/mutsumi/spatial_chapter/visuals/numbered_actor.gd")
+const MarkerLayout = preload("res://game/levels/mutsumi/spatial_chapter/visuals/marker_layout.gd")
 const GUIDE := "res://game/levels/mutsumi/spatial_chapter/guidance/guide_zh.json"
 var _guide: Dictionary = {}
 signal completed
@@ -36,7 +38,7 @@ func _ready() -> void:
 	host.menu_requested.connect(_on_menu_requested)
 	host.runtime.committed.connect(_on_committed)
 	_last_commit = host.runtime.get_commit_count()
-	for module in [RoadFinish, LandingEcho]:
+	for module in [RoadFinish, LandingEcho, NumberedActor, MarkerLayout]:
 		var visual: Node = module.new()
 		add_child(visual)
 		visual.bind(host)
