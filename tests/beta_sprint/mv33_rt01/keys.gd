@@ -349,6 +349,9 @@ func fork() -> void:
 	for q in [0,3,2]:
 		await angle(q)
 		check(guidance().markers.get(source + "/TOP/MOVE_EDGE") == "F 边缘", "actual F marker at source")
+		check(guidance().footer.contains("F：") == (q == 2), "fork action matches camera " + str(q))
+		var hint: String = level.get_hint_presentation().hint
+		check(hint.contains("按 F") if q == 2 else ("Q/E" in hint and "按 F" not in hint), "fork cue matches camera " + str(q))
 		var step := await attempt(KEY_F, 0 if q == 2 else 2101)
 		if q != 2:
 			check(step.reason == "CAMERA_NOT_ALLOWED", "wrong camera is not Edge")
@@ -367,6 +370,7 @@ func fork() -> void:
 	check(back.before == returning.before and returning.connection == "return_path", "same StateKey, opposite actions at return")
 	await turn(KEY_E)
 	await capture("fork")
+	check(guidance().footer.contains("F：") and level.get_hint_presentation().hint.contains("按 F"), "east restores action after return")
 	var east := await attempt(KEY_F, 0, "target_a")
 	check(east.semantic == "PERSPECTIVE_FALL_APPLIED", "east branch")
 	await capture("landed")

@@ -21,6 +21,12 @@ class EdgeLeaders extends Node2D:
 
 var _leaders: EdgeLeaders
 
+func suspend_guides() -> void:
+	# The Shell disables processing immediately, before the next redraw.
+	if is_instance_valid(_leaders):
+		_leaders.hide()
+		_leaders.segments.clear()
+
 func bind(host: Node) -> void:
 	if _host != null and _host.get_ref() == host: return
 	_restore()
@@ -129,6 +135,7 @@ func _connect_edge(source: Node3D, placed: Rect2, actor: Node3D, camera: Camera3
 		_leaders = EdgeLeaders.new()
 		_leaders.name = "MoveEdgeLeaders"
 		add_child(_leaders)
+	_leaders.show()
 	_leaders.segments.append(PackedVector2Array([start, tip]))
 	_leaders.queue_redraw()
 

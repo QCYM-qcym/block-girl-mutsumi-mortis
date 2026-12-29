@@ -17,6 +17,9 @@ const Geometry = preload("res://foundation/spatial/surface_geometry.gd")
 var _contact_face := 0
 const GUIDE := "res://game/levels/mutsumi/spatial_chapter/guidance/guide_zh.json"
 const ContextGuide = preload("res://game/levels/mutsumi/spatial_chapter/guidance/contextual_guide.gd")
+const FallPermission = preload("res://foundation/game_feel/fall_permission.gd")
+const RuleTypes = preload("res://foundation/rules/rule_types.gd")
+var _offer_edge_key := false
 var _base_guide: Dictionary = {}
 var _guide: Dictionary = {}
 signal completed
@@ -117,6 +120,10 @@ func set_level_paused(value: bool) -> void:
 	if _closed or not is_instance_valid(host): return
 	if value: host.presenter.release_edge_intent()
 	host.set_lab_paused(value)
+	# Keep platform art in the scene, but retire floating help behind the Shell.
+	var marks := host.geometry_root.get_node_or_null("ActionMarkers") as Node3D
+	if marks != null: marks.visible = not value
+	if value: get_node("marker_layout").suspend_guides()
 	if not value and not _pending_goal.is_empty(): _complete_if_current.call_deferred()
 
 func _on_menu_requested() -> void:
@@ -155,8 +162,18 @@ func apply_accessibility(options: Dictionary) -> void:
 	if is_instance_valid(hud): hud.sync()
 
 func _refresh_guidance(state: Dictionary) -> void:
-	_guide = ContextGuide.describe(map_id,host.runtime.get_level(),state)
+	var level: Dictionary = host.runtime.get_level()
+	_guide = ContextGuide.describe(map_id,level,state)
 	if _guide.is_empty(): _guide = _base_guide
+	# Ask the existing rule once per committed snapshot. The marker names
+	# the edge, while the footer suggests only actions available from here.
+	_offer_edge_key = false
+	if host.show_edge_key:
+		var result := FallPermission.evaluate(level,state,{"kind":0,"face_axis":2})
+		_offer_edge_key = result.status == RuleTypes.TransitionStatus.APPLIED
+		if not _offer_edge_key:
+			_guide = _guide.duplicate()
+			_guide.hint = "按 Q/E 转动视角，观察岔路与远处平台的位置。"
 	# Use the committed pose and formal support normal. Never infer a lock
 	# state from a number, or sample the moving mesh during a roll.
 	_contact_face = 0
@@ -175,7 +192,7 @@ func get_world_label() -> String:
 
 func get_hint_presentation() -> Dictionary:
 	var controls := "WASD / 方向键：翻滚"
-	if is_instance_valid(host) and host.show_edge_key: controls += "   F：尝试前进"
+	if _offer_edge_key: controls += "   F：尝试前进"
 	controls += "   Q/E：视角"
 	if is_instance_valid(host) and host.show_shift_key: controls += "   Space：转换"
 	controls += "   R：重置   Esc：暂停   H：提示"
