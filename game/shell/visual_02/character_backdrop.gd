@@ -15,8 +15,11 @@ var _active := true
 var _reduced := false
 var _focused := true
 var _phase := 0.0
-var _gesture := 0.0
-var _gesture_kind := ""
+var _angles := Vector2.ZERO
+var _velocity := Vector2.ZERO
+var _target := Vector2.ZERO
+var _hold := 0.0
+var _outlines := [PackedVector2Array(), PackedVector2Array()]
 var _bounds := AABB()
 
 func _ready() -> void:
@@ -93,7 +96,9 @@ func set_world_layer(layer: int) -> void:
 
 func set_reduced_motion(value: bool) -> void:
  _reduced = value
- if value: _gesture = 0.0
+ if value and is_instance_valid(_character):
+  _reset_motion()
+  _pose()
  _sync_activity()
 
 func set_active(value: bool) -> void:
@@ -102,9 +107,19 @@ func set_active(value: bool) -> void:
 
 func request_motion(kind: String) -> void:
  if _reduced or not _can_render(): return
- if kind in ["turn", "lean"]:
-  _gesture_kind = kind
-  _gesture = 1.0
+ # Retarget without resetting the current angles or angular velocity.
+ if kind == "turn":
+  _target = Vector2(deg_to_rad(16.5), 0)
+  _hold = 0.60
+ elif kind == "lean":
+  _target = Vector2(0, deg_to_rad(8.0))
+  _hold = 0.46
+
+func _reset_motion() -> void:
+ _angles = Vector2.ZERO
+ _velocity = Vector2.ZERO
+ _target = Vector2.ZERO
+ _hold = 0.0
 
 func _load_model() -> void:
  for child in _character.get_children():
@@ -121,7 +136,18 @@ func _load_model() -> void:
  model.scale *= factor
  model.position = -_bounds.get_center() * factor
  model.position.y = -_bounds.position.y * factor
- _gesture = 0.0
+ _reset_motion()
+ # Yaw follows roll (YXZ), so the XY silhouette contains every floor contact.
+ if _outlines[_layer].is_empty():
+  var points := PackedVector2Array()
+  for mesh in model.find_children("*", "MeshInstance3D", true, false):
+   var local: Transform3D = _character.global_transform.affine_inverse() * mesh.global_transform
+   for surface in mesh.mesh.get_surface_count():
+    var vertices: PackedVector3Array = mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+    for vertex in vertices:
+     var point := local * vertex
+     points.append(Vector2(point.x, point.y))
+  _outlines[_layer] = Geometry2D.convex_hull(points)
  _environment.background_color = Color("d9e0d3") if _layer == 0 else Color("191d27")
  _floor_material.set_shader_parameter("ground_color", Color("bfcab6") if _layer == 0 else Color("30323e"))
  _floor_material.set_shader_parameter("haze_color", Color("d9e0d3") if _layer == 0 else Color("191d27"))
@@ -169,21 +195,32 @@ func _notification(what: int) -> void:
   _sync_activity()
 
 func _process(delta: float) -> void:
- _phase += minf(delta, 0.05)
- _gesture = maxf(0.0, _gesture - delta * 0.7)
+ var dt := minf(delta, 0.05)
+ _phase += dt
+ _hold = maxf(0.0, _hold - dt)
+ if _hold == 0.0: _target = Vector2.ZERO
+ # Analytic critical damping. Lean leads quickly, both settle more slowly.
+ var rate := 9.0 if _hold == 0.0 else (14.0 if _target.y != 0.0 else 10.0)
+ var offset := _angles - _target
+ var slope := _velocity + rate * offset
+ var decay := exp(-rate * dt)
+ _angles = _target + (offset + dt * slope) * decay
+ _velocity = (_velocity - rate * dt * slope) * decay
  _pose()
 
 func _pose() -> void:
  if not is_instance_valid(_character): return
- var action := sin(_gesture * PI) * 0.065
- var yaw := sin(_phase * 0.32) * 0.018 + (action if _gesture_kind == "turn" else 0.0)
- var lean := sin(_phase * 0.40) * 0.004 + (action if _gesture_kind == "lean" else 0.0)
+ var yaw := sin(_phase * 0.32) * 0.018 + _angles.x
+ var lean := sin(_phase * 0.40) * 0.004 + _angles.y
  _character.rotation = Vector3(0, -0.10 + yaw, lean)
- # Ground the transformed mesh bounds, rather than empty corners of their union.
  var aspect := size.x / maxf(size.y, 1.0)
- _character.position = Vector3(4.8 * aspect * 0.17, 0, 0)
- var transformed := _mesh_bounds(_character, _stage)
- _character.position.y = -transformed.position.y
+ # Reserve space for the outer corner on narrow menus.
+ var anchor := lerpf(0.14, 0.17, smoothstep(4.0 / 3.0, 16.0 / 9.0, aspect))
+ _character.position = Vector3(4.8 * aspect * anchor, 0, 0)
+ var up := Vector2(sin(lean), cos(lean))
+ var lowest := INF
+ for point in _outlines[_layer]: lowest = minf(lowest, up.dot(point))
+ if is_finite(lowest): _character.position.y = -lowest
  _floor_material.set_shader_parameter("contact_center", Vector2(_character.position.x, _character.position.z))
 
 func debug_state() -> Dictionary:
