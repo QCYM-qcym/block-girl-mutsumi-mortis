@@ -382,9 +382,12 @@ func _layout() -> void:
 		_note.add_theme_color_override("font_color", colors.secondary)
 	for label in [heading, _subtitle, status]:
 		label.add_theme_color_override("font_color", colors.ink)
-	status.position = Vector2(24, area.y - 108)
-	status.size = Vector2(width - 48, 72)
 	status.add_theme_font_size_override("font_size", 16)
+	status.size = Vector2(width - 48, 0)
+	# Wrap first. The preview controls occupy the bottom 72 px, including
+	# an outer keyboard focus ring. Reserve the full warning above them.
+	status.size.y = status.get_combined_minimum_size().y
+	status.position = Vector2(24,area.y - (84 if show_character else 24) - status.size.y)
 	status.visible = not status.text.is_empty() and not _settings_overlay
 	pause_button.position = Vector2(area.x - 164, 20)
 	pause_button.size = Vector2(144, 44)

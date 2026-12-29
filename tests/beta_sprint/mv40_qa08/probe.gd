@@ -41,6 +41,12 @@ func run() -> void:
 	for size in SIZES:
 		await resize_to(size)
 		focus("select" if stage=="future" else "new")
+		if not error.is_empty():
+			var notice: Rect2 = view.status.get_global_rect()
+			check(view.status.is_visible_in_tree() and view.status.text == error,"original warning visible")
+			check(notice.end.y + 8 <= view._toolbar.get_global_rect().position.y,"warning clears toolbar")
+			check(notice.position.y >= view.buttons.quit.get_global_rect().end.y + 4,"warning clears quit")
+			check(view.status.get_visible_line_count() == view.status.get_line_count(),"all warning lines fit")
 		await shot(section+"_boot")
 	if stage!="broken":
 		for size in SIZES:
