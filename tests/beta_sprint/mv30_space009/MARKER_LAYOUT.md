@@ -73,4 +73,3 @@ are NOT_RUN. This is an integration-ready independent module, not a claim that
 00 has already wired it. Revalidate after concurrent visual modules are wired.
 
 Final green02 result: 6000 checks / 0 failures / 216 native PNGs; analyzer PASS. Lifecycle: 13 checks / 0 failures. Original and final evidence remain separate.
-
