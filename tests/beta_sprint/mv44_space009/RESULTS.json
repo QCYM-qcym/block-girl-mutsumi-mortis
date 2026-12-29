@@ -1,0 +1,298 @@
+{
+  "task": "MV44 Owner009",
+  "base": "bab342ce3d889e14a71ab83125d8a579c2847dfc",
+  "scope": "instance-only layout simulation, not production implementation acceptance",
+  "evidence": "E:/godot/qa/mv44-space009-layout01",
+  "checks": 1631,
+  "failures": [],
+  "inputs": 166,
+  "layouts": 33,
+  "frames": 77,
+  "report_sha256": "a44120e4b863fa81791b90dcba191fc7485bcf74022dbad7ddd88d265fbd58cc",
+  "runner_passed": true,
+  "source_drift": [],
+  "human_qa": "NOT_RUN",
+  "integration": "PENDING_00",
+  "per_level": {
+    "L01": {
+      "samples": 3,
+      "extra": "切换时，脚下的位置不变。",
+      "original_line_range": [
+        1,
+        1
+      ],
+      "appended_line_range": [
+        2,
+        2
+      ],
+      "added_height_range": [
+        25.0,
+        25.0
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_or_header_overlap_samples": 0,
+      "support_risk_samples_original": 0,
+      "support_risk_samples_appended": 0,
+      "actor_risk_samples_appended": 0,
+      "minimum_footer_gap": 10.0,
+      "minimum_actor_height": 89.3048858642578,
+      "minimum_support_vertical_gap": 11.9999389648438,
+      "render_scale_ratio_range": [
+        0.948770479983524,
+        1.0
+      ]
+    },
+    "L02": {
+      "samples": 3,
+      "extra": "两边都有地面，邻格却未必相通。",
+      "original_line_range": [
+        1,
+        1
+      ],
+      "appended_line_range": [
+        2,
+        2
+      ],
+      "added_height_range": [
+        25.0,
+        25.0
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_or_header_overlap_samples": 0,
+      "support_risk_samples_original": 0,
+      "support_risk_samples_appended": 0,
+      "actor_risk_samples_appended": 0,
+      "minimum_footer_gap": 10.0,
+      "minimum_actor_height": 166.598876953125,
+      "minimum_support_vertical_gap": 36.0882568359375,
+      "render_scale_ratio_range": [
+        0.9487705215421234,
+        0.9850103600274862
+      ]
+    },
+    "L03": {
+      "samples": 3,
+      "extra": "两端看似重合，还要看连接标记。",
+      "original_line_range": [
+        1,
+        1
+      ],
+      "appended_line_range": [
+        2,
+        2
+      ],
+      "added_height_range": [
+        25.0,
+        25.0
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_or_header_overlap_samples": 0,
+      "support_risk_samples_original": 0,
+      "support_risk_samples_appended": 0,
+      "actor_risk_samples_appended": 0,
+      "minimum_footer_gap": 10.0,
+      "minimum_actor_height": 108.907211303711,
+      "minimum_support_vertical_gap": 11.9999389648438,
+      "render_scale_ratio_range": [
+        0.9465811766597945,
+        0.9487704980720041
+      ]
+    },
+    "L04": {
+      "samples": 3,
+      "extra": "连接成立时，两个半环会合成一圈。",
+      "original_line_range": [
+        1,
+        1
+      ],
+      "appended_line_range": [
+        2,
+        2
+      ],
+      "added_height_range": [
+        25.0,
+        25.0
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_or_header_overlap_samples": 0,
+      "support_risk_samples_original": 0,
+      "support_risk_samples_appended": 0,
+      "actor_risk_samples_appended": 0,
+      "minimum_footer_gap": 10.0,
+      "minimum_actor_height": 103.784866333008,
+      "minimum_support_vertical_gap": 38.033935546875,
+      "render_scale_ratio_range": [
+        0.9487704980720041,
+        1.0
+      ]
+    },
+    "L05": {
+      "samples": 3,
+      "extra": "视角相同，换个世界也会影响连接。",
+      "original_line_range": [
+        1,
+        1
+      ],
+      "appended_line_range": [
+        2,
+        2
+      ],
+      "added_height_range": [
+        25.0,
+        25.0
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_or_header_overlap_samples": 0,
+      "support_risk_samples_original": 0,
+      "support_risk_samples_appended": 0,
+      "actor_risk_samples_appended": 0,
+      "minimum_footer_gap": 10.0,
+      "minimum_actor_height": 89.8561401367188,
+      "minimum_support_vertical_gap": 11.9999389648438,
+      "render_scale_ratio_range": [
+        0.9487705304841056,
+        1.0
+      ]
+    },
+    "S01": {
+      "samples": 3,
+      "extra": "转换标记只管脚下这一格。",
+      "original_line_range": [
+        1,
+        1
+      ],
+      "appended_line_range": [
+        2,
+        2
+      ],
+      "added_height_range": [
+        25.0,
+        25.0
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_or_header_overlap_samples": 0,
+      "support_risk_samples_original": 0,
+      "support_risk_samples_appended": 0,
+      "actor_risk_samples_appended": 0,
+      "minimum_footer_gap": 10.0,
+      "minimum_actor_height": 121.627105712891,
+      "minimum_support_vertical_gap": 63.9999389648438,
+      "render_scale_ratio_range": [
+        0.9399038685297499,
+        0.9426605548713763
+      ]
+    },
+    "S02": {
+      "samples": 6,
+      "extra": "翻滚的顺序会影响哪一面朝下。",
+      "original_line_range": [
+        1,
+        1
+      ],
+      "appended_line_range": [
+        2,
+        2
+      ],
+      "added_height_range": [
+        25.0,
+        25.0
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_or_header_overlap_samples": 0,
+      "support_risk_samples_original": 0,
+      "support_risk_samples_appended": 0,
+      "actor_risk_samples_appended": 0,
+      "minimum_footer_gap": 10.0,
+      "minimum_actor_height": 68.880859375,
+      "minimum_support_vertical_gap": 63.9999389648438,
+      "render_scale_ratio_range": [
+        0.9399038675309278,
+        0.9426605945253792
+      ]
+    },
+    "S03": {
+      "samples": 3,
+      "extra": "沿原路往返，朝下的面也会复原。",
+      "original_line_range": [
+        1,
+        1
+      ],
+      "appended_line_range": [
+        2,
+        2
+      ],
+      "added_height_range": [
+        25.0,
+        25.0
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_or_header_overlap_samples": 0,
+      "support_risk_samples_original": 0,
+      "support_risk_samples_appended": 0,
+      "actor_risk_samples_appended": 0,
+      "minimum_footer_gap": 10.0,
+      "minimum_actor_height": 121.663482666016,
+      "minimum_support_vertical_gap": 63.9998779296875,
+      "render_scale_ratio_range": [
+        0.9399038622443853,
+        0.9426605487426807
+      ]
+    },
+    "S04": {
+      "samples": 3,
+      "extra": "从同一岔口出发，视角会影响落点。",
+      "original_line_range": [
+        1,
+        1
+      ],
+      "appended_line_range": [
+        2,
+        2
+      ],
+      "added_height_range": [
+        25.0,
+        25.0
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_or_header_overlap_samples": 0,
+      "support_risk_samples_original": 0,
+      "support_risk_samples_appended": 0,
+      "actor_risk_samples_appended": 0,
+      "minimum_footer_gap": 10.0,
+      "minimum_actor_height": 73.6211242675781,
+      "minimum_support_vertical_gap": 64.0,
+      "render_scale_ratio_range": [
+        0.9399038411472285,
+        0.9426605602223599
+      ]
+    },
+    "S05": {
+      "samples": 3,
+      "extra": "激活时的面号可以和现在的不同。",
+      "original_line_range": [
+        1,
+        1
+      ],
+      "appended_line_range": [
+        2,
+        2
+      ],
+      "added_height_range": [
+        25.0,
+        25.0
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_or_header_overlap_samples": 0,
+      "support_risk_samples_original": 0,
+      "support_risk_samples_appended": 0,
+      "actor_risk_samples_appended": 0,
+      "minimum_footer_gap": 10.0,
+      "minimum_actor_height": 120.574737548828,
+      "minimum_support_vertical_gap": 63.9998779296875,
+      "render_scale_ratio_range": [
+        0.9399038622443853,
+        0.9426605487426807
+      ]
+    }
+  }
+}
