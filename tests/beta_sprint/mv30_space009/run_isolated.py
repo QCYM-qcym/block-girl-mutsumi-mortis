@@ -26,7 +26,7 @@ def isolated(args,cwd,timeout):
             kernel.CloseHandle(pi.hThread);kernel.CloseHandle(pi.hProcess)
     finally:user.CloseDesktop(desktop)
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--engine",required=True);p.add_argument("--output",required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--engine",required=True);p.add_argument("--output",required=True);p.add_argument("--probe",default="camera_readability.gd",choices=["camera_readability.gd","marker_readability.gd","marker_lifecycle.gd"]);p.add_argument("--baseline",action="store_true");a=p.parse_args()
     repo=pathlib.Path(__file__).resolve().parents[3];out=pathlib.Path(a.output).resolve()
     out.mkdir(parents=True,exist_ok=False)
     project=out/"project";project.mkdir()
@@ -35,7 +35,7 @@ def main():
     shutil.copy2(repo/"project.godot",project/"project.godot")
     if (repo/"icon.svg").exists():shutil.copy2(repo/"icon.svg",project/"icon.svg")
     harness=project/"tests/beta_sprint/mv30_space009";harness.mkdir(parents=True)
-    shutil.copy2(pathlib.Path(__file__).with_name("camera_readability.gd"),harness/"camera_readability.gd")
+    for script in pathlib.Path(__file__).parent.glob("*.gd"): shutil.copy2(script,harness/script.name)
     engine=str(pathlib.Path(a.engine).resolve())
     version=subprocess.check_output([engine,"--version"],creationflags=0x08000000,text=True).strip()
     if not version.startswith("4.7.2"):raise RuntimeError("Require 4.7.2, got "+version)
@@ -44,8 +44,8 @@ def main():
     with (out/"import.log").open("w",encoding="utf-8") as log:
         result=subprocess.run([engine,"--headless","--path",str(project),"--editor","--import"],stdout=log,stderr=log,creationflags=0x08000000,timeout=180)
     if result.returncode:raise RuntimeError("Import failed; see import.log")
-    os.environ["MV30_SPACE009_EVIDENCE"]=str(out)
-    code=isolated([engine,"--path",str(project),"--rendering-method","gl_compatibility","--rendering-driver","opengl3","--audio-driver","Dummy","--log-file",str(out/"graphical.log"),"--script","res://tests/beta_sprint/mv30_space009/camera_readability.gd"],project,300)
+    os.environ["MV30_SPACE009_EVIDENCE"]=str(out);os.environ["MV30_MARKER_BASELINE"]="1" if a.baseline else "0"
+    code=isolated([engine,"--path",str(project),"--rendering-method","gl_compatibility","--rendering-driver","opengl3","--audio-driver","Dummy","--log-file",str(out/"graphical.log"),"--script","res://tests/beta_sprint/mv30_space009/"+a.probe],project,300)
     manifest["exit_code"]=code
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
     print(json.dumps(manifest))
