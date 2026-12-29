@@ -72,6 +72,8 @@ func layout() -> void:
 		presenter.sync(0.0)
 
 func set_level_paused(value: bool) -> void:
+	if presenter and presenter.has_method("set_annotations_enabled"):
+		presenter.set_annotations_enabled(not value)
 	if approved_hud: approved_hud.set_active(using_3d and not value)
 	if legacy_hud: legacy_hud.visible = not using_3d and not value
 

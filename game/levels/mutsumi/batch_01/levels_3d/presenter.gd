@@ -2,6 +2,12 @@ extends "res://game/levels/mutsumi/batch_01/l01_3d/presenter.gd"
 ## Layout varies; accepted roll, camera, shift and materials remain inherited.
 const Tokens = preload("res://game/shell/visual_01/tokens.gd")
 var link_markers: Array[Dictionary] = []
+var _annotations_enabled := true
+
+func set_annotations_enabled(enabled: bool) -> void:
+	_annotations_enabled = enabled
+	for row in link_markers:
+		row.node.visible = enabled and graph.can_stand(row.anchor.node, mover.world)
 
 func _build_assets() -> void:
 	actor = Node3D.new()
@@ -60,7 +66,7 @@ func _update_mechanisms() -> void:
 	for row in link_markers:
 		var label: Label3D = row.node
 		label.position = displayed_position(row.anchor.position(), row.anchor.platform) + Vector3(0, row.lift, 0)
-		label.visible = graph.can_stand(row.anchor.node, mover.world)
+		label.visible = _annotations_enabled and graph.can_stand(row.anchor.node, mover.world)
 		label.text = "连接成立" if connected else "未连接"
 
 func _mechanism_state(kind: String) -> String:

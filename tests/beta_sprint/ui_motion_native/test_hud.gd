@@ -55,13 +55,21 @@ func run() -> void:
 				check(level.visual_viewport.size == extent, "full scene viewport " + title)
 				check("Esc" in hud.footer.text and "方向键" in hud.footer.text and "Space" not in hud.footer.text, "first chapter spawn controls " + title)
 			await shot(title)
+		var markers: Array = []
+		if not spatial:
+			for child in level.presenter.get_children():
+				if child is Label3D and child.name.begins_with("ConnectionEndpoint"): markers.append(child)
+		var prior := markers.map(func(m): return m.visible)
+		if entry.id == "mutsumi_l03": check(prior == [true,true], "visible pair before menu")
 		shell.pause_game()
 		await frames()
+		for marker in markers: check(not marker.is_visible_in_tree(), "hide classic endpoint behind menu " + entry.id)
 		check(shell.state == shell.State.PAUSED and not hud.visible,"no HUD underneath pause " + entry.id)
 		if entry.id == "mutsumi_l01": await shot("pause")
 		shell.resume_game()
 		await frames()
 		check(hud.visible,"resume HUD " + entry.id)
+		check(markers.map(func(m): return m.visible) == prior, "restore only supported endpoints " + entry.id)
 		if level.has_method("apply_accessibility"):
 			level.apply_accessibility({"input_hints":false,"hint_strength":0,"contrast":true})
 			await frames()
