@@ -1,0 +1,89 @@
+{
+  "base": "71b0f75b28e50d39ab7fa0c7bd743f7c4fe93323",
+  "evidence": "E:/godot/qa/mv34-audio11-02",
+  "runs": [
+    {
+      "stage": "fresh",
+      "checks": 164,
+      "goals": 6,
+      "issues": [],
+      "pid": 26040,
+      "sha256": {
+        "audit.json": "71653ab08e5dcf923295ea8ceb24144c6a88db272c44ea2ae266b7b09557d31c",
+        "process.json": "21740238d782c0756a0c645fd754cde8fe9570acb0e99f79518b9b776d0914db",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "9b11a0692ff5bece6c2baa97169e020b5ee558383489a3510cbca7361e7c85bd"
+      }
+    },
+    {
+      "stage": "continue",
+      "checks": 90,
+      "goals": 5,
+      "issues": [],
+      "pid": 19400,
+      "sha256": {
+        "audit.json": "7bdb1d28a3d026dcfc9a080127e10234a660e6768d7ee79abd4fc0b83c309c68",
+        "process.json": "066ca522f104b62379af02008f3c097889b4eb62bbb414349e7b12904c43c7ad",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "38b2eabe1d17376ea9e4aa32780bc7d398c1a9bdd5afc7722c64aaa91d1fbc63"
+      }
+    },
+    {
+      "stage": "cold",
+      "checks": 75,
+      "goals": 4,
+      "issues": [],
+      "pid": 19932,
+      "sha256": {
+        "audit.json": "ea86144384681e3de0f575660a531659ca6a63a2e3e745ed91c0deb8797e4016",
+        "process.json": "fa1a06f199606eb737b1d6dc6a158bdce2bfc5ed3445be766f8e1d685ec99539",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "28f54e78a389e0d3e134d0cbc44e4bf55bd6fe2598605709395eada963f8a843"
+      }
+    },
+    {
+      "stage": "next",
+      "checks": 16,
+      "goals": 1,
+      "issues": [
+        [
+          "S02 +0.75",
+          "overlap",
+          -3.0,
+          -3.0
+        ],
+        [
+          "S02 +1.5",
+          "overlap",
+          -3.0,
+          -3.0
+        ],
+        [
+          "S02 +2.25",
+          "overlap",
+          -3.0,
+          -3.0
+        ],
+        [
+          "S02 +3.0",
+          "overlap",
+          -3.0,
+          -3.0
+        ],
+        [
+          "S02 +3.75",
+          "overlap",
+          -3.0,
+          -3.0
+        ]
+      ],
+      "pid": 27008,
+      "sha256": {
+        "audit.json": "ad7fd84f8bccfd2781b62f4fc78ae4b38f48cf5554e2d8b2eb2c4f38d398b92a",
+        "process.json": "808da6367e07eec6ecd9413d281e3be650944348de53117b870aea3913746f26",
+        "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout.log": "5d9f5973a6f2e067b96eb7d5ec52956054388cebd95b22bb6197f19d7bb45c33"
+      }
+    }
+  ]
+}

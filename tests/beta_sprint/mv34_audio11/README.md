@@ -1,0 +1,11 @@
+# MV34 chapter audio audit
+
+Run python tests/beta_sprint/mv34_audio11/run.py FRESHNAME with the approved Godot 4.7.2 imported cache and UID cache in the worktree. Headless Dummy uses private profiles under E:/godot/qa/mv34-audio11-FRESHNAME. All progress comes from existing real campaign routes. Internal Godot events only. No hardware listening or player QA.
+
+**Open failure** — finish S01 and press Next after 0.85 seconds. In S02 the Shell music_complete and spatial music_surface players both run unpaused at -3 dB each, Master and Ambience unmuted. Five samples from +0.75 through +3.75 seconds show overlap. By +4.5 the completion track has ended. See next/audit.json under the evidence root in results.json. The runner exits 1 for this finding even though the child exits cleanly.
+
+Shell emits complete in game/shell/game_shell.gd _on_completed. The next start_level uses adapter.enter while the persistent GameFeelHost remains. Spatial levels own another director. GameFeelHost.shell_state_changed selects none on the Shell director for this case, which fades exploration and menu only. The one-shot music_complete survives. Recommend 00 retire Shell completion voices at successful level entry before new playback, including Next. Preserve the new spatial director, ordinary world crossfade and completion on the results screen. Avoid clearing the run on every state update.
+
+The first three processes ran the campaign script, then the runner was extended with the fourth next probe and finding exit status. The fourth process used the same naturally earned isolated profile. The respective runner hashes differ. Raw logs and reports remain external. Earlier 01 had two harness pause failures because a second settings preview required resuming gameplay. Corrected before 02. Each final process had zero stderr, zero leaked instances and native exit 0. No production files changed.
+
+Across 16 genuine completions the observed goal and completion cue counts advanced once per result. L05 and S05 replay spawn samples at 0.85 seconds showed only the exploration pair. Master mute and gains 65/35/55 percent survived independent boots. Successful world switches followed the target and blocked classic shifts stayed quiet. No hardware loudness or timing guarantee is implied.
