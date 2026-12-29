@@ -1,0 +1,81 @@
+{
+  "task": "MV30_EDGE10B_FORMAL_FEEDBACK_AUDIT",
+  "owner": "10B",
+  "branch": "feat/mv30-edge10b",
+  "base": "d2dcf255601622e56879d48a1db09d824a831f1b",
+  "status": "HEADLESS_REAL_HOST_PASS",
+  "stage": "PARTIAL_GRAPHICAL_NOT_RUN",
+  "integration": "PENDING_00",
+  "evidence": "E:/godot/qa/mv30-edge10b-20261230-023859",
+  "checks": 483,
+  "failures": [],
+  "doubles": [],
+  "engine": {
+    "build": "official",
+    "hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+    "hex": 263938,
+    "major": 4,
+    "minor": 7,
+    "patch": 2,
+    "status": "stable",
+    "string": "4.7.2-stable (official)",
+    "timestamp": 0
+  },
+  "exit_code": 0,
+  "stderr_bytes": 0,
+  "source_drift": [],
+  "executed_source_bindings": [
+    {
+      "path": "tests/beta_sprint/mv30_edge10b/test_feedback.gd",
+      "sha256": "c8ea46ae51ef50bbc8ec82c185d99f3d37b9089af79ae9cd787a063185f118e4"
+    },
+    {
+      "path": "tests/beta_sprint/mv30_edge10b/run.py",
+      "sha256": "c918dd002ee4a7d423de1ba1e90e5263724822c5cc5447458955e64b81eb3ed9"
+    }
+  ],
+  "evidence_hashes": [
+    {
+      "file": "process.json",
+      "sha256": "e4522fa31506fe23134633c16af39cdadf064341aacd28329a1c8acaee836971"
+    },
+    {
+      "file": "report.json",
+      "sha256": "4af44b7da4c3d074789681daf3a2fea3b3c163ceeffb50ff6cc9e5c831f6baef"
+    },
+    {
+      "file": "stdout.log",
+      "sha256": "fd4c51c3a3cb2e49fd6c77e1aefc621262c12b635f2597470319117ac03f6138"
+    },
+    {
+      "file": "stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "matrix": [
+    {
+      "rows": 2,
+      "kind": "ACTION_FEEDBACK, MECHANISM_LOCKED"
+    },
+    {
+      "rows": 2,
+      "kind": "ACTION_FEEDBACK, UNCLASSIFIED_REJECTION"
+    },
+    {
+      "rows": 3,
+      "kind": "ACTION_FEEDBACK, WORLD_NOT_ALLOWED"
+    },
+    {
+      "rows": 16,
+      "kind": "MOVE_APPLIED_NORMAL, NONE"
+    },
+    {
+      "rows": 48,
+      "kind": "MOVE_REJECTED_EDGE, EDGE"
+    }
+  ],
+  "production_delta": 0,
+  "graphical": "NOT_RUN",
+  "human_qa": "NOT_RUN",
+  "wiring": "Audit only; no production wiring change. See README.md."
+}
