@@ -126,7 +126,7 @@ func _build_extra_controls() -> void:
 		control.focus_next=control.get_path_to(ui.focus_order[(index+1)%ui.focus_order.size()])
 		control.focus_previous=control.get_path_to(ui.focus_order[posmod(index-1,ui.focus_order.size())])
 		control.focus_neighbor_bottom=control.focus_next;control.focus_neighbor_top=control.focus_previous
-	var notice:=Tokens.label("第一章随操作提示显示，第二章按 H。\n最少关闭提示，加强会在关键处补充线索。",16)
+	var notice:=Tokens.label("第一章随操作提示显示，第二章按 H。\n最少关闭提示，加强补充关键线索。",16)
 	ui.settings_panel.get_child(0).get_child(0).add_child(notice)
 	lab_entry=Row.new();lab_entry.display_text="错视实验";lab_entry.configure(0.5)
 	lab_entry.set_floating_surface(true)

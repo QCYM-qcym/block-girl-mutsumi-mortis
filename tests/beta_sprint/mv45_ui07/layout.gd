@@ -1,6 +1,6 @@
 extends "res://tests/beta_sprint/mv43_ui07/checks.gd"
 ## Test the checked-out Host. No replacement files, fake controls or save fixtures.
-const COPY := "第一章随操作提示显示，第二章按 H。\n最少关闭提示，加强会在关键处补充线索。"
+const COPY := "第一章随操作提示显示，第二章按 H。\n最少关闭提示，加强补充关键线索。"
 const SMALL := [Vector2i(900,700),Vector2i(960,720)]
 var measurements: Array[Dictionary] = []
 var hit_log: Array[Dictionary] = []
