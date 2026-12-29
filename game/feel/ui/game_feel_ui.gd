@@ -121,7 +121,7 @@ func _build_settings() -> void:
 	error_label = Tokens.label("",16)
 	error_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	error_scroll.add_child(error_label)
-	var input_help := Tokens.label("Tab 切换 · ← → 调整 · Enter 确认 · Esc 取消\n鼠标拖动滑块；加强提示仅显示已有提示。",16)
+	var input_help := Tokens.label("Tab 切换　← → 调整或拖动滑块\nEnter 确认　Esc 取消\n加强模式仅显示已有提示。",16)
 	input_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(input_help)
 	var footer := HBoxContainer.new()
