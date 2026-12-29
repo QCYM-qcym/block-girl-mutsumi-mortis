@@ -1,6 +1,7 @@
 extends "res://game/feel/ui/motion_row.gd"
 ## Native Button/focus/press lifecycle inherited from the existing controls.
 const Palette = preload("res://game/shell/visual_02/palette.gd")
+const FLOATING_SHORTCUT := &"shell_floating_shortcut"
 var presentation_colors: Dictionary = Palette.colors(0)
 var completed := false
 var recent := false
@@ -8,7 +9,10 @@ var unavailable := false
 var floating_surface := false
 
 func set_floating_surface(value: bool) -> void:
+ if value == floating_surface: return
  floating_surface = value
+ if value: add_to_group(FLOATING_SHORTCUT)
+ else: remove_from_group(FLOATING_SHORTCUT)
  if is_node_ready(): _layout()
 
 func set_palette(value: Dictionary) -> void:
@@ -51,7 +55,7 @@ func _draw_row() -> void:
  if floating_surface:
   _canvas.draw_style_box(_floating_style(),Rect2(Vector2.ZERO,size))
   if not disabled: colour = Color("f0f5ed")
- if (is_hovered() or has_focus()) and not disabled:
+ elif (is_hovered() or has_focus()) and not disabled:
   _canvas.draw_rect(Rect2(Vector2.ZERO,size),presentation_colors.hover)
  if catalog_row:
   _canvas.draw_line(Vector2(0,size.y),Vector2(size.x,size.y),presentation_colors.seam,1)
@@ -70,15 +74,24 @@ func _draw_row() -> void:
   var radius: float = 19*unit
   _canvas.draw_circle(centre,radius,presentation_colors.edge)
   _canvas.draw_arc(centre,radius,0,TAU,48,presentation_colors.accent if has_focus() and not disabled else presentation_colors.seam,1.2,true)
-  if glyph:
-   _canvas.draw_texture_rect(Palette.white_icon(glyph),Rect2(centre-Vector2.ONE*12*unit,Vector2.ONE*24*unit),false,colour)
- if has_focus() and not disabled:
-  _canvas.draw_line(Vector2(1,size.y-1),Vector2(size.x-1,size.y-1),presentation_colors.accent,1.5)
+  # The floating perspective shortcut has no Host-supplied glyph.
+  var icon := Tokens.icon("steps") if floating_surface and not glyph else glyph
+  if icon:
+   _canvas.draw_texture_rect(Palette.white_icon(icon),Rect2(centre-Vector2.ONE*12*unit,Vector2.ONE*24*unit),false,colour)
+ if has_focus() and not disabled and not floating_surface:
+  _canvas.draw_line(Vector2(1,size.y-1),Vector2(size.x-1,size.y-1),presentation_colors.accent,2.0)
 
 func _floating_style() -> StyleBoxFlat:
  var style := StyleBoxFlat.new()
  style.bg_color = Color(0.035,0.055,0.085,0.92)
  style.border_color = presentation_colors.seam
  style.set_border_width_all(1)
+ if not disabled:
+  if is_hovered():
+   style.bg_color = style.bg_color.blend(presentation_colors.hover)
+   style.border_color = presentation_colors.accent
+  if has_focus():
+   style.border_color = presentation_colors.accent
+   style.set_border_width_all(2)
  style.set_corner_radius_all(8)
  return style

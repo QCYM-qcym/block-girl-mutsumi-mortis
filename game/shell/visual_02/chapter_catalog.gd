@@ -27,6 +27,15 @@ static func recent_entry(data: Dictionary) -> Dictionary:
 		if entry.id == recent: return entry
 	return {}
 
+static func selection_hint(data: Dictionary) -> String:
+	var recent := recent_entry(data)
+	var first_line := "选择已解锁的关卡开始游戏"
+	if not recent.is_empty() and data.get("can_continue",true):
+		var state := row_state(recent,data)
+		if not state.locked and not state.unavailable:
+			first_line = "「继续游戏」将从最近关卡起点出发"
+	return first_line+"\n已完成的关卡可随时重玩"
+
 static func summary(data: Dictionary) -> String:
 	var parts: Array[String] = []
 	var completed := 0
