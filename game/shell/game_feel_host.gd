@@ -61,11 +61,6 @@ func _sync_presentation(force: bool = false) -> void:
 		ui.set_presentation(layer,contrast)
 		if is_instance_valid(lab_entry):
 			var entry_colors: Dictionary = Palette.colors(layer,contrast)
-			# This extra shortcut sits on the bright Surface floor, outside the
-			# dark left veil. Keep its text dark there; Inner retains light ink.
-			if layer == 0:
-				entry_colors.ink = Tokens.COLORS.ink
-				entry_colors.secondary = Tokens.COLORS.secondary
 			lab_entry.set_palette(entry_colors)
 	if force or options != _presentation_options:
 		_presentation_options = options.duplicate(true)
@@ -134,6 +129,7 @@ func _build_extra_controls() -> void:
 	var notice:=Tokens.label("减少动态用于界面、坠落与边缘反馈。\n连接准备提示暂不可用。",16)
 	ui.settings_panel.get_child(0).get_child(0).add_child(notice)
 	lab_entry=Row.new();lab_entry.display_text="错视实验";lab_entry.configure(0.5)
+	lab_entry.set_floating_surface(true)
 	lab_entry.theme=Tokens.theme()
 	lab_entry.custom_minimum_size=Vector2(220,56)
 	ui.add_child(lab_entry)

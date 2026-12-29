@@ -92,6 +92,16 @@ func verify_spatial(level: Node) -> void:
 		if event.phase == "COMMITTED" and event.semantic == "PERSPECTIVE_FALL_APPLIED":
 			falls.append(event.event_id))
 	var observed := false
+	if level.map_id in [&"orientation_loop_lab",&"perspective_fork_lab"]:
+		var before: Dictionary = level.host.runtime.get_state()
+		var denied: Dictionary = level.host.runtime.request_action({"kind":1})
+		await frames()
+		check(denied.rejection_code == 1400 and level.host.runtime.get_state() == before,"mapping denial unchanged")
+		check(level.hud.feedback_label.text == "另一世界在这里没有落脚点。","specific shift feedback")
+		await shot("no_shift_" + str(level.map_id))
+		level.reset_level()
+		await frames()
+		check(not level.hud.feedback_label.visible,"no stale denial after Reset")
 	var skin: Node = level.host.actor.get_node("NumberedSkin")
 	var markings := level.get_node("mechanism_accents")
 	check(markings.snapshot().bound and markings.snapshot().last_failure.is_empty(),"bound mechanism visuals")

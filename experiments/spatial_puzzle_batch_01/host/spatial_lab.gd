@@ -282,11 +282,22 @@ func _input(event:InputEvent) -> void:
 	super._input(event)
 	if event is InputEventKey and not event.pressed and event.physical_keycode==KEY_F: presenter.release_edge_intent()
 
+func _feedback_reason(event: Dictionary) -> String:
+	const Types = preload("res://foundation/contracts/foundation_types.gd")
+	const Rules = preload("res://foundation/rules/rule_types.gd")
+	var native: Variant = event.get("result")
+	if native is Dictionary and native.get("status") == Rules.TransitionStatus.REJECTED \
+			and native.get("rejection_code") == Types.ValidationCode.NO_SHIFT_MAPPING \
+			and native.get("action",{}).get("kind") == Types.PuzzleActionKind.SHIFT_WORLD:
+		return "NO_SHIFT_MAPPING"
+	return super._feedback_reason(event)
+
 func _update_status(reason:String) -> void:
 	if not is_instance_valid(status) or runtime==null or not runtime.is_loaded(): return
 	var state:Dictionary=runtime.get_state()
 	var result:Dictionary=Goal.is_goal(runtime.get_level(),state)
 	var messages:={"NONE":"","EDGE":"","BUSY":"动作进行中","MECHANISM_LOCKED":"机关尚未激活","WORLD_NOT_ALLOWED":"请到标记的转换点确认","CAMERA_NOT_ALLOWED":"当前视角没有合法连接","SAFETY_REJECTED":"当前路径不可安全通行","FALL_NOT_AVAILABLE":"此边缘没有合法连接","INVALID_FACE":"当前位置不可执行此动作","ERROR":"关卡状态异常，请重置","PAUSED":"暂停"}
+	messages["NO_SHIFT_MAPPING"] = "另一世界在这里没有落脚点。"
 	var feedback:String=str(messages.get(reason,"当前操作未成立"))
 	status.text="%s  |  %s  |  视角 %s\n%s\nWASD / 方向键：翻滚   F：向标记边缘前进   Q/E：视角   Space：转换   R：重置   Esc：暂停   H：提示\n%s"%[_description.get("title",String(lab_id)),"表世界" if state.player.location.layer==0 else "里世界",["北","东","南","西"][state.camera_quadrant],_description.get("objective","观察实体六面与正式路线"),"已抵达目标" if result.ok and result.is_goal else ("暂停" if paused else feedback)]
 	if _hint_visible: status.text+="\n提示："+str(_description.get("hint","观察落脚面、转换标记与相机方向。"))

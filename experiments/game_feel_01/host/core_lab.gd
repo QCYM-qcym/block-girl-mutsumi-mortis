@@ -193,7 +193,10 @@ func _on_event(event: Dictionary) -> void:
 		else:
 			_scope={}
 			presenter.bind_scope({})
-	_update_status(event.reason_category)
+	_update_status(_feedback_reason(event))
+
+func _feedback_reason(event: Dictionary) -> String:
+	return event.reason_category
 
 func _on_native_started(result: Dictionary, transaction_id: int, generation: int, is_global: bool) -> void:
 	# Explicit 01 Camera native adapter. Neutral ACTION_FEEDBACK never finishes.
