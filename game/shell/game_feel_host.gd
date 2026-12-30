@@ -230,10 +230,11 @@ func _route_options(value: Dictionary) -> void:
 func launch_lab(letter: String) -> void:
 	if shell.settings_open: return
 	shell._leave_level()
-	audio.clear()
 	lab_active=true
 	shell.adapter.enter({"scene":"res://game/shell/game_feel_lab.tscn","adapter":""})
 	if letter!="a": shell.adapter.level.load_map(letter)
+	# Let the menu track cover synchronous scene loading until the lab can play.
+	audio.clear()
 	shell.current_id=""
 	shell._set_state(Shell.State.PLAYING);shell._render_state();shell_state_changed()
 

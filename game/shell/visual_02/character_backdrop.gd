@@ -115,6 +115,10 @@ void fragment() {
   value = mix(0.70, 1.16, smoothstep(0.0, 0.78, u)) * (1.0 - 0.30 * v);
  }
  ALBEDO = dye * value + vec3(0.066,0.078,0.105) * trim;
+ // Cloth dyes are linear. Compatibility lights its materials in sRGB.
+ if (OUTPUT_IS_SRGB) {
+  ALBEDO = mix(12.92 * ALBEDO, 1.055 * pow(ALBEDO, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), ALBEDO));
+ }
  SPECULAR = cut == 2 ? 0.29 : 0.13;
  ROUGHNESS = cut == 2 ? 0.62 : 0.84;
 }
@@ -335,7 +339,10 @@ func _resize() -> void:
  if not is_instance_valid(_viewport): return
  # Keep the plinth clear of the bottom shortcut on near-square windows.
  var narrow := 1.0 - smoothstep(1.34, 1.65, size.x / maxf(size.y, 1.0))
- _camera.size = 4.8 + 0.46 * narrow
+ # Leave room for the outer veil during a tilt on square windows.
+ var square := 1.0 - smoothstep(1.0, 1.28, size.x / maxf(size.y, 1.0))
+ _camera.size = 4.8 + 0.46 * narrow + 1.72 * square
+ _camera.h_offset = -0.32 * square
  _camera.v_offset = -0.24 * narrow
  _pose()
 
