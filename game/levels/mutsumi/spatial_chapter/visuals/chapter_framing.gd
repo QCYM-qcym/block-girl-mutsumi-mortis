@@ -12,6 +12,9 @@ var _shifting := false
 var _shift_source: Array = []
 var _release: Array = []
 var _release_age := 0.0
+var _shift_camera: Transform3D
+var _shift_size := 0.0
+var _shift_viewport := Vector2.ZERO
 var _valid := false
 var _commit := -1
 var _scope: Dictionary = {}
@@ -102,6 +105,16 @@ func fit_board(delta: float = 0.0) -> void:
 		_add_envelope(points, actor.global_position)
 	elif _shifting:
 		_shifting = false
+		# The Shell suspends a terminal shift before the next process tick.
+		# Keep the last displayed pose instead of starting a release that cannot
+		# advance, or snapping reduced motion to a tighter fit on the goal frame.
+		if host.get("_goal_announced") == true and viewport == _shift_viewport:
+			_release = []
+			_shift_source = []
+			camera.transform = _shift_camera
+			camera.size = _shift_size
+			_applied_size = camera.size
+			return
 		_release = [] if host.get("_reduced_motion") else _shift_source
 		_release_age = 0.0
 	if not _release.is_empty():
@@ -127,6 +140,10 @@ func fit_board(delta: float = 0.0) -> void:
 	var position := camera.global_basis.x * middle.x + camera.global_basis.y * middle.y + camera.global_basis.z * (center.dot(camera.global_basis.z) + 25.0)
 	# Preserve native local basis exactly; only the transform origin changes.
 	camera.transform = Transform3D(camera.basis, camera.get_parent_node_3d().to_local(position))
+	if _shifting:
+		_shift_camera = camera.transform
+		_shift_size = camera.size
+		_shift_viewport = viewport
 
 func _fallback(host: Node, camera: Camera3D) -> void:
 	camera.size = _native_size
