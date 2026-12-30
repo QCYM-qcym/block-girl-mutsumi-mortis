@@ -25,6 +25,7 @@ var _render_revision := 0
 var _last_failure := ""
 var _bound := false
 var _host_has_runtime := false
+var _changing_lock := false
 
 
 func _init() -> void:
@@ -116,6 +117,10 @@ func _sync_current(force: bool = false) -> void:
 
 func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: int) -> void:
 	# Resolve once for this render identity, using the real committed world frames.
+	var prior_locks: Dictionary = {}
+	if scope == _scope:
+		for record in _records:
+			if record.kind == "FACE_LOCK": prior_locks[record.mechanism_id] = record.display_state
 	var resolved: Dictionary = Geometry.snapshot(level, state)
 	_clear_root()
 	_scope = scope.duplicate(true)
@@ -174,9 +179,11 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 		var record := {"kind": "FACE_LOCK", "face_id": mechanism.face_id, "mechanism_id": lock.mechanism_id,
 			"target_local_face": target, "target_number": target + 1, "display_state": "MATCHED" if matched else "READY", "fascia_panel_count": 4}
 		var marker: Node3D = _marker(anchors[mechanism.face_id], record)
+		_changing_lock = prior_locks.has(lock.mechanism_id) and prior_locks[lock.mechanism_id] != record.display_state
 		_symbol(marker, "lock_matched" if matched else "lock_ready", "matched" if matched else "indigo")
 		_target_number(marker, target + 1)
 		_fascia(anchors[mechanism.face_id], record, "lock_matched" if matched else "lock_ready", "matched" if matched else "indigo", target + 1)
+	_changing_lock = false
 	var edges: Dictionary = {}
 	for value in level.get("perspective_falls", []):
 		var connection: Dictionary = value
@@ -273,6 +280,10 @@ func _symbol(parent: Node3D, key: String, ink: String, quadrants: Array = [], cu
 	stamp.material_override = _materials[cache_key]
 	stamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(stamp)
+	if _changing_lock and key.begins_with("lock_"):
+		# Settle only the enamel, never the target digit or anchor.
+		stamp.scale = Vector3.ONE * 0.94
+		stamp.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).tween_property(stamp, "scale", Vector3.ONE, 0.24)
 
 
 func _artwork(key: String, ink: String, quadrants: Array, current: int) -> String:
@@ -282,8 +293,10 @@ func _artwork(key: String, ink: String, quadrants: Array, current: int) -> Strin
 		"gate":
 			return rim + '<circle r="44"/></g>' + enamel + '<path d="M-31 -12 A33 33 0 0 1 31 -12 M-31 12 A33 33 0 0 0 31 12 M-17 -11 L-6 0 -17 11 M3 -11 L14 0 3 11"/></g>'
 		"lock_ready", "lock_matched":
+			var detail := '<path fill="none" stroke="%s" stroke-width="3" d="M-26 5 H-20 M20 5 H26 M-26 22 H-20 M20 22 H26"/>' % ink
+			detail += ('<path fill="none" stroke="%s" stroke-width="4" d="M-8 -31 L-2 -25 9 -37"/>' % ink) if key == "lock_matched" else ('<path fill="none" stroke="%s" stroke-width="3" d="M-7 -32 H7 M-7 -26 H7"/>' % ink)
 			var end := "V-6" if key == "lock_matched" else "V-23"
-			return rim + '<path d="M-24 -6 V-21 A24 24 0 0 1 24 -21 %s H10 V-21 A10 10 0 0 0 -10 -21 V-6Z"/>' % end + '<rect x="-33" y="-10" width="66" height="51" rx="9"/></g>' + enamel + '<path stroke-width="5" d="M-17 -6 V-21 A17 17 0 0 1 17 -21 %s"/></g>' % end
+			return rim + '<path d="M-24 -6 V-21 A24 24 0 0 1 24 -21 %s H10 V-21 A10 10 0 0 0 -10 -21 V-6Z"/>' % end + '<rect x="-33" y="-10" width="66" height="51" rx="9"/></g>' + enamel + '<path stroke-width="5" d="M-17 -6 V-21 A17 17 0 0 1 17 -21 %s"/></g>' % end + detail
 		"goal", "goal_completed":
 			var core := '<path fill="%s" d="M0 -13 L13 0 0 13 -13 0Z"/>' % ink if key == "goal_completed" else ""
 			var border := "M-39 -39 H39 V39 H-39Z" if key == "goal_completed" else "M-40 -19 V-40 H-19 M19 -40 H40 V-19 M40 19 V40 H19 M-19 40 H-40 V19"
