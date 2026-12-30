@@ -174,6 +174,11 @@ func _ready() -> void:
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(backdrop)
 	overlay.move_child(backdrop, 0)
+	var iris := preload("res://game/shell/visual_02/menu_iris.gd").new()
+	iris.name = "MenuIris"
+	backdrop.add_child(iris)
+	if backdrop.is_node_ready(): iris.bind(backdrop)
+	else: backdrop.ready.connect(iris.bind.bind(backdrop), CONNECT_ONE_SHOT)
 	var gradient := Gradient.new()
 	gradient.offsets = PackedFloat32Array([0.0, 0.28, 0.62, 1.0])
 	gradient.colors = PackedColorArray([Color(0.025, 0.055, 0.075, 0.86), Color(0.025, 0.055, 0.075, 0.64), Color(0.025, 0.055, 0.075, 0.08), Color(0.025, 0.055, 0.075, 0)])

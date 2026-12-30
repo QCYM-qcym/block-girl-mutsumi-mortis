@@ -117,10 +117,13 @@ func load_map(letter: String) -> void:
 	_build_geometry()
 	_on_committed(runtime.get_state())
 
+func presentation_geometry(state: Dictionary) -> Dictionary:
+	return Geometry.snapshot(runtime.get_level(), state)
+
 func project_pose(pose: Dictionary) -> Dictionary:
 	var state: Dictionary=runtime.get_state()
 	state.player=pose.duplicate(true)
-	var resolved: Dictionary=Geometry.snapshot(runtime.get_level(),state)
+	var resolved: Dictionary=presentation_geometry(state)
 	if not resolved.ok:
 		return {"ok":false,"issues":resolved.issues,"transform":null}
 	var face: StringName=Geometry.face_id(pose.location.cube_id,pose.location.face)
@@ -136,7 +139,7 @@ func _build_geometry() -> void:
 		child.queue_free()
 	var state: Dictionary=runtime.get_state()
 	var level: Dictionary=runtime.get_level()
-	var resolved: Dictionary=Geometry.snapshot(level,state)
+	var resolved: Dictionary=presentation_geometry(state)
 	if not resolved.ok:
 		_record_issue(str(resolved.issues))
 		return

@@ -167,7 +167,7 @@ func _measure(host: Node) -> void:
 		if not cube_layers.has(id): continue
 		for corner in 8:
 			_layers[cube_layers[id]].append(block.global_transform * block.get_aabb().get_endpoint(corner))
-	var resolved: Dictionary = Geometry.snapshot(level, runtime.get_state())
+	var resolved: Dictionary = host.presentation_geometry(runtime.get_state()) if host.has_method("presentation_geometry") else Geometry.snapshot(level, runtime.get_state())
 	if not resolved.ok: return
 	var walkable: Dictionary = {}
 	for face in level.faces:

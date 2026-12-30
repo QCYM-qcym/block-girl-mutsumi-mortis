@@ -15,6 +15,14 @@ var _description: Dictionary = {}
 var _hint_visible := false
 var _goal_announced := false
 var _goal_read: Dictionary = {}
+var _geometry_read := preload("res://game/levels/mutsumi/spatial_chapter/visuals/presentation_geometry_read.gd").new()
+
+func presentation_geometry(state: Dictionary) -> Dictionary:
+	return _geometry_read.snapshot(runtime, state)
+
+func _clear_presentation_reads() -> void:
+	_goal_read.clear()
+	_geometry_read.clear()
 var _reduced_motion := false
 var _shift_tween: Tween
 var _shift_identity: Dictionary = {}
@@ -54,6 +62,7 @@ func load_map(id: String) -> void:
 		_record_issue(str(baked.get("issues",["Map bake failed"])))
 		return
 	_cancel_shift("RELOAD")
+	_clear_presentation_reads()
 	_camera_motion={};_scope={}
 	presenter.clear("RELOAD");presenter.bind_scope({})
 	set_lab_paused(false)
@@ -132,7 +141,7 @@ func _build_geometry() -> void:
 func _build_action_markers(level:Dictionary,state:Dictionary) -> void:
 	show_edge_key = false
 	show_shift_key = false
-	var resolved:Dictionary=Geometry.snapshot(level,state)
+	var resolved:Dictionary=presentation_geometry(state)
 	if not resolved.ok: return
 	var current_face := Geometry.face_id(state.player.location.cube_id, state.player.location.face)
 	var marks:=Node3D.new()
@@ -279,6 +288,7 @@ func _on_committed(state:Dictionary) -> void:
 
 func reset_lab() -> void:
 	_cancel_shift("RESET")
+	_clear_presentation_reads()
 	_goal_announced=false
 	super.reset_lab()
 
@@ -339,5 +349,6 @@ func _update_status(reason:String) -> void:
 
 func _close(reason:String) -> void:
 	_cancel_shift(reason)
+	_clear_presentation_reads()
 	if is_instance_valid(audio_bridge): audio_bridge.close()
 	super._close(reason)

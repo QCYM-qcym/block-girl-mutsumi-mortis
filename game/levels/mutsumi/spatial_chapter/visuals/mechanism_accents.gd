@@ -127,7 +127,7 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 	if scope == _scope:
 		for record in _records:
 			if record.kind == "FACE_LOCK": prior_locks[record.mechanism_id] = record.display_state
-	var resolved: Dictionary = Geometry.snapshot(level, state)
+	var resolved: Dictionary = _host.presentation_geometry(state) if _host.has_method("presentation_geometry") else Geometry.snapshot(level, state)
 	_clear_root()
 	_scope = scope.duplicate(true)
 	_last_commit = count

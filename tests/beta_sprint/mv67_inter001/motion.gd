@@ -54,14 +54,25 @@ func audit(size, layer):
 	var samples := []
 	var events := {0:2,105:3,205:2,206:2,207:2,212:3,214:2,220:2,227:3,239:2,245:3}
 	var hair := 0
+	var eyes := 0
+	var iris = view.get_node("MenuIris")
+	for i in 120:
+		if iris._finish: break
+		await RenderingServer.frame_post_draw
+	last = character.rotation
 	for mesh in meshes:
 		for surface in mesh.mesh.get_surface_count():
 			var mat = mesh.get_surface_override_material(surface)
 			if mat:
 				var label = mesh.mesh.surface_get_material(surface).resource_name
+				if label == iris.FACE[layer]:
+					eyes += 1
+					check(mat == iris._finish and mat.albedo_texture != iris._source.albedo_texture,tag+" private eyes")
+					continue
 				check(label.begins_with("Hair |") or label.contains("Hair underform"),tag+" hair only")
 				hair += 1
 	check(hair >= 20, tag+" hair")
+	check(eyes == 1, tag+" one eye material")
 	var costumes := []
 	for mesh in meshes:
 		if mesh.material_override:
