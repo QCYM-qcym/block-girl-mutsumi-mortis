@@ -5,6 +5,8 @@ signal diagnostic(issue: String)
 const Policy = preload("res://game/feel/audio/event_policy.gd")
 const MUSIC_CUES := ["menu", "surface", "inner", "discovery", "complete"]
 const SFX_CUES := ["cube_roll", "cube_contact", "edge_lean", "edge_recoil", "fall_start", "fall_whoosh", "landing_impact", "perspective_connect", "perspective_disconnect", "world_shift", "goal", "ui_select", "ui_back"]
+# Leave room for the completion music that starts alongside this one-shot.
+const GOAL_SFX_TRIM_DB := -3.0
 const BASE_DB := {"Master": 0.0, "Ambience": -12.0, "SFX": -6.0}
 const SETTING_BUSES := {"master": "Master", "music": "Ambience", "sfx": "SFX"}
 var manifest_path := "res://production/experimental/game_feel_01/audio/manifest.json"
@@ -92,6 +94,8 @@ func _ready() -> void:
 				stream.loop_end = end
 			player.stream = stream
 			_trims[key] = float(entry.get("gain_db", -6.0))
+			if key == "sfx:goal":
+				_trims[key] += GOAL_SFX_TRIM_DB
 			player.volume_db = _trims[key]
 	_update_music()
 
