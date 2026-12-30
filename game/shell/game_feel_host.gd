@@ -230,13 +230,14 @@ func _route_options(value: Dictionary) -> void:
 func launch_lab(letter: String) -> void:
 	if shell.settings_open: return
 	shell._leave_level()
+	audio.clear()
 	lab_active=true
 	shell.adapter.enter({"scene":"res://game/shell/game_feel_lab.tscn","adapter":""})
 	if letter!="a": shell.adapter.level.load_map(letter)
 	shell.current_id=""
 	shell._set_state(Shell.State.PLAYING);shell._render_state();shell_state_changed()
 
-func leave_level() -> void:
+func leave_level(keep_menu_audio: bool = false) -> void:
 	var level: Node = shell.adapter.level
 	if is_instance_valid(level) and level.has_signal("presentation_committed") and level.is_connected("presentation_committed", _sync_presentation):
 		level.disconnect("presentation_committed", _sync_presentation)
@@ -244,7 +245,7 @@ func leave_level() -> void:
 	_bind_runtime(null)
 	_bind_legacy(null)
 	lab_active=false
-	if audio: audio.clear()
+	if audio and not keep_menu_audio: audio.clear()
 
 func shell_state_changed() -> void:
 	if _closing: return

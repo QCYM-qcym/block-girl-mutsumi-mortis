@@ -100,9 +100,11 @@ func run() -> void:
 	observe("menu","idle")
 	await action("select")
 	await delay(0.55)
+	check(playback(shell.game_feel.audio.get_node("music_menu"))==menu_id,"catalog retains menu playback")
 	await action("main")
 	await delay(1.0)
 	observe("menu","nav")
+	check(playback(shell.game_feel.audio.get_node("music_menu"))==menu_id,"back retains menu playback")
 	await action("new")
 	game=shell.adapter.level
 	director=shell.game_feel.audio

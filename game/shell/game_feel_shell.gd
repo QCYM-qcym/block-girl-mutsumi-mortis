@@ -54,7 +54,11 @@ func _on_setting_preview(key: String,value: Variant) -> void:
 		elif game_feel.ui.buttons.has(key): game_feel.ui.buttons[key].button_pressed=value
 	else: super._on_setting_preview(key,value)
 func _leave_level() -> void:
-	if game_feel: game_feel.leave_level()
+	# Menu navigation shares the same music and selection cue. Actual level
+	# unload, lab entry and application shutdown still retire all voices.
+	if game_feel:
+		var menu_only := not _quit_requested and adapter.level == null and state in [State.MAIN_MENU, State.LEVEL_SELECT]
+		game_feel.leave_level(menu_only)
 	super._leave_level()
 func _set_state(value: State) -> void:
 	# Next has successfully entered its level. Retire the Shell's result
