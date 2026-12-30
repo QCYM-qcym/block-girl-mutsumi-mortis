@@ -13,7 +13,7 @@ var legacy_hud: CanvasLayer
 var visual_container: SubViewportContainer
 var visual_viewport: SubViewport
 var using_3d := true
-var _showing_blocked := false
+var _showing_rejection := false
 
 func _create_presenter() -> Node3D:
 	return Presenter3D.new()
@@ -55,7 +55,9 @@ func _ready() -> void:
 	add_child(approved_hud)
 	approved_hud.bind(self)
 	mover.move_blocked.connect(_show_blocked)
-	controls.shift_rejected.connect(func(): _showing_blocked = false)
+	# Both notices describe a refused action at this pose. The inherited
+	# Shift handler owns its own wording and duration.
+	controls.shift_rejected.connect(func(): _showing_rejection = true)
 	layout()
 	display_3d(true)
 
@@ -83,7 +85,7 @@ func layout() -> void:
 		presenter.sync(0.0)
 
 func set_level_paused(value: bool) -> void:
-	if value: _clear_blocked()
+	if value: _clear_rejection()
 	if presenter and presenter.has_method("set_annotations_enabled"):
 		presenter.set_annotations_enabled(not value)
 	if approved_hud: approved_hud.set_active(using_3d and not value)
@@ -96,27 +98,27 @@ func apply_accessibility(options: Dictionary) -> void:
 
 func _show_blocked(_direction: Vector2i) -> void:
 	if using_3d and is_inside_tree() and approved_hud.visible:
-		_showing_blocked = true
+		_showing_rejection = true
 		feedback.text = "此处无法通过。"
 		feedback_left = 1.15
 
-func _clear_blocked() -> void:
-	if _showing_blocked:
-		_showing_blocked = false
+func _clear_rejection() -> void:
+	if _showing_rejection:
+		_showing_rejection = false
 		feedback_left = 0.0
 		feedback.hide()
 
 func _process(delta: float) -> void:
 	super._process(delta)
 	if mover.phase != "idle" or view.busy or feedback_left <= 0:
-		_clear_blocked()
+		_clear_rejection()
 	if presenter:
 		presenter.sync(delta)
 	if approved_hud:
 		approved_hud.sync()
 
 func reset_level() -> void:
-	_clear_blocked()
+	_clear_rejection()
 	super.reset_level()
 	if presenter:
 		presenter.reset_visuals()
