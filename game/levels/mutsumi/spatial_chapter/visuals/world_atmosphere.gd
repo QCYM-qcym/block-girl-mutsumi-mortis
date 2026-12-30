@@ -2,6 +2,20 @@ extends Node
 ## Read-only spatial backdrop. No Environment, camera, lighting or Runtime writes.
 ## Add this node to the level, then bind its already-ready spatial_lab Host.
 const BACKDROP = preload("res://game/levels/mutsumi/spatial_chapter/visuals/world_atmosphere.gdshader")
+# Design-space shore profiles: west/east tower centres from their respective
+# margins, then heights as fractions of viewport height. Both worlds share one.
+const SHORES := {
+	"mutsumi_l01": Vector4(0.041,0.058,0.30,0.34),
+	"mutsumi_l02": Vector4(0.138,0.058,0.34,0.21),
+	"mutsumi_l03": Vector4(0.056,0.128,0.24,0.33),
+	"mutsumi_l04": Vector4(0.046,0.085,0.34,0.26),
+	"mutsumi_l05": Vector4(0.046,0.141,0.28,0.36),
+	"world_shift_gate_lab": Vector4(0.108,0.085,0.37,0.295),
+	"orientation_loop_lab": Vector4(0.058,0.115,0.23,0.31),
+	"face_lock_lab": Vector4(0.118,0.060,0.32,0.22),
+	"perspective_fork_lab": Vector4(0.050,0.059,0.29,0.25),
+	"rubik_spatial_puzzle_01": Vector4(0.078,0.056,0.36,0.32),
+}
 var _host: WeakRef
 var _runtime: RefCounted
 var _plane: MeshInstance3D
@@ -42,14 +56,20 @@ func _bind_host(host: Node) -> void:
 func _host_ready() -> void:
 	var host := _get_host()
 	if host == null or not host.is_node_ready(): return
+	_ensure_plane()
+	var key := ""
 	if _classic:
-		_ensure_plane()
+		var data = host.get("definition")
+		if data != null: key = str(data.level_id)
+	else:
+		key = str(host.get("lab_id"))
+	_material.set_shader_parameter("shore_profile", SHORES.get(key,Vector4(0.08,0.09,0.29,0.25)))
+	if _classic:
 		_sync_classic(host)
 		_sync_plane(host)
 		return
 	_runtime = host.get("runtime")
 	if _runtime == null or not _runtime.has_signal("committed"): return
-	_ensure_plane()
 	if not _runtime.committed.is_connected(_on_committed): _runtime.committed.connect(_on_committed)
 	if _runtime.is_loaded(): _on_committed(_runtime.get_state())
 	_sync_plane(host)

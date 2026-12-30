@@ -5,6 +5,7 @@ render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 // phase is owned by the Node, so pause/reduced motion cannot leave shader motion.
 uniform float phase = 0.0;
 uniform float inner_world : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 shore_profile = vec4(0.08,0.09,0.29,0.25);
 uniform float aspect_ratio = 1.777778;
 
 float hash21(vec2 p) {
@@ -17,6 +18,73 @@ float noise(vec2 p) {
 	vec2 u = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
 		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0)), u.x), u.y);
+}
+
+// Bell towers, measured in viewport heights. Local y runs upwards from the
+// mist. The paired lancets are cut out of the silhouette, never solid paths.
+float bell_tower(vec2 v, float night) {
+	float blur = 0.009;
+	float x = abs(v.x);
+	float shaft = 0.102 - v.y * 0.022;
+	float profile = max(x - shaft, v.y - 0.68);
+	profile = min(profile, max(x - 0.111, abs(v.y - 0.665) - 0.019));
+	float slit = max(abs(abs(v.x) - 0.039) - 0.022, abs(v.y - 0.568) - 0.054);
+	profile = max(profile, -slit);
+	// A detached, slightly displaced lantern in Inner.
+	vec2 lantern = v - vec2(0.034,0.062) * night;
+	float u = abs(lantern.x);
+	float crown = max(u - 0.091, abs(lantern.y - 0.774) - 0.094);
+	float arch = max(length(vec2(abs(u - 0.039),max(lantern.y - 0.796,0.0))) - 0.026,
+		0.707 - lantern.y);
+	crown = max(crown, -arch);
+	crown = min(crown, max(u - 0.11,abs(lantern.y - 0.869) - 0.015));
+	float dome = length(vec2(u, (lantern.y - 0.875)*0.88)) - 0.086;
+	crown = min(crown, max(dome,0.875 - lantern.y));
+	crown = min(crown, max(u - 0.008, abs(lantern.y - 0.988) - 0.044));
+	return 1.0 - smoothstep(-blur,blur,min(profile,crown));
+}
+
+// Irregular spires in a grove. One silhouette per cell, without a level top.
+float grove(vec2 v, float seed) {
+	float id = floor(v.x);
+	float h = hash21(vec2(id, seed));
+	float y = v.y / (0.39 + 0.59 * h);
+	float x = abs(fract(v.x) - 0.5 + 0.12 * sin(id * 4.2) + 0.035 * sin(21.0*y + id));
+	float width = (0.23 + 0.12*h) * (1.0 - smoothstep(0.19,1.0,y));
+	return (1.0 - smoothstep(width-0.07,width+0.07,x)) * (1.0-smoothstep(0.89,1.0,y));
+}
+
+vec3 shore(vec3 sky, vec2 uv, float night, float clock_phase) {
+	float left = 1.0 - step(0.5,uv.x);
+	float side = min(uv.x,1.0-uv.x);
+	float fade = 1.0 - smoothstep(0.09,0.285,side);
+	float x = side * aspect_ratio;
+	float tower_x = mix(shore_profile.y,shore_profile.x,left)*aspect_ratio;
+	float height = mix(shore_profile.w,shore_profile.z,left);
+	float bank = 0.715 + 0.022*left + 0.013*sin(14.0*x + left + 12.0*height);
+	float water = smoothstep(bank-0.005,bank+0.006,uv.y);
+	float depth = abs(uv.y-bank);
+	// Broken reflections stay inside the haze and dissolve before the HUD.
+	float ripple = sin(uv.y*398.0 + 2.0*sin(x*38.0+clock_phase*0.11));
+	x += water * (0.005+depth*0.08) * ripple;
+	float y = depth * mix(1.0,1.65,water);
+	float hill = 0.065 + height*0.33 + 0.044*sin(x*11.0+left*3.0) + 0.013*sin(x*39.0);
+	float distant = 1.0-smoothstep(hill-0.032,hill+0.014,y);
+	float cluster = 0.055+0.016*sin(x*21.0+left);
+	float trees = grove(vec2(x*39.0,(y-cluster)/0.115),3.0+left+height*40.0);
+	float near_bank = 1.0-smoothstep(cluster-0.02,cluster+0.012,y);
+	float tower = bell_tower(vec2(x-tower_x,y)/height,night);
+	float echo = bell_tower(vec2(x-tower_x-0.084,y)/(height*0.64),night);
+	vec3 ink = mix(vec3(0.085,0.235,0.235),vec3(0.047,0.056,0.15),night);
+	vec3 air = mix(vec3(0.75,0.795,0.655),vec3(0.385,0.398,0.595),night);
+	float veil = 0.5+0.5*sin(52.0*y + 13.0*x + clock_phase*0.072 + left);
+	vec3 result = mix(sky,ink,0.18*distant);
+	result = mix(result,ink,0.19*echo*smoothstep(0.235,0.31,height)+0.35*tower);
+	result = mix(result,air,0.25*(1.0-smoothstep(0.02,0.25,y))*veil);
+	result = mix(result,ink,0.43*max(trees,near_bank));
+	float mist = 1.0-smoothstep(0.0,0.103,y);
+	result = mix(result,air,mist*0.39);
+	return mix(sky,result,fade*mix(1.0,0.25+0.09*ripple,water)*(1.0-smoothstep(0.76,0.85,uv.y)));
 }
 
 void fragment() {
@@ -37,6 +105,11 @@ void fragment() {
 	float disc = 1.0 - smoothstep(0.027, 0.030, radius);
 	color = mix(color, mix(vec3(0.63, 0.71, 0.65), vec3(0.66, 0.68, 0.76), night), disc * mix(0.30, 0.75, night));
 
+	// Dawn light through marine fog. A shaded limb gives Inner a silver arc.
+	float limb = 1.0 - smoothstep(0.023,0.026,length(moon+vec2(0.009,0.006)));
+	color = mix(color, vec3(0.146,0.166,0.274), night*disc*limb*0.84);
+	color += vec3(0.094,0.071,0.038) * (1.0-night) * exp(-radius*radius*11.0);
+
 	// Quiet ridgelines at three distances, restricted to the lower margin.
 	float far_ridge = 0.76 + sin(p.x * 4.0 + 0.8) * 0.026 + sin(p.x * 10.5) * 0.014;
 	float mid_ridge = 0.84 + sin(p.x * 5.2 + 2.0) * 0.028 + sin(p.x * 13.0) * 0.011;
@@ -51,6 +124,10 @@ void fragment() {
 	float mist = exp(-pow((uv.y - 0.77 - (mist_a - 0.5) * 0.065) * 18.0, 2.0));
 	mist += exp(-pow((uv.y - 0.91 - (mist_b - 0.5) * 0.04) * 24.0, 2.0)) * 0.45;
 	color = mix(color, mix(vec3(0.52, 0.66, 0.62), vec3(0.37, 0.39, 0.53), night), mist * 0.12);
+
+	if (uv.y > 0.255 && uv.y < 0.85 && abs(uv.x-0.5) > 0.215) {
+		color = shore(color,uv,night,phase);
+	}
 
 	// Sparse deterministic dust, dimmed in the central play area.
 	vec2 dust_uv = p * 28.0 + vec2(phase * 0.016, -phase * 0.023);

@@ -1,0 +1,52 @@
+{
+  "base": "b90cff71155519c512a0c83b149800dec9a4df35",
+  "import_changes": [],
+  "import_diagnostics": [],
+  "exit": 0,
+  "checks": 984,
+  "frames": 128,
+  "diagnostics": [],
+  "source_drift": [],
+  "passed": true,
+  "desktop": "private never switched",
+  "os_input": false,
+  "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424",
+  "evidence": "E:/godot/qa/mv60-space009-finish03",
+  "world_states": [
+    [
+      "face_lock_lab",
+      0
+    ],
+    [
+      "face_lock_lab",
+      1
+    ],
+    [
+      "orientation_loop_lab",
+      0
+    ],
+    [
+      "perspective_fork_lab",
+      0
+    ],
+    [
+      "rubik_spatial_puzzle_01",
+      0
+    ],
+    [
+      "rubik_spatial_puzzle_01",
+      1
+    ],
+    [
+      "world_shift_gate_lab",
+      0
+    ],
+    [
+      "world_shift_gate_lab",
+      1
+    ]
+  ],
+  "human_qa": "NOT_RUN",
+  "report_sha256": "c7df9ab5ef30fae1afb74f053b4641f4012a5ff411edb9daebe0beff52e78292",
+  "agent_visual_review": "S01 before/after, S01 inner, S02, S03, S04, S05 outer/inner from finish02; final finish03 S05 outer. Same shader source."
+}

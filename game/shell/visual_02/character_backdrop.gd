@@ -22,6 +22,62 @@ var _hold := 0.0
 var _outlines := [PackedVector2Array(), PackedVector2Array()]
 var _bounds := AABB()
 
+# Model-space strands stay attached to the locks even across baked UV islands.
+# Preserve the exported paint. Only the menu instances receive this shader.
+const HAIR_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+uniform sampler2D paint : source_color, hint_default_white, filter_linear_mipmap_anisotropic;
+uniform vec3 base;
+uniform vec3 shade;
+uniform bool fringe;
+uniform mat4 model_space;
+varying vec3 p;
+void vertex() { p = (model_space * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+ vec3 original = texture(paint, UV).rgb * base;
+ float h = p.y;
+ float across = fringe ? p.x : p.z;
+ float flow = across + (fringe ? p.x * 0.24 : -0.105) * (h - 0.64)
+              + 0.011 * sin(h * 8.0 + across * 13.0);
+ float lock = sin(flow * 67.0 + sin(flow * 41.0));
+ float strand = flow * 715.0 + 5.0 * lock + 1.55 * sin(flow * 201.0);
+ float detail = 1.0 - smoothstep(1.1, 3.1, fwidth(strand));
+ float fibers = (sin(strand) + 0.65 * sin(strand * 0.57)) * detail;
+ fibers *= 0.55 + 0.45 * sin(flow * 88.0 + h * 6.0);
+ float band = h - 0.765 + 0.32 * p.x * p.x + 0.009 * lock;
+ float sheen = 1.0 - smoothstep(0.0, 0.058, abs(band));
+ float fade = smoothstep(0.22, 0.91, h);
+ vec3 dye = mix(shade, vec3(0.86,0.91,0.85), fade);
+ ALBEDO = original * dye * (0.94 + (1.0 - smoothstep(0.83, 0.96, h)) *
+     (0.054 * lock + 0.042 * fibers + sheen * (0.16 + 0.10 * fibers)));
+ ROUGHNESS = 0.83;
+ SPECULAR = 0.14;
+}
+"""
+var _hair_shader: Shader
+
+func _dress_hair(model: Node3D) -> void:
+ if not _hair_shader:
+  _hair_shader = Shader.new()
+  _hair_shader.code = HAIR_SHADER
+ for mesh in model.find_children("*", "MeshInstance3D", true, false):
+  for surface in mesh.mesh.get_surface_count():
+   var source := mesh.get_active_material(surface) as StandardMaterial3D
+   if not source: continue
+   var label := source.resource_name
+   var fringe := label.begins_with("Hair |")
+   if not fringe and not label.contains("Hair underform"): continue
+   var finish := ShaderMaterial.new()
+   finish.shader = _hair_shader
+   var color := source.albedo_color.srgb_to_linear()
+   finish.set_shader_parameter("base", Vector3(color.r, color.g, color.b))
+   if source.albedo_texture: finish.set_shader_parameter("paint", source.albedo_texture)
+   finish.set_shader_parameter("model_space", model.global_transform.affine_inverse() * mesh.global_transform)
+   finish.set_shader_parameter("fringe", fringe or mesh.name.begins_with("Clip_attached"))
+   finish.set_shader_parameter("shade", Vector3(0.39,0.59,0.53) if _layer == 0 else Vector3(0.45,0.46,0.65))
+   mesh.set_surface_override_material(surface, finish)
+
 func _ready() -> void:
  mouse_filter = Control.MOUSE_FILTER_IGNORE
  stretch = true
@@ -49,12 +105,13 @@ func _ready() -> void:
  light.light_energy = 0.72
  light.light_specular = 0.35
  light.shadow_enabled = true
- light.light_angular_distance = 12.0
+ light.light_angular_distance = 5.0
  light.directional_shadow_max_distance = 30.0
  _stage.add_child(light)
  var fill := DirectionalLight3D.new()
  fill.rotation_degrees = Vector3(-20, 145, 0)
- fill.light_energy = 0.24
+ fill.light_energy = 0.29
+ fill.light_color = Color("c6dce9")
  fill.light_specular = 0.0
  _stage.add_child(fill)
  # Compatibility shades this non-HDR viewport in sRGB. Keep the bright
@@ -130,6 +187,7 @@ func _load_model() -> void:
  model.name = "Model"
  _character.add_child(model)
  _visual_only(model)
+ _dress_hair(model)
  _bounds = _mesh_bounds(model, model)
  var height := maxf(_bounds.size.y, 0.01)
  var factor := 3.6 / height
@@ -210,8 +268,12 @@ func _process(delta: float) -> void:
 
 func _pose() -> void:
  if not is_instance_valid(_character): return
- var yaw := sin(_phase * 0.32) * 0.018 + _angles.x
- var lean := sin(_phase * 0.40) * 0.004 + _angles.y
+ # A short glance and delayed tilt between longer rests. No vertical bob.
+ var glance := pow(0.5 - 0.5 * cos(_phase * 0.79), 4.0)
+ var tilt := pow(0.5 - 0.5 * cos((_phase - 0.28) * 0.79), 5.0)
+ var idle := 1.0 - smoothstep(0.0, 0.08, _angles.length())
+ var yaw := (sin(_phase * 0.53) * 0.005 + glance * 0.056) * idle + _angles.x
+ var lean := (sin(_phase * 1.28) * 0.003 - tilt * 0.009) * idle + _angles.y
  _character.rotation = Vector3(0, -0.10 + yaw, lean)
  var aspect := size.x / maxf(size.y, 1.0)
  # Reserve space for the outer corner on narrow menus.

@@ -20,8 +20,13 @@ var _paused := false
 var _context := "none"
 var _world := 0
 var _blend := 0.0
-var _menu_gain := 0.0
-var _exploration_gain := 0.0
+# Independent envelopes keep a partial fade-in intact when the destination changes.
+const ENTRY_SECONDS := 0.60
+const CROSSFADE_SECONDS := 0.60
+const SHIFT_SECONDS := 0.65
+const RESULT_RELEASE_SECONDS := 0.26
+var _bed := 0.0
+var _exploration_mix := 0.0
 var _epoch := 0
 var _queued: Array[Dictionary] = []
 var _settings := {"master": 1.0, "music": 1.0, "sfx": 1.0, "muted": false}
@@ -93,12 +98,20 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _paused: return
 	_clock += delta
-	_blend = move_toward(_blend, float(_world), delta / 0.65)
-	_menu_gain = move_toward(_menu_gain, 1.0 if _context == "menu" else 0.0, delta / 0.6)
-	_exploration_gain = move_toward(_exploration_gain, 1.0 if _context == "exploration" else 0.0, delta / 0.6)
+	# A loading stall should not consume an entire transition in one gain update.
+	var step := minf(delta, 0.05)
+	if _context == "none":
+		# Hold the outgoing chord and world while the result cue takes over.
+		_bed = move_toward(_bed, 0.0, step / RESULT_RELEASE_SECONDS)
+	else:
+		_bed = move_toward(_bed, 1.0, step / ENTRY_SECONDS)
+		_exploration_mix = move_toward(_exploration_mix, float(_context == "exploration"), step / CROSSFADE_SECONDS)
+		if _context == "exploration":
+			_blend = move_toward(_blend, float(_world), step / SHIFT_SECONDS)
 	_update_music()
-	if _context != "menu" and is_zero_approx(_menu_gain): _stop("music:menu")
-	if _context != "exploration" and is_zero_approx(_exploration_gain):
+	if _bed == 0.0 or _exploration_mix == 1.0:
+		_stop("music:menu")
+	if _bed == 0.0 or _exploration_mix == 0.0:
 		_stop("music:surface")
 		_stop("music:inner")
 
@@ -195,8 +208,8 @@ func clear() -> void:
 	_tags.clear()
 	_queued.clear()
 	_context = "none"
-	_menu_gain = 0.0
-	_exploration_gain = 0.0
+	_bed = 0.0
+	_exploration_mix = 0.0
 	_update_music()
 
 func _exit_tree() -> void:
@@ -211,10 +224,13 @@ func set_music(context: String, world_id: int = 0) -> void:
 		return
 	_context = context
 	_world = world_id
+	if _bed == 0.0:
+		_exploration_mix = float(context == "exploration")
 	if context == "menu":
 		_start_loop("music:menu")
 	elif context == "exploration":
-		_blend = float(world_id)
+		if _bed == 0.0 or _exploration_mix == 0.0:
+			_blend = float(world_id)
 		# One main-thread batch reaches the same audio mix tick; neither restarts on Shift.
 		_start_loop("music:surface")
 		_start_loop("music:inner")
@@ -228,10 +244,15 @@ func _start_loop(key: String) -> void:
 		player.stream_paused = _paused
 
 func _update_music() -> void:
-	_gain("music:menu", sin(_menu_gain * PI * 0.5))
-	var common := sin(_exploration_gain * PI * 0.5)
-	_gain("music:surface", cos(_blend * PI * 0.5) * common)
-	_gain("music:inner", sin(_blend * PI * 0.5) * common)
+	# Complementary equal-power pairs. Ease the angle, not the two channels
+	# separately, so reversals preserve the current level and total gain power.
+	var level := smoothstep(0.0, 1.0, _bed)
+	var scene_angle := smoothstep(0.0, 1.0, _exploration_mix) * PI * 0.5
+	var world_angle := smoothstep(0.0, 1.0, _blend) * PI * 0.5
+	var exploration := level * sin(scene_angle)
+	_gain("music:menu", level * cos(scene_angle))
+	_gain("music:surface", exploration * cos(world_angle))
+	_gain("music:inner", exploration * sin(world_angle))
 
 func _gain(key: String, amount: float) -> void:
 	var player: AudioStreamPlayer = _players.get(key)
