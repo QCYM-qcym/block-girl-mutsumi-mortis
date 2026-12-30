@@ -7,6 +7,7 @@ const Backdrop = preload("res://game/shell/visual_02/character_backdrop.gd")
 const Chapters = preload("res://game/shell/visual_02/chapter_catalog.gd")
 const ChapterProgress = preload("res://game/shell/visual_02/chapter_progress.gd")
 const JourneySeal = preload("res://game/shell/visual_02/journey_seal.gd")
+const SETTINGS_RETURN_GUARDS := {"main": ["quit"], "pause": ["main", "select", "reset"]}
 var _journey_seal: Control
 var backdrop
 var world_buttons: Array[Button] = []
@@ -30,12 +31,13 @@ func _input(event: InputEvent) -> void:
 	if event.pressed:
 		var page: String = "settings" if _settings_overlay else screen
 		_swallow_release = event.double_click and not _press_screen.is_empty() and _press_screen != page
-		# Some mice deliver consecutive ordinary presses. Only guard the
-		# exposed Quit target beneath the settings footer, not navigation.
-		if _press_screen == "settings" and page == "main" and buttons.has("quit"):
+		# Ordinary repeat clicks can hit Quit or discard the current level's progress.
+		if _press_screen == "settings" and page in SETTINGS_RETURN_GUARDS:
 			if Time.get_ticks_msec() - _release_ms <= 500 and _release_point.distance_to(event.position) <= 8.0:
-				if buttons.quit.get_global_rect().has_point(event.position):
-					_swallow_release = true
+				for id in SETTINGS_RETURN_GUARDS[page]:
+					if buttons.has(id) and buttons[id].get_global_rect().has_point(event.position):
+						_swallow_release = true
+						break
 		if not _swallow_release:
 			_press_screen = page
 	elif not _swallow_release and _press_screen == "settings" and _settings_overlay:
