@@ -1,0 +1,438 @@
+{
+  "runs": [
+    {
+      "directory": "mv71-rt01-final02",
+      "head": "9481b073054c69a2ea6638a6dea07cee261965a7",
+      "engine": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424",
+      "script": "1648c7845b05a7c885694be1d1771fadc7f069384bf40eeac5387bafd35bed04",
+      "runner": "aa3b150c0c5aed5a23f9cee4f5ba8c088a1aa0c4477e4c60eaf92b8f9ad1c37a",
+      "sources": "600fd7d9e8408838b0b8f7eb2bc26d347e130556b68f88126e22170af20b1d78",
+      "report": "253f759d62ff6ac1bb530b416c5a225709b8a8a10ac6127c0d38bb2b19e7f59c",
+      "checks": 799,
+      "order": "forward",
+      "repeats": 6,
+      "private_desktop": true,
+      "external_input": false,
+      "save": "temporary",
+      "fixed_fps": 60,
+      "audio": "Dummy",
+      "stderr": "NOT_CAPTURED_SEPARATELY",
+      "human_qa": "NOT_RUN",
+      "exit": 0,
+      "issues": []
+    },
+    {
+      "directory": "mv71-rt01-final03",
+      "head": "9481b073054c69a2ea6638a6dea07cee261965a7",
+      "engine": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424",
+      "script": "1648c7845b05a7c885694be1d1771fadc7f069384bf40eeac5387bafd35bed04",
+      "runner": "aa3b150c0c5aed5a23f9cee4f5ba8c088a1aa0c4477e4c60eaf92b8f9ad1c37a",
+      "sources": "600fd7d9e8408838b0b8f7eb2bc26d347e130556b68f88126e22170af20b1d78",
+      "report": "794cc6b4b3f81dcfc69362b15a9e1dda172327424110fae22f9aab52b6813597",
+      "checks": 799,
+      "order": "reverse",
+      "repeats": 6,
+      "private_desktop": true,
+      "external_input": false,
+      "save": "temporary",
+      "fixed_fps": 60,
+      "audio": "Dummy",
+      "stderr": "NOT_CAPTURED_SEPARATELY",
+      "human_qa": "NOT_RUN",
+      "exit": 0,
+      "issues": []
+    }
+  ],
+  "levels": {
+    "S01": {
+      "map": "world_shift_gate_lab",
+      "level_hash": "7a636b38301dff74027b2d5e80364d30b943b24f961cd73a2179b9ee7798acd4",
+      "cubes": 5,
+      "faces": 30,
+      "walkable": 4,
+      "edge_hint": false,
+      "goal": false,
+      "samples": 12,
+      "statekey_sha256": {
+        "after": "7ca6b99bf3172ea4c2fa014b66eb79d6329cb81a707d6a0991dc26086e1709a0",
+        "before": "eef76dcb51907ea9edde653bdc3b616f0be79d719901ba84a1b34bfcf3598415"
+      },
+      "median_ms": {
+        "accents": 9.0205,
+        "all_lights": 11.5145,
+        "audio": 0.074,
+        "bare_finish": 57.5395,
+        "bare_request": 58.885,
+        "chapter": 16.4725,
+        "estimated_kernel_safety": 15.0225,
+        "finish": 102.751,
+        "geometry": 2.0035,
+        "goal": 6.4665,
+        "guide": 6.4065,
+        "hud_open": 0.49,
+        "hud_stable": 0.0094,
+        "kernel_complete": 57.7125,
+        "last_interval": 103.5855,
+        "level_shape": 0.747,
+        "lights_paired_difference": 8.2395,
+        "mapping": 3.5155,
+        "other_frame_max": 0.5565,
+        "other_frame_median": 0.4115,
+        "project_pose": 2.0855,
+        "rays": 0.129,
+        "read_hint": 0.0052,
+        "refresh_guidance": 6.358,
+        "request": 67.6765,
+        "safety_after": 2.764,
+        "safety_before": 2.732,
+        "safety_motion": 6.6655,
+        "shared_snapshot_all_lights": 2.961,
+        "snapshot": 2.788,
+        "source_light": 2.7745,
+        "spatial_validation": 0.7015,
+        "state_key": 1.971,
+        "state_shape": 0.796,
+        "to_host": 77.838,
+        "toggle_hint": 6.3745,
+        "unwind": 0.0615,
+        "visual_others": 0.0695
+      },
+      "range_ms": {
+        "request": [
+          66.627,
+          76.371
+        ],
+        "finish": [
+          99.497,
+          114.684
+        ],
+        "last_interval": [
+          100.321,
+          115.491
+        ],
+        "other_frame_max": [
+          0.44,
+          0.881
+        ],
+        "bare_finish": [
+          56.002,
+          67.305
+        ],
+        "refresh_guidance": [
+          6.238,
+          9.994
+        ],
+        "lights_paired_difference": [
+          7.313,
+          9.162
+        ]
+      },
+      "ms_in_run_order": {
+        "finish": [
+          102.375,
+          102.762,
+          99.497,
+          102.248,
+          102.203,
+          102.085,
+          102.74,
+          107.486,
+          108.129,
+          110.361,
+          114.684,
+          112.891
+        ],
+        "last_interval": [
+          103.34,
+          103.582,
+          100.321,
+          103.166,
+          103.0,
+          102.911,
+          103.589,
+          108.563,
+          109.052,
+          111.382,
+          115.491,
+          113.727
+        ]
+      },
+      "after_reset_finish_median_ms": 105.124
+    },
+    "S03": {
+      "map": "face_lock_lab",
+      "level_hash": "8bcd1b0708c8dca145ea67e5559e216745135c0a34bac41f16f99b1167a7e1e5",
+      "cubes": 6,
+      "faces": 36,
+      "walkable": 5,
+      "edge_hint": false,
+      "goal": true,
+      "samples": 12,
+      "statekey_sha256": {
+        "after": "483e24ec1827a89d6d7a44b12d6d8d45eade6b9e99a1873ac3c3cccdca82c00b",
+        "before": "b54f2f7225920a9570b09815bcc74967fd7e4f275cad54ab95f03f0b2d4effbc"
+      },
+      "median_ms": {
+        "accents": 10.8205,
+        "all_lights": 17.562,
+        "audio": 0.077,
+        "bare_finish": 75.282,
+        "bare_request": 76.3985,
+        "chapter": 22.7215,
+        "estimated_kernel_safety": 18.182,
+        "finish": 133.194,
+        "geometry": 2.448,
+        "goal": 7.63,
+        "goal_total": 35.114,
+        "guide": 7.846,
+        "hud_stable": 0.0097,
+        "kernel_complete": 73.942,
+        "last_interval": 173.3775,
+        "level_shape": 0.923,
+        "lights_paired_difference": 13.7195,
+        "mapping": 4.2785,
+        "other_frame_max": 0.672,
+        "other_frame_median": 0.486,
+        "project_pose": 2.5345,
+        "rays": 0.196,
+        "read_hint": 0.0053,
+        "refresh_guidance": 10.409,
+        "request": 86.1515,
+        "result_ui": 21.717,
+        "safety_after": 3.3325,
+        "safety_before": 3.457,
+        "safety_motion": 7.6145,
+        "shared_snapshot_all_lights": 3.5225,
+        "shell_win": 13.1435,
+        "snapshot": 3.3875,
+        "source_light": 3.3865,
+        "spatial_validation": 0.8325,
+        "state_key": 2.4075,
+        "state_shape": 0.97,
+        "to_host": 99.5025,
+        "unwind": 0.0685,
+        "visual_others": 0.0695
+      },
+      "range_ms": {
+        "request": [
+          83.884,
+          109.706
+        ],
+        "finish": [
+          127.886,
+          227.019
+        ],
+        "last_interval": [
+          163.216,
+          485.897
+        ],
+        "other_frame_max": [
+          0.517,
+          0.811
+        ],
+        "bare_finish": [
+          72.745,
+          83.578
+        ],
+        "refresh_guidance": [
+          10.073,
+          11.518
+        ],
+        "lights_paired_difference": [
+          12.62,
+          15.828
+        ]
+      },
+      "ms_in_run_order": {
+        "finish": [
+          132.009,
+          127.886,
+          139.044,
+          130.7,
+          137.634,
+          151.218,
+          227.019,
+          133.53,
+          132.858,
+          132.646,
+          136.345,
+          131.061
+        ],
+        "last_interval": [
+          179.986,
+          163.216,
+          175.746,
+          166.594,
+          174.887,
+          195.17,
+          485.897,
+          177.794,
+          171.868,
+          167.91,
+          171.71,
+          165.982
+        ],
+        "goal_total": [
+          45.808,
+          33.143,
+          34.894,
+          34.042,
+          35.334,
+          41.006,
+          256.185,
+          42.044,
+          37.189,
+          33.431,
+          33.389,
+          33.08
+        ],
+        "shell_win": [
+          13.081,
+          12.881,
+          13.588,
+          12.786,
+          13.206,
+          14.636,
+          209.664,
+          18.442,
+          12.968,
+          13.343,
+          12.486,
+          12.506
+        ],
+        "result_ui": [
+          32.727,
+          20.262,
+          21.306,
+          21.256,
+          22.128,
+          26.37,
+          46.521,
+          23.602,
+          24.221,
+          20.088,
+          20.903,
+          20.574
+        ]
+      },
+      "after_reset_finish_median_ms": 133.194
+    },
+    "S05": {
+      "map": "rubik_spatial_puzzle_01",
+      "level_hash": "5b4de9ca172f39ea537ceb00f3f56074d83f136cc768c66b9f4669764187d2c8",
+      "cubes": 10,
+      "faces": 60,
+      "walkable": 9,
+      "edge_hint": true,
+      "goal": false,
+      "samples": 12,
+      "statekey_sha256": {
+        "after": "311ee0e49d1853f917d892b602ac0dae51dadf11f0893db6774af7f4a7b59028",
+        "before": "72055e59c0ca03d6ed2a025ad25365f50c746d4be8f3600c6294437bf8d29da9"
+      },
+      "median_ms": {
+        "accents": 18.056,
+        "all_lights": 52.7245,
+        "audio": 0.086,
+        "bare_finish": 152.4395,
+        "bare_request": 150.57,
+        "chapter": 53.1575,
+        "edge_hint": 17.366,
+        "estimated_kernel_safety": 30.477,
+        "finish": 263.439,
+        "geometry": 4.2475,
+        "goal": 13.183,
+        "guide": 13.1335,
+        "hint_safety": 11.6955,
+        "hud_open": 0.5745,
+        "hud_stable": 0.0098,
+        "kernel_complete": 152.2725,
+        "last_interval": 264.895,
+        "level_shape": 1.565,
+        "lights_paired_difference": 45.7825,
+        "mapping": 7.245,
+        "other_frame_max": 0.8725,
+        "other_frame_median": 0.671,
+        "project_pose": 4.3365,
+        "rays": 0.4425,
+        "read_hint": 0.0055,
+        "refresh_guidance": 35.797,
+        "request": 174.3255,
+        "safety_after": 5.7435,
+        "safety_before": 5.689,
+        "safety_motion": 13.401,
+        "shared_snapshot_all_lights": 6.3635,
+        "snapshot": 5.6845,
+        "source_light": 5.838,
+        "spatial_validation": 1.406,
+        "state_key": 4.134,
+        "state_shape": 1.6825,
+        "to_host": 191.9525,
+        "toggle_hint": 13.928,
+        "unwind": 0.072,
+        "visual_others": 0.077
+      },
+      "range_ms": {
+        "request": [
+          164.654,
+          190.57
+        ],
+        "finish": [
+          254.973,
+          292.093
+        ],
+        "last_interval": [
+          256.595,
+          294.492
+        ],
+        "other_frame_max": [
+          0.783,
+          1.182
+        ],
+        "bare_finish": [
+          143.131,
+          164.614
+        ],
+        "refresh_guidance": [
+          33.644,
+          38.444
+        ],
+        "lights_paired_difference": [
+          44.437,
+          53.143
+        ]
+      },
+      "ms_in_run_order": {
+        "finish": [
+          292.093,
+          271.756,
+          289.135,
+          262.851,
+          266.562,
+          263.268,
+          256.859,
+          254.973,
+          257.788,
+          279.547,
+          260.139,
+          263.61
+        ],
+        "last_interval": [
+          294.492,
+          273.033,
+          290.483,
+          264.385,
+          267.889,
+          264.924,
+          259.385,
+          256.595,
+          259.097,
+          281.058,
+          261.439,
+          264.866
+        ]
+      },
+      "after_reset_finish_median_ms": 263.439
+    }
+  }
+}

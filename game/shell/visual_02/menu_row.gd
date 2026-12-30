@@ -40,6 +40,11 @@ func _animate_focus() -> void:
  elif _hover_amount != target:
   _focus_tween.parallel().tween_method(func(value: float): _hover_amount = value, _hover_amount, target, 0.12)
 
+func _animate_press(value: float, seconds: float) -> void:
+ super._animate_press(value,seconds)
+ # With travel disabled, the pressed colour still needs both redraws.
+ if catalog_row and reduced_motion: _canvas.queue_redraw()
+
 func _layout() -> void:
  if not is_instance_valid(_title): return
  var unit: float = clampf(scale_unit,0.8,1.3)
@@ -49,7 +54,7 @@ func _layout() -> void:
  var ink: Color = presentation_colors.ink
  var muted: Color = presentation_colors.disabled
  if _main_action or catalog_row:
-  muted = muted.lerp(presentation_colors.secondary,0.42)
+  muted = muted.lerp(presentation_colors.secondary,0.62 if catalog_row else 0.42)
  for label in [_title,_detail,_number]:
   label.add_theme_font_override("font",Tokens.font(false))
   label.add_theme_color_override("font_color",muted if disabled else Color("f0f5ed") if floating_surface else ink)
@@ -69,10 +74,13 @@ func _layout() -> void:
   _number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   _number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
   _number.add_theme_font_override("font",Tokens.font(false,550))
-  if not disabled:
-   var state: Color = presentation_colors.secondary
-   if completed and not unavailable: state = state.lerp(presentation_colors.accent,0.76)
-   _detail.add_theme_color_override("font_color",state)
+  if not disabled and not unavailable:
+   if completed:
+    var state: Color = presentation_colors.secondary
+    _detail.add_theme_color_override("font_color",state.lerp(presentation_colors.accent,0.76))
+   else:
+    _number.add_theme_color_override("font_color",Color(presentation_colors.face,1))
+    _detail.add_theme_color_override("font_color",presentation_colors.accent)
  _title.position = Vector2(left,_press_amount)
  _title.size = Vector2(maxf(1,size.x-left-8),size.y if detail.is_empty() else size.y*.59)
  _title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -146,30 +154,51 @@ func _draw_level(unit: float, focus: float, emphasis: float) -> void:
  var seam: Color = presentation_colors.seam
  var edge := Color(presentation_colors.face,1)
  var center := Vector2(27*unit,size.y*0.5+_press_amount)
- var done := completed and not unavailable and not disabled
- # A quiet rule gives way to a tapered stroke on the selected row.
- var y := size.y-2
- var tint := seam.lerp(accent,focus)
- _canvas.draw_polyline_colors(PackedVector2Array([Vector2(2,y),Vector2(60*unit,y),Vector2(size.x*0.72,y),Vector2(size.x-3,y)]),
-  PackedColorArray([Color(tint,0),tint,Color(tint,tint.a*0.68),Color(tint,0)]),1.0+focus,true)
+ var locked := disabled or unavailable
+ var focused := has_focus() and not locked
+ var held := not locked and get_draw_mode() in [Button.DRAW_PRESSED,Button.DRAW_HOVER_PRESSED]
+ # Focus marks the Enter target. Hover and progress never borrow the outline.
+ if emphasis > 0.001 or held:
+  var band := Tokens.flat(Color(accent,0.15 if held else 0.08*emphasis))
+  band.set_corner_radius_all(roundi(10*unit))
+  if focused:
+   band.set_border_width_all(2 if held else 1)
+   band.border_color = presentation_colors.ink if held else accent
+  # Leave a narrow gutter alongside the scrollbar at the smallest width.
+  _canvas.draw_style_box(band,Rect2(Vector2.ZERO,size-Vector2(4*unit,0)).grow(-1))
+ if not focused:
+  var y := size.y-2
+  var tint := Color(seam,seam.a*(1.0-focus))
+  _canvas.draw_polyline_colors(PackedVector2Array([Vector2(2,y),Vector2(60*unit,y),Vector2(size.x*0.72,y),Vector2(size.x-3,y)]),
+   PackedColorArray([Color(tint,0),tint,Color(tint,tint.a*0.68),Color(tint,0)]),1.0,true)
  if emphasis > 0.001: _draw_orbit(center,unit,accent,emphasis)
- var ring := accent if done else seam.lerp(accent,emphasis)
- _canvas.draw_circle(center,19*unit,Color(accent,0.14 if done else 0.05*emphasis),true,-1,true)
- _canvas.draw_arc(center,19*unit,0,TAU,48,ring,1.15*unit,true)
- # A separate stamp leaves the level number and state readable together.
- var mark := center+Vector2(14,13)*unit
- _canvas.draw_circle(mark,10*unit,edge,true,-1,true)
- if done:
-  _canvas.draw_circle(mark,8.3*unit,accent,true,-1,true)
-  _canvas.draw_polyline(PackedVector2Array([mark+Vector2(-4,0)*unit,mark+Vector2(-1,3)*unit,
-   mark+Vector2(4.5,-3.5)*unit]),edge,1.8*unit,true)
- elif disabled:
-  var lock: Color = _number.get_theme_color("font_color")
-  _canvas.draw_rect(Rect2(mark-Vector2(4,1)*unit,Vector2(8,7)*unit),lock,false,1.35*unit)
-  _canvas.draw_arc(mark-Vector2(0,1)*unit,3*unit,PI,TAU,12,lock,1.35*unit,true)
+ # The number stays filled on playable, unfinished levels even when
+ # browsing earlier clears. The stamp and bookmark encode separate states.
+ var radius := 19.0*unit
+ if locked:
+  for i in 6:
+   var start := i*TAU/6.0
+   _canvas.draw_arc(center,radius,start+0.08,start+0.96,12,seam,1.25*unit,true)
  else:
-  _canvas.draw_polyline(PackedVector2Array([mark+Vector2(-2.5,-4)*unit,mark+Vector2(2,0)*unit,
-   mark+Vector2(-2.5,4)*unit]),presentation_colors.ink,1.7*unit,true)
+  var fill := Color(accent,0.10) if completed else accent.lerp(presentation_colors.ink,0.22*emphasis)
+  _canvas.draw_circle(center,radius,fill,true,-1,true)
+  _canvas.draw_arc(center,radius,0,TAU,48,accent,1.2*unit,true)
+  _canvas.draw_arc(center,16*unit,3.45,5.36,24,Color(presentation_colors.ink,0.56),unit,true)
+ var mark := center+Vector2(15,14)*unit
+ _canvas.draw_circle(mark,10.5*unit,edge,true,-1,true)
+ if locked:
+  var lock: Color = _number.get_theme_color("font_color")
+  _canvas.draw_rect(Rect2(mark-Vector2(5,1)*unit,Vector2(10,7)*unit),lock)
+  _canvas.draw_arc(mark-Vector2(0,1)*unit,3.6*unit,PI,TAU,16,lock,1.65*unit,true)
+  _canvas.draw_circle(mark+Vector2(0,2)*unit,1.3*unit,edge,true,-1,true)
+ elif completed:
+  _canvas.draw_circle(mark,8.6*unit,accent,true,-1,true)
+  _canvas.draw_polyline(PackedVector2Array([mark+Vector2(-4,0)*unit,mark+Vector2(-1,3)*unit,
+   mark+Vector2(4.5,-3.5)*unit]),edge,2.0*unit,true)
+ else:
+  _canvas.draw_arc(mark,8.1*unit,0,TAU,32,accent,1.15*unit,true)
+  _canvas.draw_colored_polygon(PackedVector2Array([mark+Vector2(-2.4,-4.3)*unit,
+   mark+Vector2(4.3,0)*unit,mark+Vector2(-2.4,4.3)*unit]),presentation_colors.ink)
  # Recent is orthogonal to both completion and focus. Keep the folded
  # bookmark on the status line, away from the longest level titles.
  if recent:
