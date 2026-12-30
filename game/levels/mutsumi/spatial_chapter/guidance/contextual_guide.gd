@@ -4,10 +4,10 @@ const GateRules = preload("res://foundation/rules/spatial_puzzle_rules.gd")
 const Goal = preload("res://foundation/rules/goal_evaluator.gd")
 
 
-static func describe(map_id: StringName, level: Dictionary, state: Dictionary) -> Dictionary:
+static func describe(map_id: StringName, level: Dictionary, state: Dictionary, goal_read: Dictionary = {}) -> Dictionary:
 	if level.is_empty() or state.is_empty() or level.get("level_id") != map_id:
 		return {}
-	var result: Dictionary = Goal.is_goal(level, state)
+	var result: Dictionary = Goal.is_goal(level, state) if goal_read.is_empty() else goal_read
 	if not result.ok:
 		return {}
 	if result.is_goal:

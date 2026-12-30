@@ -2,7 +2,6 @@ extends Node3D
 ## Formal Shell lifecycle around the existing spatial Host and authoritative Runtime.
 const SpatialHost = preload("res://experiments/spatial_puzzle_batch_01/host/spatial_lab.gd")
 const Maps = preload("res://experiments/spatial_puzzle_batch_01/maps/map_factory.gd")
-const Goal = preload("res://foundation/rules/goal_evaluator.gd")
 const Hud = preload("res://game/shell/visual_02/play_hud.gd")
 const UITokens = preload("res://game/shell/visual_01/tokens.gd")
 const RoadFinish = preload("res://game/levels/mutsumi/spatial_chapter/visuals/path_finish.gd")
@@ -99,7 +98,7 @@ func _on_committed(state: Dictionary) -> void:
 	get_node("chapter_framing").fit_board()
 	get_node("marker_layout").layout_markers()
 	var scope: Dictionary = host.runtime.get_presentation_scope()
-	var result: Dictionary = Goal.is_goal(host.runtime.get_level(), state)
+	var result: Dictionary = host.presentation_goal(state)
 	if result.ok and result.is_goal:
 		# Let native Tween/Presenter completion unwind before Shell suspends us.
 		_pending_goal = {"epoch":_epoch,"scope":scope,"count":count,"state":state.duplicate(true)}
@@ -192,7 +191,7 @@ func apply_accessibility(options: Dictionary) -> void:
 
 func _refresh_guidance(state: Dictionary) -> void:
 	var level: Dictionary = host.runtime.get_level()
-	_guide = ContextGuide.describe(map_id,level,state)
+	_guide = ContextGuide.describe(map_id,level,state,host.presentation_goal(state))
 	if _guide.is_empty(): _guide = _base_guide
 	# Ask the existing rule once per committed snapshot. The marker names
 	# the edge, while the footer suggests only actions available from here.

@@ -135,7 +135,7 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 	if not bool(resolved.get("ok", false)):
 		_last_failure = "INVALID_GEOMETRY"
 		return
-	var goal_result: Dictionary = Goal.is_goal(level, state)
+	var goal_result: Dictionary = _host.presentation_goal(state) if _host.has_method("presentation_goal") else Goal.is_goal(level, state)
 	var completed := bool(goal_result.get("ok", false)) and bool(goal_result.get("is_goal", false))
 	var active_layer: int = int(state.player.location.layer)
 	var anchors: Dictionary = {}

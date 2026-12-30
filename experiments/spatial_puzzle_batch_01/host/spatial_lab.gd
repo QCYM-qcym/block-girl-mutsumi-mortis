@@ -14,6 +14,7 @@ const GateRules = preload("res://foundation/rules/spatial_puzzle_rules.gd")
 var _description: Dictionary = {}
 var _hint_visible := false
 var _goal_announced := false
+var _goal_read: Dictionary = {}
 var _reduced_motion := false
 var _shift_tween: Tween
 var _shift_identity: Dictionary = {}
@@ -254,12 +255,24 @@ func _process(delta:float) -> void:
 		if camera.basis.is_equal_approx(camera_before.target):
 			native_motion_completed.emit(camera_before.token,{"kind":"SET_CAMERA_QUADRANT","visual_transform":actor.transform,"state":runtime.get_state(),"completion":"Camera interpolation final frame"})
 
+## The status, guide, accents and completion wrapper read the same snapshot.
+## Only reuse successful evaluations for this exact runtime generation and commit.
+func presentation_goal(state: Dictionary) -> Dictionary:
+	var scope: Dictionary = runtime.get_presentation_scope()
+	var count: int = runtime.get_commit_count()
+	if not _goal_read.is_empty() and _goal_read.count == count and _goal_read.scope == scope and _goal_read.state == state:
+		return _goal_read.result.duplicate(true)
+	var result: Dictionary = Goal.is_goal(runtime.get_level(),state)
+	if result.ok and runtime.get_state() == state:
+		_goal_read = {"count":count,"scope":scope.duplicate(true),"state":state.duplicate(true),"result":result.duplicate(true)}
+	return result
+
 func _on_committed(state:Dictionary) -> void:
 	super._on_committed(state)
 	if _closed or runtime==null or not runtime.is_loaded(): return
 	_build_geometry()
 	if _camera_motion.is_empty(): _place_camera(_view.basis(state.camera_quadrant))
-	var result:Dictionary=Goal.is_goal(runtime.get_level(),state)
+	var result:Dictionary=presentation_goal(state)
 	if result.ok and result.is_goal and not _goal_announced:
 		_goal_announced=true
 		goal_reached.emit(lab_id)
@@ -317,7 +330,7 @@ func _feedback_reason(event: Dictionary) -> String:
 func _update_status(reason:String) -> void:
 	if not is_instance_valid(status) or runtime==null or not runtime.is_loaded(): return
 	var state:Dictionary=runtime.get_state()
-	var result:Dictionary=Goal.is_goal(runtime.get_level(),state)
+	var result:Dictionary=presentation_goal(state)
 	var messages:={"NONE":"","EDGE":"","BUSY":"动作进行中","MECHANISM_LOCKED":"机关尚未激活","WORLD_NOT_ALLOWED":"请到标记的转换点确认","CAMERA_NOT_ALLOWED":"当前视角没有合法连接","SAFETY_REJECTED":"当前路径不可安全通行","FALL_NOT_AVAILABLE":"此边缘没有合法连接","INVALID_FACE":"当前位置不可执行此动作","ERROR":"关卡状态异常，请重置","PAUSED":"暂停"}
 	messages["NO_SHIFT_MAPPING"] = "另一世界在这里没有落脚点。"
 	var feedback:String=str(messages.get(reason,"当前操作未成立"))
