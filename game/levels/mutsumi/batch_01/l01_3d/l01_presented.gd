@@ -4,6 +4,7 @@ const Presenter3D = preload("res://game/levels/mutsumi/batch_01/l01_3d/presenter
 const ApprovedHUD = preload("res://game/shell/visual_02/play_hud.gd")
 const UITokens = preload("res://game/shell/visual_01/tokens.gd")
 const Atmosphere = preload("res://game/levels/mutsumi/spatial_chapter/visuals/world_atmosphere.gd")
+const StoneDetail = preload("res://game/levels/mutsumi/batch_01/levels_3d/stone_detail/stone_detail.gd")
 var _scenery: Node
 var presenter: Node3D
 var approved_hud: CanvasLayer
@@ -38,6 +39,9 @@ func _ready() -> void:
 	presenter.name = "L01Presenter3D"
 	visual_viewport.add_child(presenter)
 	presenter.bind(graph, mover, view, content)
+	var stone_detail := StoneDetail.new()
+	add_child(stone_detail)
+	stone_detail.bind(self)
 	_scenery = Atmosphere.new()
 	presenter.add_child(_scenery)
 	_scenery.bind_classic(presenter)
