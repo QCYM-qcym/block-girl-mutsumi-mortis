@@ -7,9 +7,11 @@ const Backdrop = preload("res://game/shell/visual_02/character_backdrop.gd")
 const Chapters = preload("res://game/shell/visual_02/chapter_catalog.gd")
 const ChapterProgress = preload("res://game/shell/visual_02/chapter_progress.gd")
 const JourneySeal = preload("res://game/shell/visual_02/journey_seal.gd")
+const WorldGlyphs = preload("res://game/shell/visual_02/lucide/glyphs.gd")
 const SETTINGS_RETURN_GUARDS := {"main": ["quit"], "pause": ["main", "select", "reset"]}
 const RETRY_INK := Color("ffda98")
 var _sheet_bottom := 0.0
+var _pause_icons := {}
 var _journey_seal: Control
 var backdrop
 var world_buttons: Array[Button] = []
@@ -238,7 +240,7 @@ func _describe_preview() -> void:
 
 func _button(id: String, text: String, action: String, disabled: bool = false,
 		level_id: String = "", icon_name: String = "arrow", detail: String = "", parent: Node = null):
-	var button := MenuRow.new()
+	var button := PauseRow.new() if screen == "pause" else MenuRow.new()
 	button.text = text
 	button.display_text = text.replace("  [Esc]", "").replace("  [R]", "")
 	button.detail = detail
@@ -466,15 +468,26 @@ func _layout_runtime_sheet(available: Rect2, colors: Dictionary) -> void:
 	_subtitle.position = Vector2(58,104 if three_lines else 114)
 	_subtitle.size = Vector2(available.size.x-42,80 if three_lines else 58)
 	if screen=="pause":
+		heading.size.x = 90
+		_world_label.visible = not _settings_overlay
+		_world_label.text = "表世界" if _world_layer == 0 else "里世界"
+		_world_label.position = Vector2(_panel.size.x-83,41)
+		_world_label.size = Vector2(60,30)
+		_world_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_world_label.add_theme_font_override("font",Tokens.font(false,520))
+		_world_label.add_theme_font_size_override("font_size",16)
+		_world_label.add_theme_color_override("font_color",colors.ink if _contrast else colors.accent)
 		_subtitle.add_theme_font_size_override("font_size",19)
 		_subtitle.size.y = 30
-		if not _input_hints: _subtitle.position.y = 130
+		_subtitle.position.y = 108 if _input_hints else 130
 		_footnote.visible = _input_hints
 		_footnote.text = "↑ ↓  选择　Enter  确认　Esc  继续"
-		_footnote.position = Vector2(30,154)
-		_footnote.size = Vector2(available.size.x-12,30)
+		_footnote.position = Vector2(24,147)
+		_footnote.size = Vector2(available.size.x,32)
+		_footnote.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_footnote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_footnote.add_theme_font_size_override("font_size",16)
-		_footnote.add_theme_color_override("font_color",colors.secondary)
+		_footnote.add_theme_color_override("font_color",colors.ink)
 	var gap := body.get_theme_constant("separation")
 	var end := available.position.y-gap
 	for row in body.get_children():
@@ -498,7 +511,10 @@ func _draw_runtime_sheet() -> void:
 	sheet.border_color = Color(colors.seam,0.42)
 	sheet.shadow_color = Color(colors.face.darkened(0.75),0.32)
 	sheet.shadow_size = 9
+	if screen == "pause" and not _contrast:
+		sheet.bg_color = Color(colors.face,0.86)
 	_panel.draw_style_box(sheet,Rect2(10,14,width-20,_sheet_bottom-14))
+	if screen == "pause": _draw_pause_header(colors,width)
 	# The crest identifies the page. Only the existing JourneySeal awards
 	# the saved finale, and it retains its own playback and motion settings.
 	var at := Vector2(49,56)
@@ -528,6 +544,67 @@ func _draw_runtime_sheet() -> void:
 	_panel.draw_style_box(band,Rect2(24,y-15,width-48,30))
 	var sign := Palette.white_icon(Tokens.icon("check" if saved else "reset"))
 	_panel.draw_texture_rect(sign,Rect2(28,y-11,22,22),false,tint)
+
+func _draw_pause_header(colors: Dictionary, width: float) -> void:
+	# Mirror the HUD's world symbol, using the same bundled Lucide artwork.
+	var key := "sun" if _world_layer == 0 else "moon"
+	if not _pause_icons.has(key):
+		var image := Image.new()
+		if image.load_svg_from_string(WorldGlyphs.SVG[key].replace("currentColor","#ffffff"),3.0) == OK:
+			_pause_icons[key] = ImageTexture.create_from_image(image)
+	if _pause_icons.has(key):
+		_panel.draw_texture_rect(_pause_icons[key],Rect2(width-112,46,20,20),false,colors.accent)
+	if _input_hints:
+		var band := Tokens.flat(Color(colors.accent,0.10))
+		band.set_corner_radius_all(7)
+		_panel.draw_style_box(band,_footnote.get_rect())
+	if not _contrast:
+		var clear := Color(colors.accent,0)
+		_panel.draw_polyline_colors(PackedVector2Array([Vector2(27,15),Vector2(74,15),Vector2(width-27,15)]),
+			PackedColorArray([clear,Color(colors.accent,0.55),clear]),1.2,true)
+
+# Only pause rows use this finish. Native Button input, focus neighbours,
+# press displacement and cancellation of both tweens stay with MenuRow.
+class PauseRow extends MenuRow:
+	func _animate_press(value: float, seconds: float) -> void:
+		super._animate_press(value,seconds)
+		_canvas.queue_redraw()
+
+	func _draw_row() -> void:
+		var colors := presentation_colors
+		var unit := clampf(scale_unit,0.8,1.3)
+		var focused := has_focus() and not disabled
+		var hovered := is_hovered() and not disabled
+		var held := get_draw_mode() in [Button.DRAW_PRESSED,Button.DRAW_HOVER_PRESSED]
+		var focus := maxf(_focus_amount,0.4 if focused else 0.0)
+		var centre := Vector2(31*unit,size.y*0.5+_press_amount)
+		var accent: Color = colors.accent
+		if focused or hovered or held:
+			# Reserve the outline and the solid icon for the action Enter
+			# will activate, even when the pointer rests on a different row.
+			var fill := 0.08*focus if focused else 0.07
+			if held: fill = 0.15
+			var band := Tokens.flat(Color(accent,fill))
+			band.set_corner_radius_all(10)
+			if focused:
+				band.set_border_width_all(2 if held else 1)
+				band.border_color = colors.ink if held else accent
+			_canvas.draw_style_box(band,Rect2(Vector2.ZERO,size).grow(-1))
+		if focus > 0.001:
+			_draw_wash(unit,0.62*focus)
+			_draw_orbit(centre,unit,accent,focus)
+		var ink: Color = colors.ink if hovered else colors.secondary
+		var rim: Color = accent if focused or hovered else colors.seam
+		var radius := 19.0*unit
+		_canvas.draw_circle(centre,radius,accent if focused else colors.edge,true,-1,true)
+		_canvas.draw_arc(centre,radius,0,TAU,48,rim,1.25*unit,true)
+		_canvas.draw_arc(centre,radius-3*unit,3.5,5.3,22,Color(colors.ink,0.46),unit,true)
+		if focused:
+			ink = Color(colors.face,1.0)
+			_draw_glint(Vector2(size.x-20*unit,centre.y),unit*focus,accent)
+		if glyph:
+			var extent := Vector2.ONE*25*unit
+			_canvas.draw_texture_rect(Palette.white_icon(glyph),Rect2(centre-extent*0.5,extent),false,ink)
 
 # A passive overlay keeps native button text, press handlers and focus geometry.
 class PreviewMark extends Control:
