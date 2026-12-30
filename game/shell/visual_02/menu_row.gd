@@ -8,6 +8,7 @@ var recent := false
 var unavailable := false
 var floating_surface := false
 var _main_action := false
+var _hover_amount := 0.0
 
 func _ready() -> void:
  # Shell rebuilds the rows for each page. Only the main page's own body
@@ -28,24 +29,49 @@ func set_palette(value: Dictionary) -> void:
  presentation_colors = value.duplicate()
  if is_node_ready(): _layout()
 
+func _animate_focus() -> void:
+ super._animate_focus()
+ if not (_main_action or catalog_row): return
+ # Share the inherited focus tween and its cancellation on reduced motion.
+ var target := 1.0 if is_hovered() and not disabled else 0.0
+ if reduced_motion:
+  _hover_amount = target
+ elif _hover_amount != target:
+  _focus_tween.parallel().tween_method(func(value: float): _hover_amount = value, _hover_amount, target, 0.12)
+
 func _layout() -> void:
  if not is_instance_valid(_title): return
  var unit: float = clampf(scale_unit,0.8,1.3)
  _title.text = display_text
  _detail.text = detail
  _number.text = number
+ var ink: Color = presentation_colors.ink
+ var muted: Color = presentation_colors.disabled
+ if _main_action or catalog_row:
+  muted = muted.lerp(presentation_colors.secondary,0.42)
  for label in [_title,_detail,_number]:
   label.add_theme_font_override("font",Tokens.font(false))
-  label.add_theme_color_override("font_color",presentation_colors.disabled if disabled else Color("f0f5ed") if floating_surface else presentation_colors.ink)
+  label.add_theme_color_override("font_color",muted if disabled else Color("f0f5ed") if floating_surface else ink)
+ if _main_action:
+  for label in [_title,_detail]:
+   label.add_theme_color_override("font_shadow_color",Color(presentation_colors.face.darkened(0.72),0.84))
+   label.add_theme_constant_override("shadow_offset_x",0)
+   label.add_theme_constant_override("shadow_offset_y",1)
  _title.add_theme_font_size_override("font_size",maxi(16,roundi(22*unit)))
  _detail.add_theme_font_size_override("font_size",maxi(16,roundi(16*unit)))
  _number.add_theme_font_size_override("font_size",maxi(13,roundi(14*unit)))
  var left: float = 66*unit
  if catalog_row:
   left = 63*unit
-  _number.position = Vector2(8,0)*unit
+  _number.position = Vector2(8*unit,_press_amount)
   _number.size = Vector2(38*unit,size.y)
+  _number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   _number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+  _number.add_theme_font_override("font",Tokens.font(false,550))
+  if not disabled:
+   var state: Color = presentation_colors.secondary
+   if completed and not unavailable: state = state.lerp(presentation_colors.accent,0.76)
+   _detail.add_theme_color_override("font_color",state)
  _title.position = Vector2(left,_press_amount)
  _title.size = Vector2(maxf(1,size.x-left-8),size.y if detail.is_empty() else size.y*.59)
  _title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -62,48 +88,89 @@ func _draw_row() -> void:
  var unit: float = clampf(scale_unit,0.8,1.3)
  var colour: Color = presentation_colors.disabled if disabled else presentation_colors.secondary
  var emphasis := 0.0
- if _main_action and not disabled:
-  # Use the inherited 120 ms focus ramp. Reduced Motion sets it immediately.
-  emphasis = maxf(_focus_amount,0.65 if has_focus() else 0.0)
-  if is_hovered(): emphasis = maxf(emphasis,0.42)
-  if emphasis > 0:
+ var focus := 0.0
+ if (_main_action or catalog_row) and not disabled:
+  # The keyboard cue is always distinct from a simultaneous pointer hover.
+  focus = maxf(_focus_amount,0.36 if has_focus() else 0.0)
+  emphasis = maxf(focus,0.46*_hover_amount)
+  if emphasis > 0.001:
    _draw_wash(unit,emphasis)
    colour = colour.lerp(presentation_colors.ink,emphasis)
+ if catalog_row:
+  _draw_level(unit,focus,emphasis)
+  return
  if floating_surface:
   _canvas.draw_style_box(_floating_style(),Rect2(Vector2.ZERO,size))
   if not disabled: colour = Color("f0f5ed")
  elif not _main_action and (is_hovered() or has_focus()) and not disabled:
   _canvas.draw_rect(Rect2(Vector2.ZERO,size),presentation_colors.hover)
- if catalog_row:
-  _canvas.draw_line(Vector2(0,size.y),Vector2(size.x,size.y),presentation_colors.seam,1)
-  var center := Vector2(45*unit,size.y/2)
-  if recent:
-   _canvas.draw_rect(Rect2(Vector2.ZERO,Vector2(2,size.y)),presentation_colors.accent)
-  if completed and not unavailable:
-   _canvas.draw_polyline(PackedVector2Array([center+Vector2(-5,0),center+Vector2(-1,4),center+Vector2(6,-5)]),colour,1.5,true)
-  elif disabled:
-   _canvas.draw_rect(Rect2(center-Vector2(4,1),Vector2(8,7)),colour,false,1.2)
-   _canvas.draw_arc(center-Vector2(0,1),3,PI,TAU,12,colour,1.2,true)
-  else:
-   _canvas.draw_circle(center,2,colour)
- else:
-  var centre := Vector2(24*unit,size.y/2+_press_amount)
-  var radius: float = 19*unit
-  var fill: Color = presentation_colors.edge
-  var rim: Color = presentation_colors.accent if has_focus() and not disabled else presentation_colors.seam
-  if emphasis > 0:
-   var accent: Color = presentation_colors.accent
-   fill = fill.lerp(accent,0.20*emphasis)
-   rim = rim.lerp(accent,emphasis)
-   _draw_orbit(centre,unit,accent,emphasis)
-  _canvas.draw_circle(centre,radius,fill)
-  _canvas.draw_arc(centre,radius,0,TAU,48,rim,1.2,true)
-  # The floating perspective shortcut has no Host-supplied glyph.
-  var icon := Tokens.icon("steps") if floating_surface and not glyph else glyph
-  if icon:
-   _canvas.draw_texture_rect(Palette.white_icon(icon),Rect2(centre-Vector2.ONE*12*unit,Vector2.ONE*24*unit),false,colour)
+ var centre := Vector2(24*unit,size.y/2+_press_amount)
+ var radius: float = 19*unit
+ var fill: Color = presentation_colors.edge
+ var rim: Color = presentation_colors.accent if has_focus() and not disabled else presentation_colors.seam
+ if _main_action and not disabled:
+  var accent: Color = presentation_colors.accent
+  fill = fill.lerp(accent,0.18*emphasis)
+  rim = rim.lerp(accent,emphasis)
+  if has_focus():
+   fill = accent.lerp(presentation_colors.ink,0.16*focus)
+   colour = Color(presentation_colors.face,1)
+  if emphasis > 0.001: _draw_orbit(centre,unit,accent,emphasis)
+ _canvas.draw_circle(centre,radius,fill,true,-1,_main_action)
+ _canvas.draw_arc(centre,radius,0,TAU,48,rim,1.2,true)
+ if _main_action and not disabled:
+  var shade := Color(presentation_colors.face,0.48) if has_focus() else Color(presentation_colors.accent,0.34)
+  _canvas.draw_arc(centre,16.4*unit,3.42,5.44,22,Color(presentation_colors.ink,0.40+0.52*focus),unit,true)
+  _canvas.draw_arc(centre,16.4*unit,0.23,1.36,16,shade,unit,true)
+  if focus > 0.001: _draw_flourish(unit,focus)
+ # The floating perspective shortcut has no Host-supplied glyph.
+ var icon := Tokens.icon("steps") if floating_surface and not glyph else glyph
+ if icon:
+  _canvas.draw_texture_rect(Palette.white_icon(icon),Rect2(centre-Vector2.ONE*12*unit,Vector2.ONE*24*unit),false,colour)
  if has_focus() and not disabled and not floating_surface and not _main_action:
   _canvas.draw_line(Vector2(1,size.y-1),Vector2(size.x-1,size.y-1),presentation_colors.accent,2.0)
+
+func _draw_level(unit: float, focus: float, emphasis: float) -> void:
+ var accent: Color = presentation_colors.accent
+ var seam: Color = presentation_colors.seam
+ var edge := Color(presentation_colors.face,1)
+ var center := Vector2(27*unit,size.y*0.5+_press_amount)
+ var done := completed and not unavailable and not disabled
+ # A quiet rule gives way to a tapered stroke on the selected row.
+ var y := size.y-2
+ var tint := seam.lerp(accent,focus)
+ _canvas.draw_polyline_colors(PackedVector2Array([Vector2(2,y),Vector2(60*unit,y),Vector2(size.x*0.72,y),Vector2(size.x-3,y)]),
+  PackedColorArray([Color(tint,0),tint,Color(tint,tint.a*0.68),Color(tint,0)]),1.0+focus,true)
+ if emphasis > 0.001: _draw_orbit(center,unit,accent,emphasis)
+ var ring := accent if done else seam.lerp(accent,emphasis)
+ _canvas.draw_circle(center,19*unit,Color(accent,0.14 if done else 0.05*emphasis),true,-1,true)
+ _canvas.draw_arc(center,19*unit,0,TAU,48,ring,1.15*unit,true)
+ # A separate stamp leaves the level number and state readable together.
+ var mark := center+Vector2(14,13)*unit
+ _canvas.draw_circle(mark,10*unit,edge,true,-1,true)
+ if done:
+  _canvas.draw_circle(mark,8.3*unit,accent,true,-1,true)
+  _canvas.draw_polyline(PackedVector2Array([mark+Vector2(-4,0)*unit,mark+Vector2(-1,3)*unit,
+   mark+Vector2(4.5,-3.5)*unit]),edge,1.8*unit,true)
+ elif disabled:
+  var lock: Color = _number.get_theme_color("font_color")
+  _canvas.draw_rect(Rect2(mark-Vector2(4,1)*unit,Vector2(8,7)*unit),lock,false,1.35*unit)
+  _canvas.draw_arc(mark-Vector2(0,1)*unit,3*unit,PI,TAU,12,lock,1.35*unit,true)
+ else:
+  _canvas.draw_polyline(PackedVector2Array([mark+Vector2(-2.5,-4)*unit,mark+Vector2(2,0)*unit,
+   mark+Vector2(-2.5,4)*unit]),presentation_colors.ink,1.7*unit,true)
+ # Recent is orthogonal to both completion and focus. Keep the folded
+ # bookmark on the status line, away from the longest level titles.
+ if recent:
+  var flag := Vector2(size.x-20*unit,size.y*0.71)
+  if _text_end(_detail)+10*unit > flag.x: return
+  var leaf: Color = presentation_colors.leaf
+  var points := PackedVector2Array()
+  for offset in [Vector2(-6,-9),Vector2(6,-9),Vector2(6,10),Vector2(0,5),Vector2(-6,10)]:
+   points.append(flag+offset*unit)
+  _canvas.draw_colored_polygon(points,leaf)
+  _canvas.draw_line(flag+Vector2(-5,-7)*unit,flag+Vector2(5,-7)*unit,Color(edge,0.46),unit,true)
+  _canvas.draw_circle(flag-Vector2(0,1)*unit,1.9*unit,edge,true,-1,true)
 
 func _draw_orbit(centre: Vector2, unit: float, accent: Color, strength: float) -> void:
  var r := (22.4-0.5*_press_amount)*unit
@@ -126,11 +193,9 @@ func _draw_glint(at: Vector2, unit: float, tint: Color) -> void:
 func _draw_wash(unit: float, strength: float) -> void:
  var accent: Color = presentation_colors.accent
  var mid := size.y*0.5+_press_amount
- var font := _title.get_theme_font("font")
- var pixels := _title.get_theme_font_size("font_size")
- var text_end := _title.position.x+font.get_string_size(_title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x
- var end := minf(size.x-6*unit,text_end+76*unit)
- # Feather both edges of the wash. Keep its bright end under the icon.
+ var end := size.x-2*unit
+ var peak := (27 if catalog_row else 24)*unit
+ # Fade in behind the badge as well as out toward the title.
  var clear := Color(accent,0)
  var height := size.y*0.44
  for side in [-1.0,1.0]:
@@ -138,12 +203,24 @@ func _draw_wash(unit: float, strength: float) -> void:
    var t := band/4.0
    var y: float = mid+side*height*t
    var y2: float = mid+side*height*(t+0.25)
-   var near := Color(accent,0.27*strength*(1.0-smoothstep(0.0,1.0,t)))
-   var far := Color(accent,0.27*strength*(1.0-smoothstep(0.0,1.0,t+0.25)))
-   _canvas.draw_primitive(PackedVector2Array([Vector2(25*unit,y),Vector2(end,y),Vector2(end,y2),Vector2(25*unit,y2)]),
+   var near := Color(accent,0.24*strength*(1.0-smoothstep(0.0,1.0,t)))
+   var far := Color(accent,0.24*strength*(1.0-smoothstep(0.0,1.0,t+0.25)))
+   _canvas.draw_primitive(PackedVector2Array([Vector2(0,y),Vector2(peak,y),Vector2(peak,y2),Vector2(0,y2)]),
+    PackedColorArray([clear,near,far,clear]),PackedVector2Array())
+   _canvas.draw_primitive(PackedVector2Array([Vector2(peak,y),Vector2(end,y),Vector2(end,y2),Vector2(peak,y2)]),
     PackedColorArray([near,clear,clear,far]),PackedVector2Array())
- if not has_focus(): return
- var tip := Vector2(text_end+15*unit,mid+16*unit)
+
+func _text_end(label: Label) -> float:
+ var font := label.get_theme_font("font")
+ var pixels := label.get_theme_font_size("font_size")
+ return label.position.x+font.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels).x
+
+func _draw_flourish(unit: float, strength: float) -> void:
+ var accent: Color = presentation_colors.accent
+ var text_end := _text_end(_title)
+ var mid := size.y*0.5+_press_amount
+ var tip := Vector2(text_end+(12+9*strength)*unit,mid+16*unit)
+ if tip.x+34*unit >= size.x: return
  if detail.is_empty():
   var points := PackedVector2Array()
   var tones := PackedColorArray()
@@ -151,19 +228,28 @@ func _draw_wash(unit: float, strength: float) -> void:
    var t := i/16.0
    var rise := 5.5*sin(t*PI)+1.7*sin(2*t*PI)
    points.append(Vector2(lerpf(38*unit,tip.x,t),mid+(15+rise)*unit))
-   tones.append(Color(accent,strength*(0.96-0.70*t)))
+   tones.append(Color(accent,strength*(0.96-0.38*t)))
   _canvas.draw_polyline_colors(points,tones,1.35*unit,true)
  else:
   # Two-line Continue keeps its subtitle clear of the ornament.
   tip.y = _title.position.y+_title.size.y*0.5
- if tip.x+8*unit >= size.x: return
- _draw_glint(tip,0.84*unit*strength,accent)
- for i in 8:
-  var fade := (1.0-i/8.0)*strength
-  for j in range(-2,3):
-   var pos := tip+Vector2(8+6*i+abs(j%2)*3,5*j-i*0.7)*unit
-   if pos.x < size.x-2 and pos.y < size.y-2:
-    _canvas.draw_circle(pos,unit*(0.5+0.8*fade),Color(accent,fade*(0.65-0.24*abs(j))),true,-1,true)
+ _draw_glint(tip,1.08*unit*strength,accent)
+ # Two fine leaf shapes trail the nib, using the companion world tint.
+ for side in [-1,1]:
+  var leaf := PackedVector2Array()
+  var length := 26.0 if side < 0 else 18.0
+  for i in 18:
+   var t := i/18.0*TAU
+   var x := 0.5*(1.0-cos(t))
+   var y: float = side*(x*8.0+2.6*sin(t)-1.35*sin(PI*x))
+   leaf.append(tip+Vector2(6+x*length,y)*unit)
+  var tint := Color(presentation_colors.leaf,strength*(0.76 if side<0 else 0.50))
+  _canvas.draw_colored_polygon(leaf,tint)
+  leaf.append(leaf[0])
+  _canvas.draw_polyline(leaf,Color(tint,tint.a*0.65),0.75*unit,true)
+ for i in 4:
+  var point := tip+Vector2(36+i*6,-4-i*1.6)*unit
+  if point.x < size.x-2: _canvas.draw_circle(point,unit*(1.6-i*0.28),Color(accent,strength*(0.8-i*0.18)),true,-1,true)
 
 func _floating_style() -> StyleBoxFlat:
  var style := StyleBoxFlat.new()
