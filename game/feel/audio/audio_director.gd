@@ -246,6 +246,14 @@ func set_music(context: String, world_id: int = 0) -> void:
 		_start_loop("music:inner")
 	_update_music()
 
+# A reset commits the spawn while both exploration players are paused.
+# Keep the playheads and scene envelope intact. Normal shifts still crossfade.
+func sync_paused_spawn(world_id: int) -> void:
+	if not _paused or _context != "exploration" or world_id not in [0, 1]: return
+	_world = world_id
+	_blend = float(world_id)
+	_update_music()
+
 func _start_loop(key: String) -> void:
 	var player: AudioStreamPlayer = _players.get(key)
 	if player != null and player.stream != null and not player.playing:
