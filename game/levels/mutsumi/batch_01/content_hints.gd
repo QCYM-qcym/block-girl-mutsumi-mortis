@@ -58,7 +58,7 @@ func objective(mover, view) -> String:
 		if mover.cell.x > mover.graph.PLATE.x: return "门已在身后，继续寻找出口。"
 		if mover.graph.plate_pressed and mover.graph.door_open: return "踏板已压下，门已打开。"
 		if mover.cell == mover.graph.PLATE and mover.world == 1: return "踏板在表世界响应。这里可以切换世界。"
-		return "门仍关闭，留意圆形踏板与门的变化。"
+		return "门还关着，留意踏板上的菱形标记。"
 	return _context_objective(mover)
 
 func _context_objective(mover) -> String:
