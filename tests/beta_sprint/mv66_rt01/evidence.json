@@ -1,0 +1,268 @@
+{
+  "evidence_root": "E:/godot/qa/mv66-rt01-verify01",
+  "repeat": "E:/godot/qa/mv66-rt01-probe06",
+  "comparison": {
+    "base": "0db43bf0089734865a52a9d3d8cf25e537ee2409",
+    "previous": "391c7b4e413d67ce30fe597de5af3b2c6cd7d7fb",
+    "head": "0db43bf0089734865a52a9d3d8cf25e537ee2409",
+    "engine": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424",
+    "runner": "10aa273cf3bebc1000f42a93efa9b90c3fcfe617148cf7217ff78a295518fd0e",
+    "probe": "156e59acf8bedea151aa2ded84efa6a8078992acecd0de11e43f3d503ed2b795",
+    "only_changed": "game/levels/mutsumi/batch_01/l01_3d/l01_presented.gd",
+    "matched": [
+      "activity",
+      "controls",
+      "observed",
+      "commits",
+      "shift_rejections",
+      "cues"
+    ],
+    "desktop": "private CreateDesktopW",
+    "os_input": false,
+    "human_qa": "NOT_RUN",
+    "stderr": "NOT_CAPTURED_SEPARATELY",
+    "profile": "temporary",
+    "inputs": 272,
+    "commits": 61,
+    "blocked": 33,
+    "shift_rejections": 7,
+    "before": {
+      "checks": 545,
+      "report": "82b4ce6c781a941038c53ee6c9267482d8077838eb126d7f0794ac0123dddfbe",
+      "sources": "f2b7eea0ae8e28bf30dc00b18dea1832abd6399dbf00db85fed91ba63fa3a842",
+      "shift_feedback": {
+        "checks": 2,
+        "failures": [
+          "only_legal_tile",
+          "only_shift_done"
+        ],
+        "status": "FAIL"
+      },
+      "visible_after_settle": 100
+    },
+    "after": {
+      "checks": 545,
+      "report": "1d0c9355b1f5e8b430fe4f764310a743dfcc069589632f3b04292fbc21072477",
+      "sources": "3c5fd41e1622abfc3b8a1879fac214808db5ad78ae70e68dab477969f7536f53",
+      "shift_feedback": {
+        "checks": 2,
+        "failures": [
+          "only_legal_tile",
+          "only_shift_done"
+        ],
+        "status": "FAIL"
+      },
+      "visible_after_settle": 100
+    }
+  },
+  "render": "Godot 4.7.2 stable D3D12 Forward+, 960x720, fixed 60 FPS, Dummy audio",
+  "movement": {
+    "levels": 5,
+    "import_and_graphical_exit": 0,
+    "diagnostics": [],
+    "doubles": [],
+    "cues": 142,
+    "screenshots_per_arm": 59,
+    "direct_holds": 19,
+    "held_draws": 539,
+    "wrong_text": 0,
+    "busy_or_paused_draws_with_block": 0,
+    "blocked_commits": 0,
+    "changed_pose_frames": 0,
+    "durations": {
+      "held_a_then_space": {
+        "end": 0.0,
+        "frames": 150,
+        "start": 2.48333333333333
+      },
+      "long": {
+        "end": 0.0,
+        "frames": 68,
+        "start": 1.13333333333333
+      },
+      "space_then_a": {
+        "end": 0.0,
+        "frames": 68,
+        "start": 1.13333333333333
+      }
+    },
+    "samples": {
+      "space_first": [
+        656,
+        "无法切换：另一世界此处没有落脚点。"
+      ],
+      "space_then_a": [
+        657,
+        "此处无法通过。"
+      ],
+      "a_first": [
+        818,
+        "此处无法通过。"
+      ],
+      "held_a_then_space": [
+        819,
+        "无法切换：另一世界此处没有落脚点。"
+      ],
+      "held_a_expired": [
+        980,
+        ""
+      ],
+      "same_frame_space_a": [
+        981,
+        "此处无法通过。"
+      ],
+      "same_frame_a_space": [
+        982,
+        "无法切换：另一世界此处没有落脚点。"
+      ],
+      "only_space": [
+        1083,
+        "无法切换：另一世界此处没有落脚点。"
+      ],
+      "shift_timeout": [
+        1289,
+        ""
+      ],
+      "long_held": [
+        1452,
+        ""
+      ],
+      "resume_block": [
+        1456,
+        ""
+      ],
+      "reset_block": [
+        1458,
+        ""
+      ],
+      "after_reset": [
+        1459,
+        "此处无法通过。"
+      ],
+      "roll_clears": [
+        1460,
+        ""
+      ],
+      "camera_clears": [
+        2273,
+        ""
+      ],
+      "shift_clears": [
+        2302,
+        ""
+      ],
+      "after_valid_move": [
+        2339,
+        ""
+      ],
+      "roll_pending": [
+        2341,
+        ""
+      ],
+      "landing": [
+        2362,
+        "此处无法通过。"
+      ]
+    }
+  },
+  "shift": {
+    "verdict": "PREEXISTING_STALE_SHIFT_DENIAL",
+    "strict_exit": 1,
+    "repro": "L02 W Space W Space",
+    "watch_identical": true,
+    "samples": {
+      "only_legal_tile": {
+        "frame": 1105,
+        "cell": "(0, 3)",
+        "world": 0,
+        "phase": "idle",
+        "commits": 23,
+        "blocked": 14,
+        "shift_rejections": 7,
+        "can_shift_here": true,
+        "feedback": "无法切换：另一世界此处没有落脚点。",
+        "left": 2.11666666666667
+      },
+      "only_shift_done": {
+        "frame": 1133,
+        "cell": "(0, 3)",
+        "world": 1,
+        "phase": "idle",
+        "commits": 24,
+        "blocked": 14,
+        "shift_rejections": 7,
+        "can_shift_here": true,
+        "feedback": "无法切换：另一世界此处没有落脚点。",
+        "left": 1.65
+      },
+      "resume_shift": {
+        "frame": 1009,
+        "cell": "(0, 4)",
+        "world": 0,
+        "phase": "idle",
+        "commits": 19,
+        "blocked": 14,
+        "shift_rejections": 6,
+        "can_shift_here": false,
+        "feedback": "无法切换：另一世界此处没有落脚点。",
+        "left": 2.46666666666667
+      }
+    },
+    "changes": [
+      {
+        "frame": 1083,
+        "phase": "idle",
+        "cell": "(0, 4)",
+        "world": 0,
+        "feedback": "无法切换：另一世界此处没有落脚点。",
+        "commits": 22
+      },
+      {
+        "frame": 1084,
+        "phase": "roll",
+        "cell": "(0, 4)",
+        "world": 0,
+        "feedback": "无法切换：另一世界此处没有落脚点。",
+        "commits": 22
+      },
+      {
+        "frame": 1103,
+        "phase": "idle",
+        "cell": "(0, 3)",
+        "world": 0,
+        "feedback": "无法切换：另一世界此处没有落脚点。",
+        "commits": 23
+      },
+      {
+        "frame": 1106,
+        "phase": "shift",
+        "cell": "(0, 3)",
+        "world": 0,
+        "feedback": "无法切换：另一世界此处没有落脚点。",
+        "commits": 23
+      },
+      {
+        "frame": 1121,
+        "phase": "idle",
+        "cell": "(0, 3)",
+        "world": 1,
+        "feedback": "无法切换：另一世界此处没有落脚点。",
+        "commits": 24
+      },
+      {
+        "frame": 1233,
+        "phase": "idle",
+        "cell": "(0, 3)",
+        "world": 1,
+        "feedback": "",
+        "commits": 24
+      }
+    ],
+    "matched_png_sha256": {
+      "L02_only_arrival.png": "0ecde21df162cb388ad0dda84be0e52870d0bde0bf508f760da7670800d91401",
+      "L02_only_shift_done.png": "073db01195dc7cfcc509ecfa2b2f3c0f839cb8be2e0f4ea880ce7d5c5166abfd",
+      "L02_only_space.png": "7bb6640b3c3e8089cd6f875349c6f7a77a57ddd651c8e375c04de4ef95dc206a",
+      "L02_shift_timeout.png": "4eb2baeb30b6ba77648b44eccd2e3bd74055cfe6b82a5eb90504bdf4a76b4670"
+    }
+  }
+}
