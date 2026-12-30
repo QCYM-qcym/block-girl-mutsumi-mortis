@@ -101,6 +101,7 @@ func _build_settings() -> void:
 	_sound_status.offset_top = -13
 	_sound_status.offset_bottom = 13
 	_sound_status.draw.connect(_draw_speaker)
+	_sound_status.hide()
 	settings_scroll = ScrollContainer.new()
 	settings_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -125,8 +126,6 @@ func _build_settings() -> void:
 		buttons[pair[0]] = control
 		focus_order.append(control)
 		control.toggled.connect(_controls_changed)
-	buttons.muted.toggled.connect(_refresh_sound_status.unbind(1))
-	sliders.master.value_changed.connect(_refresh_sound_status.unbind(1))
 	var error_scroll := ScrollContainer.new()
 	error_scroll.custom_minimum_size.y = 56
 	error_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -134,9 +133,6 @@ func _build_settings() -> void:
 	error_label = Tokens.label("",16)
 	error_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	error_scroll.add_child(error_label)
-	error_label.visibility_changed.connect(_refresh_sound_status)
-	settings_panel.visibility_changed.connect(_refresh_sound_status)
-	_refresh_sound_status()
 	# Keep the save/error slot reserved. It can offer a scroll cue while idle.
 	_scroll_hint = Tokens.label("",16)
 	_scroll_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -191,12 +187,11 @@ func _draw_heading() -> void:
 	_heading.draw_circle(at+Vector2(9,-6),2.0,colors.leaf,true,-1,true)
 	_heading.draw_texture_rect(Palette.white_icon(Tokens.icon("settings")),Rect2(at-Vector2(8,8),Vector2(16,16)),false,colors.ink)
 
-func _refresh_sound_status() -> void:
-	# Reflect the draft, including when the switch is scrolled offscreen.
-	# Zero volume and an explicit mute have different recovery actions.
-	var muted: bool = buttons.muted.button_pressed
-	# On save failure the host restores the mix while retaining the draft.
-	_sound_status.visible = not error_label.visible and (muted or sliders.master.value==0)
+func _refresh_sound_status(preview_active: bool) -> void:
+	# A failed save rolls back the mix but keeps the draft. The next preview
+	# reapplies the whole draft, even while the error is still on screen.
+	var muted: bool = _draft.muted
+	_sound_status.visible = preview_active and (muted or _draft.master==0)
 	_sound_status.text = "已静音" if muted else "总音量 0%"
 	_sound_status.offset_left = _sound_status.offset_right-(56 if muted else 84)
 	_heading.queue_redraw()
@@ -537,6 +532,7 @@ func open_settings(values: Dictionary) -> void:
 	error_label.text = ""
 	error_label.hide()
 	_sync_controls()
+	_refresh_sound_status(true)
 	settings_panel.show()
 	sliders.master.grab_focus()
 	settings_scroll.scroll_vertical = 0
@@ -555,12 +551,14 @@ func _controls_changed(_unused: Variant) -> void:
 	for key in ["master","music","sfx"]: _draft[key] = sliders[key].value/100.0
 	for key in ["muted","fullscreen"]: _draft[key] = buttons[key].button_pressed
 	set_accessibility({"reduced_motion":buttons.reduced_motion.button_pressed,"hint_strength":int(sliders.hint_strength.value)})
+	_refresh_sound_status(true)
 	settings_preview.emit(_draft.duplicate(true))
 
 func _request_apply() -> void:
 	if not settings_open or _applying: return
 	_applying = true
 	_set_editable(false)
+	_refresh_sound_status(false)
 	error_label.text = "正在保存…"
 	error_label.show()
 	settings_apply.emit(_draft.duplicate(true))
@@ -576,13 +574,17 @@ func settings_failed(message: String) -> void:
 	_applying = false
 	_sync_controls()
 	_set_editable(true)
+	_refresh_sound_status(false)
 	error_label.text = message
 	error_label.show()
 	buttons.apply.grab_focus()
 
 func _set_editable(enabled: bool) -> void:
 	for slider in sliders.values(): slider.editable = enabled
-	for button in buttons.values(): button.disabled = not enabled
+	for button in buttons.values():
+		button.disabled = not enabled
+		# MenuRow assigns the title tint during layout, including while saving.
+		if button is SettingsAction: button._layout()
 
 func cancel_settings() -> void:
 	if not settings_open or _applying: return
