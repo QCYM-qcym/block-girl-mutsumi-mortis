@@ -19,13 +19,13 @@ static func describe(level: Node, spatial: bool, world: int, cue: String) -> Str
 	match content.level_id:
 		"mutsumi_l03":
 			if world == 0 and not level.graph.link.active:
-				return "两端看似重合，还要看连接标记。"
+				return "接通时，两端的标记会合二为一。"
 		"mutsumi_l04":
 			if world == 1 and not level.graph.link.active:
-				return "连接成立时，两个半环会合成一圈。"
+				return "菱形闭合，中心亮起，路就通了。"
 		"mutsumi_l05":
 			if world == 0 and cue == "Space":
-				return "视角相同，换个世界也会影响连接。"
+				return "切换后能否接通，还要看视角。"
 	return ""
 
 
