@@ -6,6 +6,7 @@ const ResultFraming = preload("res://game/levels/mutsumi/batch_01/levels_3d/resu
 var result_framing := ResultFraming.new()
 var game_feel
 var _quit_requested := false
+var _classic_replay := false
 func _ready() -> void:
 	super._ready()
 	game_feel=FeelHost.new();add_child(game_feel);game_feel.bind_shell(self)
@@ -31,8 +32,10 @@ func cancel_settings() -> void:
 func reset_current() -> void:
 	if state not in [State.PAUSED,State.LEVEL_COMPLETE]: return
 	# Spatial replay rebuilds its own music director. Retire the cue in _set_state.
-	if game_feel: game_feel.prepare_reset(state == State.LEVEL_COMPLETE and adapter.level is SpatialLevel)
+	_classic_replay = state == State.LEVEL_COMPLETE and adapter.kind == "p01"
+	if game_feel: game_feel.prepare_reset(_classic_replay or (state == State.LEVEL_COMPLETE and adapter.level is SpatialLevel))
 	super.reset_current()
+	_classic_replay = false
 func request_quit() -> void:
 	if _quit_requested: return
 	if settings_open: cancel_settings()
@@ -57,7 +60,8 @@ func _set_state(value: State) -> void:
 	# Next has successfully entered its level. Retire the Shell's result
 	# music before routing playback, leaving the new spatial director alone.
 	if game_feel and state == State.LEVEL_COMPLETE and value == State.PLAYING:
-		game_feel.audio.clear()
+		if _classic_replay: game_feel.audio.clear_for_classic_replay()
+		else: game_feel.audio.clear()
 	super._set_state(value)
 	if game_feel: game_feel.shell_state_changed()
 func _render_state() -> void:

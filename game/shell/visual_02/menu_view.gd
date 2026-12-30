@@ -164,6 +164,7 @@ func _ready() -> void:
 	root.remove_child(original_pause)
 	original_pause.queue_free()
 	pause_button = MenuRow.new()
+	pause_button.pause_chip = true
 	pause_button.text = "暂停  [Esc]"
 	pause_button.display_text = "暂停  Esc"
 	pause_button.glyph = Tokens.icon("pause")
@@ -435,10 +436,8 @@ func _layout() -> void:
 	pause_button.position = Vector2(area.x - 164, 20)
 	pause_button.size = Vector2(144, 44)
 	pause_button.configure(0.7)
-	var pause_colors := Palette.colors(1,_contrast)
-	pause_colors.face = Color(0.035,0.055,0.085,0.97 if _contrast else 0.86)
-	if pause_button.has_method("set_palette"): pause_button.set_palette(pause_colors)
-	_pause_surface.color = pause_colors.face
+	if pause_button.has_method("set_palette"): pause_button.set_palette(colors)
+	_pause_surface.color = Color.TRANSPARENT
 	_pause_surface.position = pause_button.position
 	_pause_surface.size = pause_button.size
 	if backdrop:

@@ -7,6 +7,7 @@ var completed := false
 var recent := false
 var unavailable := false
 var floating_surface := false
+var pause_chip := false
 var _main_action := false
 var _hover_amount := 0.0
 
@@ -99,12 +100,22 @@ func _draw_row() -> void:
  if catalog_row:
   _draw_level(unit,focus,emphasis)
   return
- if floating_surface:
+ if pause_chip:
+  var surface := _floating_style()
+  surface.bg_color = presentation_colors.face
+  if is_hovered(): surface.bg_color = surface.bg_color.blend(presentation_colors.hover)
+  if is_pressed(): surface.bg_color = surface.bg_color.darkened(0.12)
+  surface.set_corner_radius_all(int(size.y / 2))
+  surface.shadow_color = Color(0.01,0.04,0.07,0.18)
+  surface.shadow_size = 4
+  _canvas.draw_style_box(surface,Rect2(Vector2.ZERO,size))
+  colour = presentation_colors.accent
+ elif floating_surface:
   _canvas.draw_style_box(_floating_style(),Rect2(Vector2.ZERO,size))
   if not disabled: colour = Color("f0f5ed")
  elif not _main_action and (is_hovered() or has_focus()) and not disabled:
   _canvas.draw_rect(Rect2(Vector2.ZERO,size),presentation_colors.hover)
- var centre := Vector2(24*unit,size.y/2+_press_amount)
+ var centre := Vector2(26 if pause_chip else 24*unit,size.y/2+_press_amount)
  var radius: float = 19*unit
  var fill: Color = presentation_colors.edge
  var rim: Color = presentation_colors.accent if has_focus() and not disabled else presentation_colors.seam
@@ -127,7 +138,7 @@ func _draw_row() -> void:
  var icon := Tokens.icon("steps") if floating_surface and not glyph else glyph
  if icon:
   _canvas.draw_texture_rect(Palette.white_icon(icon),Rect2(centre-Vector2.ONE*12*unit,Vector2.ONE*24*unit),false,colour)
- if has_focus() and not disabled and not floating_surface and not _main_action:
+ if has_focus() and not disabled and not floating_surface and not _main_action and not pause_chip:
   _canvas.draw_line(Vector2(1,size.y-1),Vector2(size.x-1,size.y-1),presentation_colors.accent,2.0)
 
 func _draw_level(unit: float, focus: float, emphasis: float) -> void:
