@@ -69,6 +69,7 @@ func sample_level(level, id: String, spatial: bool) -> void:
 			peak = maxf(peak,angle)
 			if i==7:
 				row.feedback=feedback(hud)
+				if not spatial: check(row.feedback=="此处无法通过。",id+" blocked attempt reaches HUD")
 				await shot(id+"_edge")
 			await process_frame
 		key(code,false)
@@ -80,6 +81,16 @@ func sample_level(level, id: String, spatial: bool) -> void:
 			check(peak>10 and peak<13 and cues==["EdgeLeanStart","EdgeBlocked","EdgeRecoilEnd"],id+" single lean")
 		break
 	check(row.has("key"),id+" denied move observed")
+	if not spatial:
+		await wait_frames(18)
+		check(feedback(hud).is_empty(),id+" held notice expires")
+		key(KEY_A,true)
+		await wait_frames(5)
+		check(feedback(hud)=="此处无法通过。",id+" release rearms feedback")
+		key(KEY_A,false)
+		level.reset_level()
+		await wait_frames(3)
+		check(feedback(hud).is_empty(),id+" reset clears blocked notice")
 	if id in ["mutsumi_l02","mutsumi_l04","mutsumi_l05"]:
 		# One real roll reaches a Surface-only tile on each of these maps.
 		key(KEY_W,true)
