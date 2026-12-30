@@ -1,0 +1,1171 @@
+{
+  "campaign": {
+    "folder": "mv75-audio11-ten01",
+    "run": {
+      "mode": "duck",
+      "head": "b0ed877b03f0a1ba531dd0eee77574791272eff0",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 235,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 10,
+      "S03": {
+        "shift_to_goal_frames": 4096,
+        "post_block_residual_peak": -113.67
+      }
+    },
+    "base": "2ed05cd4c632156c0e611d7453a10315ba92d98b5cc0ad66239478606add5d1a",
+    "band_hz": 500,
+    "buses": {
+      "Ambience": -12.0,
+      "Master": 0.0,
+      "SFX": -6.0
+    },
+    "peak": -17.54,
+    "rows": [
+      {
+        "label": "mutsumi_l01",
+        "offset": 2,
+        "disc_gain_error": 0.02,
+        "octave": 1.78,
+        "broadband": 1.34,
+        "peak": -20.14,
+        "step": -42.75,
+        "attenuation": -5.92,
+        "lowest_trim": -8.0
+      },
+      {
+        "label": "mutsumi_l03",
+        "offset": null,
+        "disc_gain_error": 0.46,
+        "octave": 6.8,
+        "broadband": 1.43,
+        "peak": -21.13,
+        "step": -45.3
+      },
+      {
+        "label": "mutsumi_l04",
+        "offset": 3,
+        "disc_gain_error": 0.06,
+        "octave": 0.38,
+        "broadband": -1.57,
+        "peak": -17.54,
+        "step": -40.62,
+        "attenuation": -4.79,
+        "lowest_trim": -8.0
+      },
+      {
+        "label": "mutsumi_l05",
+        "offset": 2,
+        "disc_gain_error": 0.02,
+        "octave": 1.75,
+        "broadband": -0.13,
+        "peak": -20.42,
+        "step": -44.34,
+        "attenuation": -5.99,
+        "lowest_trim": -8.0
+      }
+    ],
+    "levels": [
+      {
+        "level": "mutsumi_l01",
+        "explore_music": -43.7,
+        "explore_fx": -37.06,
+        "goal_music": -39.62,
+        "goal_fx": -32.66,
+        "goal_peak": -21.56
+      },
+      {
+        "level": "mutsumi_l02",
+        "explore_music": -43.37,
+        "explore_fx": -37.08,
+        "goal_music": -39.63,
+        "goal_fx": -32.66,
+        "goal_peak": -21.56
+      },
+      {
+        "level": "mutsumi_l03",
+        "explore_music": -43.71,
+        "explore_fx": -38.52,
+        "goal_music": -39.25,
+        "goal_fx": -32.67,
+        "goal_peak": -21.56
+      },
+      {
+        "level": "mutsumi_l04",
+        "explore_music": -44.02,
+        "explore_fx": -36.05,
+        "goal_music": -39.61,
+        "goal_fx": -32.66,
+        "goal_peak": -21.56
+      },
+      {
+        "level": "mutsumi_l05",
+        "explore_music": -43.39,
+        "explore_fx": -35.3,
+        "goal_music": -39.41,
+        "goal_fx": -32.67,
+        "goal_peak": -21.56
+      },
+      {
+        "level": "spatial_world_shift_gate_lab",
+        "explore_music": -43.84,
+        "explore_fx": -35.44,
+        "goal_music": -39.65,
+        "goal_fx": -32.73,
+        "goal_peak": -21.56
+      },
+      {
+        "level": "spatial_orientation_loop_lab",
+        "explore_music": -44.56,
+        "explore_fx": -38.65,
+        "goal_music": -39.65,
+        "goal_fx": -32.73,
+        "goal_peak": -21.56
+      },
+      {
+        "level": "spatial_face_lock_lab",
+        "explore_music": -44.59,
+        "explore_fx": -37.36,
+        "goal_music": -39.65,
+        "goal_fx": -32.73,
+        "goal_peak": -21.56
+      },
+      {
+        "level": "spatial_perspective_fork_lab",
+        "explore_music": -43.29,
+        "explore_fx": -38.89,
+        "goal_music": -39.64,
+        "goal_fx": -32.72,
+        "goal_peak": -21.56
+      },
+      {
+        "level": "spatial_rubik_spatial_puzzle_01",
+        "explore_music": -44.34,
+        "explore_fx": -36.28,
+        "goal_music": -39.64,
+        "goal_fx": -32.72,
+        "goal_peak": -21.56
+      }
+    ]
+  },
+  "replay": {
+    "folder": "mv75-audio11-edge01",
+    "director_sha256": "2ed05cd4c632156c0e611d7453a10315ba92d98b5cc0ad66239478606add5d1a",
+    "residual": 2.2351741790771484e-08,
+    "process": {
+      "mode": "replay",
+      "head": "b0ed877b03f0a1ba531dd0eee77574791272eff0",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 264,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 10
+    },
+    "rows": [
+      {
+        "label": "L01",
+        "dwell": 1301,
+        "reused": 0,
+        "last_seen_ms": 450,
+        "released": [
+          [
+            "complete",
+            566
+          ]
+        ],
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0,
+        "before": -39.19,
+        "early": -40.28,
+        "low": -46.23,
+        "high": -38.56,
+        "late": -46.22,
+        "peak": -26.02
+      },
+      {
+        "label": "L01",
+        "dwell": 1672,
+        "reused": 0,
+        "last_seen_ms": 421,
+        "released": [
+          [
+            "complete",
+            488
+          ]
+        ],
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0,
+        "before": -38.14,
+        "early": -41.28,
+        "low": -46.21,
+        "high": -39.92,
+        "late": -46.22,
+        "peak": -27.86
+      },
+      {
+        "label": "L01",
+        "dwell": 2229,
+        "reused": 0,
+        "last_seen_ms": 450,
+        "released": [
+          [
+            "complete",
+            500
+          ]
+        ],
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0,
+        "before": -38.92,
+        "early": -41.97,
+        "low": -47.31,
+        "high": -39.95,
+        "late": -46.22,
+        "peak": -29.51
+      },
+      {
+        "label": "L01",
+        "dwell": 2508,
+        "reused": 0,
+        "last_seen_ms": 433,
+        "released": [
+          [
+            "complete",
+            516
+          ]
+        ],
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0,
+        "before": -40.99,
+        "early": -44.25,
+        "low": -47.67,
+        "high": -42.34,
+        "late": -46.22,
+        "peak": -31.63
+      },
+      {
+        "label": "L01",
+        "dwell": 5851,
+        "reused": 0,
+        "expired": true
+      },
+      {
+        "label": "S05",
+        "dwell": 1114,
+        "reused": 2,
+        "last_seen_ms": null,
+        "released": [
+          [
+            "complete",
+            142
+          ]
+        ],
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0,
+        "before": -37.63,
+        "early": -42.86,
+        "low": -49.35,
+        "high": -38.99,
+        "late": -47.68,
+        "peak": -23.86
+      },
+      {
+        "label": "S05",
+        "dwell": 1579,
+        "reused": 2,
+        "last_seen_ms": null,
+        "released": [
+          [
+            "complete",
+            97
+          ]
+        ],
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0,
+        "before": -37.39,
+        "early": -44.88,
+        "low": -47.11,
+        "high": -39.21,
+        "late": -40.11,
+        "peak": -26.73
+      },
+      {
+        "label": "S05",
+        "dwell": 2136,
+        "reused": 2,
+        "last_seen_ms": null,
+        "released": [
+          [
+            "complete",
+            130
+          ]
+        ],
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0,
+        "before": -38.16,
+        "early": -42.08,
+        "low": -48.63,
+        "high": -39.47,
+        "late": -48.56,
+        "peak": -27.91
+      },
+      {
+        "label": "S05",
+        "dwell": 2415,
+        "reused": 2,
+        "last_seen_ms": null,
+        "released": [
+          [
+            "complete",
+            95
+          ]
+        ],
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0,
+        "before": -40.23,
+        "early": -49.12,
+        "low": -50.1,
+        "high": -40.05,
+        "late": -41.04,
+        "peak": -30.09
+      },
+      {
+        "label": "S05",
+        "dwell": 5759,
+        "reused": 2,
+        "expired": true
+      }
+    ]
+  },
+  "volume": {
+    "name": "mv75-audio11-vol01",
+    "settings_rows": [
+      [
+        1,
+        "preview",
+        [
+          70,
+          30,
+          45,
+          true
+        ],
+        -8.0,
+        -2.0,
+        true,
+        {
+          "Ambience": -22.4575748443604,
+          "Master": -3.09803915023804,
+          "SFX": -12.9357500076294
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        1,
+        "save",
+        [
+          70,
+          30,
+          45,
+          true
+        ],
+        -8.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -22.4575748443604,
+          "Master": -3.09803915023804,
+          "SFX": -12.9357500076294
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        1,
+        "resumed",
+        [
+          70,
+          30,
+          45,
+          true
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -22.4575748443604,
+          "Master": -3.09803915023804,
+          "SFX": -12.9357500076294
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        2,
+        "preview",
+        [
+          0,
+          80,
+          90,
+          false
+        ],
+        -8.0,
+        -2.0,
+        true,
+        {
+          "Ambience": -13.9381999969482,
+          "Master": -80.0,
+          "SFX": -6.9151496887207
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        2,
+        "cancel",
+        [
+          70,
+          30,
+          45,
+          true
+        ],
+        -8.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -22.4575748443604,
+          "Master": -3.09803915023804,
+          "SFX": -12.9357500076294
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        2,
+        "resumed",
+        [
+          70,
+          30,
+          45,
+          true
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -22.4575748443604,
+          "Master": -3.09803915023804,
+          "SFX": -12.9357500076294
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        3,
+        "preview",
+        [
+          80,
+          0,
+          0,
+          false
+        ],
+        -8.0,
+        -2.0,
+        true,
+        {
+          "Ambience": -92.0,
+          "Master": -1.93820023536682,
+          "SFX": -86.0
+        },
+        [
+          false,
+          true,
+          true
+        ]
+      ],
+      [
+        3,
+        "save",
+        [
+          80,
+          0,
+          0,
+          false
+        ],
+        -8.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -92.0,
+          "Master": -1.93820023536682,
+          "SFX": -86.0
+        },
+        [
+          false,
+          true,
+          true
+        ]
+      ],
+      [
+        3,
+        "resumed",
+        [
+          80,
+          0,
+          0,
+          false
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -92.0,
+          "Master": -1.93820023536682,
+          "SFX": -86.0
+        },
+        [
+          false,
+          true,
+          true
+        ]
+      ],
+      [
+        4,
+        "preview",
+        [
+          30,
+          90,
+          25,
+          false
+        ],
+        -8.0,
+        -2.0,
+        true,
+        {
+          "Ambience": -12.9151496887207,
+          "Master": -10.4575748443604,
+          "SFX": -18.0412006378174
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        4,
+        "save",
+        [
+          30,
+          90,
+          25,
+          false
+        ],
+        -8.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.9151496887207,
+          "Master": -10.4575748443604,
+          "SFX": -18.0412006378174
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        4,
+        "resumed",
+        [
+          30,
+          90,
+          25,
+          false
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.9151496887207,
+          "Master": -10.4575748443604,
+          "SFX": -18.0412006378174
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        5,
+        "preview",
+        [
+          100,
+          100,
+          100,
+          false
+        ],
+        -8.0,
+        -2.0,
+        true,
+        {
+          "Ambience": -12.0,
+          "Master": 0.0,
+          "SFX": -6.0
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        5,
+        "save",
+        [
+          100,
+          100,
+          100,
+          false
+        ],
+        -8.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": 0.0,
+          "SFX": -6.0
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        5,
+        "resumed",
+        [
+          100,
+          100,
+          100,
+          false
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": 0.0,
+          "SFX": -6.0
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        6,
+        "hold",
+        [
+          25,
+          75,
+          10,
+          false
+        ],
+        -8.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -14.4987745285034,
+          "Master": -12.0411996841431,
+          "SFX": -26.0
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        6,
+        "flip",
+        [
+          25,
+          75,
+          10,
+          true
+        ],
+        -4.81315135955811,
+        -2.0,
+        false,
+        {
+          "Ambience": -14.4987745285034,
+          "Master": -12.0411996841431,
+          "SFX": -26.0
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        6,
+        "released",
+        [
+          25,
+          75,
+          10,
+          true
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -14.4987745285034,
+          "Master": -12.0411996841431,
+          "SFX": -26.0
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        6,
+        "normal",
+        [
+          100,
+          100,
+          100,
+          false
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": 0.0,
+          "SFX": -6.0
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        7,
+        "hold",
+        [
+          100,
+          0,
+          100,
+          true
+        ],
+        -8.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -92.0,
+          "Master": 0.0,
+          "SFX": -6.0
+        },
+        [
+          true,
+          true,
+          false
+        ]
+      ],
+      [
+        7,
+        "flip",
+        [
+          100,
+          0,
+          100,
+          false
+        ],
+        -4.81324481964111,
+        -2.0,
+        false,
+        {
+          "Ambience": -92.0,
+          "Master": 0.0,
+          "SFX": -6.0
+        },
+        [
+          false,
+          true,
+          false
+        ]
+      ],
+      [
+        7,
+        "released",
+        [
+          100,
+          0,
+          100,
+          false
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -92.0,
+          "Master": 0.0,
+          "SFX": -6.0
+        },
+        [
+          false,
+          true,
+          false
+        ]
+      ],
+      [
+        7,
+        "normal",
+        [
+          100,
+          100,
+          100,
+          false
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": 0.0,
+          "SFX": -6.0
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        8,
+        "hold",
+        [
+          0,
+          100,
+          50,
+          false
+        ],
+        -8.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": -80.0,
+          "SFX": -12.0206003189087
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        8,
+        "flip",
+        [
+          0,
+          100,
+          50,
+          true
+        ],
+        -4.81324481964111,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": -80.0,
+          "SFX": -12.0206003189087
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        8,
+        "released",
+        [
+          0,
+          100,
+          50,
+          true
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": -80.0,
+          "SFX": -12.0206003189087
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        8,
+        "normal",
+        [
+          100,
+          100,
+          100,
+          false
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": 0.0,
+          "SFX": -6.0
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        9,
+        "hold",
+        [
+          100,
+          100,
+          0,
+          false
+        ],
+        -8.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": 0.0,
+          "SFX": -86.0
+        },
+        [
+          false,
+          false,
+          true
+        ]
+      ],
+      [
+        9,
+        "flip",
+        [
+          100,
+          100,
+          0,
+          true
+        ],
+        -4.81324481964111,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": 0.0,
+          "SFX": -86.0
+        },
+        [
+          true,
+          false,
+          true
+        ]
+      ],
+      [
+        9,
+        "released",
+        [
+          100,
+          100,
+          0,
+          true
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": 0.0,
+          "SFX": -86.0
+        },
+        [
+          true,
+          false,
+          true
+        ]
+      ],
+      [
+        9,
+        "normal",
+        [
+          100,
+          100,
+          100,
+          false
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": 0.0,
+          "SFX": -6.0
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        10,
+        "hold",
+        [
+          80,
+          60,
+          35,
+          true
+        ],
+        -8.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -16.436975479126,
+          "Master": -1.93820023536682,
+          "SFX": -15.1186389923096
+        },
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      [
+        10,
+        "flip",
+        [
+          80,
+          60,
+          35,
+          false
+        ],
+        -4.81324481964111,
+        -2.0,
+        false,
+        {
+          "Ambience": -16.436975479126,
+          "Master": -1.93820023536682,
+          "SFX": -15.1186389923096
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        10,
+        "released",
+        [
+          80,
+          60,
+          35,
+          false
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -16.436975479126,
+          "Master": -1.93820023536682,
+          "SFX": -15.1186389923096
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      [
+        10,
+        "normal",
+        [
+          100,
+          100,
+          100,
+          false
+        ],
+        -2.0,
+        -2.0,
+        false,
+        {
+          "Ambience": -12.0,
+          "Master": 0.0,
+          "SFX": -6.0
+        },
+        [
+          false,
+          false,
+          false
+        ]
+      ]
+    ],
+    "restored_shift_error_db": 0.0
+  }
+}
