@@ -24,6 +24,7 @@ var _phase := 0.0
 var _world := 0
 var _dynamic_enabled := true
 var _classic := false
+var _viewport: Viewport
 
 func _ready() -> void:
 	# Read the camera after the Host's existing interpolation; never move it.
@@ -40,6 +41,7 @@ func bind_classic(presenter: Node3D) -> void:
 	_bind_host(presenter)
 
 func _bind_host(host: Node) -> void:
+	_disconnect_viewport()
 	var previous := _get_host()
 	if previous != null and previous.ready.is_connected(_host_ready): previous.ready.disconnect(_host_ready)
 	_disconnect_runtime()
@@ -57,6 +59,10 @@ func _host_ready() -> void:
 	var host := _get_host()
 	if host == null or not host.is_node_ready(): return
 	_ensure_plane()
+	# The Shell disables the level while paused or showing results. Follow
+	# its viewport after layout without advancing effects or simulation.
+	_viewport = host.get_viewport()
+	_viewport.size_changed.connect(_resize_plane, CONNECT_DEFERRED)
 	var key := ""
 	if _classic:
 		var data = host.get("definition")
@@ -146,6 +152,16 @@ func _sync_plane(host: Node) -> void:
 	_material.set_shader_parameter("aspect_ratio", aspect)
 	_plane.show()
 
+func _resize_plane() -> void:
+	var host := _get_host()
+	if is_inside_tree() and is_instance_valid(_plane) and host != null and host.is_inside_tree():
+		_sync_plane(host)
+
+func _disconnect_viewport() -> void:
+	if is_instance_valid(_viewport) and _viewport.size_changed.is_connected(_resize_plane):
+		_viewport.size_changed.disconnect(_resize_plane)
+	_viewport = null
+
 func _get_host() -> Node:
 	return _host.get_ref() as Node if _host != null else null
 
@@ -155,6 +171,7 @@ func _disconnect_runtime() -> void:
 	_runtime = null
 
 func _exit_tree() -> void:
+	_disconnect_viewport()
 	var host := _get_host()
 	if host != null and host.ready.is_connected(_host_ready): host.ready.disconnect(_host_ready)
 	_disconnect_runtime()
