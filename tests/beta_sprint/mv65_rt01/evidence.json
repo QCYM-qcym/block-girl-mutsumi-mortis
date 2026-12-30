@@ -1,0 +1,83 @@
+{
+  "evidence_root": "E:/godot/qa/mv65-rt01-final",
+  "precommit_run": {
+    "base": "ebd95c0dd83a457da30b822f48e5f7c0c2306cf0",
+    "engine": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424",
+    "head": "ebd95c0dd83a457da30b822f48e5f7c0c2306cf0",
+    "launcher": "a5f10302b4f04157ecca803186f489380e9c4601b9d6177a535bb75bdd35a053",
+    "baseline": "a8cdcc72b079a0a48ddc9fcdadb289871653ede6d8405deb18da3a2be7ba3c28",
+    "candidate": "78a7d12bd703377ad053e3bf2f3f93dc407b0058ff00aa0aa41a78aa9f40e632",
+    "input_events": 176,
+    "blocked": 21,
+    "original_checks": 237,
+    "candidate_checks": 340,
+    "commits": 50,
+    "same_input_and_results": true,
+    "desktop": "private",
+    "os_input": false,
+    "profile": "temporary",
+    "human_qa": "NOT_RUN",
+    "stderr": "NOT_CAPTURED_SEPARATELY"
+  },
+  "sha256": {
+    "prototype/perspective/grid_movement.gd": "78a7d12bd703377ad053e3bf2f3f93dc407b0058ff00aa0aa41a78aa9f40e632",
+    "tests/beta_sprint/mv65_rt01/compare.gd": "1c5b46058533cd6d215d922dfebcf8b85f63e408bd411d75012fc91ab4a5ab03",
+    "tests/beta_sprint/mv65_rt01/compare.gd.uid": "efa81dc7a13ca1d40d2dc825186b3963b1da15affc17ef979c73b4c00d39b156",
+    "tests/beta_sprint/mv65_rt01/test_move_blocked.gd": "ea5c14929ca35d6700ba1fc21acd87ee3c7100674bf0a7d15a78945172c891a0",
+    "tests/beta_sprint/mv65_rt01/test_move_blocked.gd.uid": "0889ae9b1e87822baf28602d63f673852675d07d38041af35b841f1d2154b9b0"
+  },
+  "red": {
+    "root": "E:/godot/qa/mv65-rt01-red2",
+    "checks": 32,
+    "failures": 19,
+    "exit": 1,
+    "log_sha256": "e84547b974c22307a74f8ae8d3bf4d19bee393a194fc259da0aa5f997e4fddb4"
+  },
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "graphical": "D3D12 Forward+ 960x720 60 fixed fps, Dummy audio",
+  "runs": {
+    "baseline": {
+      "checks": {
+        "graphical": 237
+      },
+      "exit_all": 0,
+      "log_diagnostics": [],
+      "sources_sha256": "e1c4866c744c3fe8c8de42a9422a1aa5acaf178f3bea4428d40dcce847291120",
+      "report_sha256": "9bf173f32646750f61fe267bd58a577d7fd2b15cf876f36b0d45ce3931513b2e"
+    },
+    "candidate": {
+      "checks": {
+        "signal": 65,
+        "p01": 31,
+        "batch01": 43,
+        "batch02": 45,
+        "native_roll": 146,
+        "graphical": 340
+      },
+      "exit_all": 0,
+      "log_diagnostics": [],
+      "sources_sha256": "aecd45bbafd05137e193172983f8162b23a787fbcbe9c683744a53932c390030",
+      "report_sha256": "e8b8decdd592a1535f15c023c2b0af5cab12c6e3e7dca3341a9498358f6ca619"
+    }
+  },
+  "candidate_total_checks": 670,
+  "mv64_original_report_sha256": "0244ab45a546db58c5c35b6cb576bd750b224064d39f2bddc36796dfd6cb7095",
+  "fields_equal_in_original_and_both_runs": [
+    "activity",
+    "attempts",
+    "controls",
+    "commits",
+    "shift_rejections"
+  ],
+  "final_pair": {
+    "same_cues": 122,
+    "same_png_sha256": 22,
+    "direct_holds": 19,
+    "extra_L02": 2,
+    "non_idle_emissions": 0,
+    "blocked_commits": 0,
+    "blocked_changed_frames": 0,
+    "shift_rejections": 1,
+    "doubles": []
+  }
+}

@@ -1,5 +1,7 @@
 extends RefCounted
 signal committed
+## Attempted world direction only. No move, classification or commit.
+signal move_blocked(direction: Vector2i)
 const Orientation=preload("res://prototype/perspective/cube_orientation.gd")
 const ROLL_SECONDS:=0.32
 var orientation=Orientation.new()
@@ -13,6 +15,8 @@ var moves:=0
 var crossing:=false
 var held: Dictionary={}
 var order: Array[int]=[]
+# WASD and arrows can hold the same screen direction together.
+var _blocked_holds: Dictionary[int, Vector4i] = {}
 var graph
 var view
 var message:="按住 WASD 连续滚动；E 切换到 EAST 连接视角。"
@@ -29,18 +33,28 @@ func press(token: int,screen_direction: int) -> void:
 	order.append(token)
 	try_held()
 func release(token: int) -> void:
+	var released: int = held.get(token, -1)
 	held.erase(token)
 	order.erase(token)
+	if not held.values().has(released):
+		_blocked_holds.erase(released)
 func clear_held() -> void:
 	held.clear()
 	order.clear()
+	_blocked_holds.clear()
 func try_held() -> void:
 	if phase!="idle" or view.busy or order.is_empty(): return
-	var desired: Vector2i=view.world_direction(held[order.back()])
+	var screen: int = held[order.back()]
+	var desired: Vector2i=view.world_direction(screen)
 	var next: Vector2i=graph.neighbor(cell,desired,view)
 	if next==cell:
 		message="前方无可用边：%s。EAST 中两个世界均可通过中央连接。" % graph.link.reason
+		var context := Vector4i(cell.x, cell.y, world, view.current)
+		if _blocked_holds.get(screen) != context:
+			_blocked_holds[screen] = context
+			move_blocked.emit(desired)
 		return
+	_blocked_holds.clear()
 	destination=next
 	direction=desired
 	crossing=(destination-cell).length_squared()>1
