@@ -21,16 +21,37 @@ for path, pin in POLICY['notices'].items():
     PINS[name] = pin
 LICENSES = set(PINS)
 ALLOW = {'Mutsumi.exe', 'Mutsumi.pck'} | {'licenses/' + name for name in LICENSES}
-GUIDE = """方块少女 · 若叶睦 | Mutsumi Veilshift
+GUIDE = r"""方块少女 · 若叶睦 | Mutsumi Veilshift
 Windows 64 位离线试玩
 
-1. 在 ZIP 上右键选择“全部解压”，选择一个新文件夹。
-2. 打开 Mutsumi-Win64，双击 Mutsumi.exe。请勿在压缩包内直接运行。
-3. 保留同目录的 Mutsumi.pck 和 licenses 文件夹。无需安装 Steam 或 Godot。
+【开始试玩】
+右键 ZIP，选“全部解压”到新文件夹。打开 Mutsumi-Win64，双击 Mutsumi.exe。
+保留同目录的 Mutsumi.pck 和 licenses 文件夹。无需安装 Steam 或 Godot。
 
-同一源码版本的试玩副本使用同一份试验进度，重新解压不会重置进度。
+首次试玩选「开始游戏」。已有进度时，选「继续游戏」会从最近进入的正式关卡
+起点出发，不会回到上次停下的格子。
+注意！确认开始新游戏会重置已解锁关卡和通关记录，保留设置。
+「错视实验」可单独练习，不解锁正式关卡，也不会改变「继续游戏」的起点。
+
+【关卡操作】
+WASD / 方向键  翻滚       Q / E  转动视角       空格  在允许处切换世界
+R  重置当前关卡           Esc  暂停或继续       M  切换静音
+第二章出现 F 提示时，按 F 尝试前进。在错视实验中，F 可尝试从边缘落下。
+
+【需要提示时】
+在「设置」中将「提示强度」选为「情境」或「加强」。选「最少」会关闭提示条。
+第一章  打开「操作提示」，提示会随当前操作自动出现。
+第二章  有提示时，按 H 展开或收起。即使关闭「操作提示」，仍可按 H。
+调整设置后选「应用」保存。选「取消」或按 Esc 放弃本次调整。
+
+【查找存档】
+在 SOURCE.json 中找到 source_sha，复制它的前 12 位，替换下方的 <前12位>。
+在文件资源管理器地址栏输入替换后的路径，按回车。
+%APPDATA%\MV31Trial_<前12位>\mutsumi_veilshift
+进度和设置保存在 beta_progress.json。同一版本的副本共享存档，重新解压不会清空。
+前 12 位不同的版本使用独立目录，进度和设置不会自动迁移。
+
 若无法启动，请先检查是否完整解压，再对照 SHA256SUMS.txt 核对文件。
-来源见 SOURCE.json，许可见 licenses 文件夹。
 """
 
 
