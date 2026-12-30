@@ -34,7 +34,12 @@ void fragment() {
 	// Orthographic stage: frame the projections in units of viewport height.
 	vec2 uv = SCREEN_UV;
 	vec2 p = (uv - vec2(0.67, 0.0)) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// The two authored green channels arrive as sRGB (0.196 and 0.792).
+	float day = smoothstep(0.30, 0.60, ground_color.g);
+#else
 	float day = smoothstep(0.08, 0.32, ground_color.g);
+#endif
 	vec2 pane = vec2(p.x + 0.19 * uv.y, uv.y - 0.242);
 	pane.x = mod(pane.x + 0.235, 0.47) - 0.235;
 	float sun = window_light(pane);
@@ -51,6 +56,12 @@ void fragment() {
 	float far = arcade((p + vec2(0.02, -0.39)) / 0.102, 0.049);
 	float near = arcade((p + vec2(0.16, -0.50)) / 0.165, 0.026);
 	color *= 1.0 - (0.18 * far + 0.32 * near) * (1.0 - smoothstep(0.53, 0.76, uv.y));
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// Procedural sky and window light are linear. GLES3 shades in sRGB.
+	// Convert before mixing the already source_color-managed stone.
+	color = mix(12.92 * color, 1.055 * pow(color, vec3(1.0 / 2.4)) - 0.055,
+		step(vec3(0.0031308), color));
+#endif
 	// The foreground is lit stone. Retain the actor's contact and cast shadows.
 	vec2 local = (world_position.xz - contact_center) / vec2(1.65, 1.15);
 	float contact = exp(-dot(local, local) * 1.6);
