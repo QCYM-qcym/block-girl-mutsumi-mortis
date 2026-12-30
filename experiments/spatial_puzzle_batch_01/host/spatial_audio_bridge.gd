@@ -120,6 +120,9 @@ func _on_native_started(result: Dictionary, token: int, generation: int, is_glob
 func _on_committed(state: Dictionary) -> void:
 	if _runtime == null: return
 	_sync_scope()
+	# Reset emits a native commit with count zero. A cancellation alone does not.
+	if _runtime.is_loaded() and _runtime.get_commit_count() == 0 and _runtime.get_state() == state:
+		director.sync_paused_spawn(state.player.location.layer)
 	var pending := _shift
 	_shift = {}
 	if pending.is_empty() or not _current(pending.native): return
