@@ -25,6 +25,13 @@ var input_label: Label
 var settings_panel: PanelContainer
 var settings_scroll: ScrollContainer
 var _slider_rows: Dictionary = {}
+var _slider_list: VBoxContainer
+var _scroll_hint: Label
+var _heading: Label
+var _help: Label
+var _grips: Dictionary = {}
+var _checkmarks: Dictionary = {}
+var _action_plates: Dictionary = {}
 var _presentation_world := 0
 var _presentation_contrast := false
 var _root: Control
@@ -80,25 +87,26 @@ func _build_settings() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation",12)
 	margin.add_child(column)
-	var title := Tokens.label("设置",22)
-	title.autowrap_mode = TextServer.AUTOWRAP_OFF
-	column.add_child(title)
+	_heading = Tokens.label("设置",22)
+	_heading.autowrap_mode = TextServer.AUTOWRAP_OFF
+	column.add_child(_heading)
+	_heading.draw.connect(_draw_heading)
 	settings_scroll = ScrollContainer.new()
 	settings_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	settings_scroll.follow_focus = true
-	settings_scroll.resized.connect(_reveal_settings_focus,CONNECT_DEFERRED)
 	column.add_child(settings_scroll)
 	var fields := VBoxContainer.new()
 	fields.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fields.add_theme_constant_override("separation",14)
 	fields.child_entered_tree.connect(_bind_check)
 	settings_scroll.add_child(fields)
-	var slider_list := VBoxContainer.new()
-	slider_list.add_theme_constant_override("separation",10)
-	fields.add_child(slider_list)
+	_slider_list = VBoxContainer.new()
+	_slider_list.add_theme_constant_override("separation",10)
+	fields.add_child(_slider_list)
+	settings_scroll.resized.connect(_fit_fields)
 	for pair in [["master","总音量"],["music","音乐音量"],["sfx","音效音量"],["hint_strength","提示强度"]]:
-		_add_slider(slider_list,pair[0],pair[1])
+		_add_slider(_slider_list,pair[0],pair[1])
 	for pair in [["muted","静音"],["fullscreen","全屏"],["reduced_motion","减少动态效果"]]:
 		var control := Check.new()
 		control.text = pair[1]
@@ -114,9 +122,22 @@ func _build_settings() -> void:
 	error_label = Tokens.label("",16)
 	error_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	error_scroll.add_child(error_label)
-	var input_help := Tokens.label("Tab 切换　← → 调整或拖动滑块\n空格切换开关　Esc 取消\n选中「应用」后按 Enter 保存。",16)
-	input_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(input_help)
+	# Keep the save/error slot reserved. It can offer a scroll cue while idle.
+	_scroll_hint = Tokens.label("",16)
+	_scroll_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_scroll_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_scroll_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll_hint.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll_hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	error_scroll.add_child(_scroll_hint)
+	_scroll_hint.draw.connect(_draw_scroll_rule)
+	error_label.visibility_changed.connect(_update_scroll_hint)
+	var bar := settings_scroll.get_v_scroll_bar()
+	bar.value_changed.connect(_update_scroll_hint.unbind(1))
+	bar.changed.connect(_update_scroll_hint)
+	_help = Tokens.label("Tab 切换　← → 调整或拖动滑块\n空格切换开关　Esc 取消\n选中「应用」后按 Enter 保存。",16)
+	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_help)
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation",12)
 	column.add_child(footer)
@@ -128,6 +149,15 @@ func _build_settings() -> void:
 		row.configure(0.7)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		footer.add_child(row)
+		# A passive backing beneath the original MenuRow, including its focus ink.
+		var plate := Panel.new()
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(plate)
+		plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.move_child(plate,0)
+		_action_plates[row] = plate
+		row.focus_entered.connect(_style_action.bind(row))
+		row.focus_exited.connect(_style_action.bind(row))
 		buttons[pair[0]] = row
 		focus_order.append(row)
 	buttons.apply.pressed.connect(_request_apply)
@@ -141,6 +171,49 @@ func _build_settings() -> void:
 		control.focus_neighbor_bottom = next
 		control.focus_neighbor_top = previous
 	settings_panel.hide()
+
+func _draw_heading() -> void:
+	var colors := Palette.colors(_presentation_world,_presentation_contrast)
+	var at := Vector2(_heading.size.x-14,_heading.size.y*0.5)
+	var start := Vector2(60,at.y)
+	_heading.draw_line(start,at-Vector2(18,0),colors.seam,1.0,true)
+	_heading.draw_circle(start,2.0,colors.accent,true,-1,true)
+	_heading.draw_arc(at,11,0.12*PI,1.72*PI,36,colors.accent,1.2,true)
+	_heading.draw_arc(at,8,1.42*PI,2.46*PI,24,colors.seam,1.2,true)
+	_heading.draw_circle(at+Vector2(9,-6),2.0,colors.leaf,true,-1,true)
+	_heading.draw_texture_rect(Palette.white_icon(Tokens.icon("settings")),Rect2(at-Vector2(8,8),Vector2(16,16)),false,colors.ink)
+
+func _update_scroll_hint() -> void:
+	var bar := settings_scroll.get_v_scroll_bar()
+	_scroll_hint.visible = not error_label.visible
+	if bar.max_value <= bar.page:
+		_scroll_hint.text = ""
+	elif bar.value < 1:
+		_scroll_hint.text = "向下滚动查看开关"
+	elif bar.value+bar.page >= bar.max_value-1:
+		_scroll_hint.text = "向上滚动查看滑块"
+	else:
+		_scroll_hint.text = "滚动查看更多设置"
+
+func _draw_scroll_rule() -> void:
+	var colors := Palette.colors(_presentation_world,_presentation_contrast)
+	var mid := _scroll_hint.size*0.5
+	var span := 78.0 if not _scroll_hint.text.is_empty() else 8.0
+	for side in [-1,1]:
+		var dx := Vector2(side,0)
+		_scroll_hint.draw_line(mid+dx*span,mid+dx*(mid.x-6),colors.seam,1,true)
+		_scroll_hint.draw_circle(mid+dx*span,1.8,colors.accent,true,-1,true)
+
+func _style_action(row: Button) -> void:
+	var colors := Palette.colors(_presentation_world,_presentation_contrast)
+	var focus := row.has_focus() and not row.disabled
+	var opacity := 0.12 if row==buttons.apply else 0.035
+	var frame := Tokens.flat(Color(colors.accent,0.18 if focus else opacity))
+	frame.set_corner_radius_all(8)
+	var highlight: Color = colors.ink if _presentation_contrast else colors.accent
+	frame.border_color = highlight if focus else colors.seam
+	frame.set_border_width_all(2 if focus else 1)
+	_action_plates[row].add_theme_stylebox_override("panel",frame)
 
 func _add_slider(fields: VBoxContainer, key: String, title: String) -> void:
 	var inset := MarginContainer.new()
@@ -177,7 +250,7 @@ func _add_slider(fields: VBoxContainer, key: String, title: String) -> void:
 	if key=="hint_strength": slider.tooltip_text = " / ".join(HINT_LEVELS)
 	group.add_child(slider)
 	sliders[key] = slider
-	_slider_rows[key] = {"panel":panel,"amount":amount}
+	_slider_rows[key] = {"panel":panel,"amount":amount,"caption":caption}
 	focus_order.append(slider)
 	slider.focus_entered.connect(settings_scroll.ensure_control_visible.bind(panel))
 	slider.focus_entered.connect(_style_slider.bind(key))
@@ -193,7 +266,7 @@ func _style_slider(key: String) -> void:
 	var colors := Palette.colors(_presentation_world,_presentation_contrast)
 	var focused: bool = sliders[key].has_focus()
 	var highlight: Color = colors.ink if _presentation_contrast else colors.accent
-	var frame := Tokens.flat(colors.hover if focused else Color.TRANSPARENT)
+	var frame := Tokens.flat(Color(highlight,0.11) if focused else Color(colors.ink,0.035))
 	frame.border_color = highlight
 	frame.set_border_width_all(2 if focused else 0)
 	frame.set_corner_radius_all(9)
@@ -204,10 +277,34 @@ func _style_slider(key: String) -> void:
 	frame.content_margin_bottom = 4
 	_slider_rows[key].panel.add_theme_stylebox_override("panel",frame)
 	var amount: Label = _slider_rows[key].amount
-	var chip := Tokens.flat(highlight if focused else colors.edge)
-	chip.set_corner_radius_all(6)
+	var chip := Tokens.flat(highlight if focused else Color(colors.accent,0.10))
+	chip.set_corner_radius_all(12)
 	amount.add_theme_stylebox_override("normal",chip)
 	amount.add_theme_color_override("font_color",Color(colors.face,1.0) if focused else colors.ink)
+	amount.add_theme_font_override("font",Tokens.font(false,550))
+	_slider_rows[key].caption.add_theme_color_override("font_color",highlight if focused else colors.ink)
+	var rail := Tokens.rail(highlight if focused else colors.secondary)
+	rail.content_margin_top = 2
+	rail.content_margin_bottom = 2
+	rail.set_corner_radius_all(2)
+	for role in ["grabber_area","grabber_area_highlight"]:
+		sliders[key].add_theme_stylebox_override(role,rail)
+	sliders[key].add_theme_icon_override("grabber",_grip(highlight if focused else colors.ink,colors.face))
+	sliders[key].add_theme_icon_override("grabber_highlight",_grip(highlight,colors.face))
+
+func _grip(tint: Color, face: Color) -> Texture2D:
+	# Preserve the approved 16 x 20 thumb bounds and the native HSlider range.
+	var key := tint.to_html(false)+face.to_html(false)
+	if not _grips.has(key):
+		var image := Image.create(16,20,false,Image.FORMAT_RGBA8)
+		for y in 20:
+			for x in 16:
+				var r := Vector2(x-7.5,y-9.5).length()
+				var ring := tint.lerp(Color(face,1.0),smoothstep(4.6,5.4,r)*(1.0-smoothstep(5.8,6.6,r)))
+				ring.a = 1.0-smoothstep(7.0,8.0,r)
+				image.set_pixel(x,y,ring)
+		_grips[key] = ImageTexture.create_from_image(image)
+	return _grips[key]
 
 func _bind_check(control: Node) -> void:
 	# The host adds the remaining switches to this list after _ready.
@@ -220,8 +317,8 @@ func _style_check(control: CheckButton) -> void:
 	# Native focus decoration may be suppressed after a mouse click or mode change.
 	var colors := Palette.colors(_presentation_world,_presentation_contrast)
 	var focused := control.has_focus() and not control.disabled
-	var plain := Tokens.flat(Color.TRANSPARENT)
-	var active := Tokens.flat(colors.hover)
+	var plain := Tokens.flat(Color(colors.ink,0.035))
+	var active := Tokens.flat(Color(colors.accent,0.13))
 	for box in [plain,active]:
 		box.content_margin_left = 12
 		box.content_margin_right = 10
@@ -232,6 +329,32 @@ func _style_check(control: CheckButton) -> void:
 	for state in ["normal","pressed","hover","hover_pressed"]:
 		control.add_theme_stylebox_override(state,active if focused or state.begins_with("hover") else plain)
 	control.add_theme_stylebox_override("disabled",plain)
+
+func _fit_fields() -> void:
+	# Tighten the gaps on short windows without shrinking any hit target.
+	var gaps := _slider_list.get_child_count()-1
+	if gaps < 1: return
+	var available := settings_scroll.size.y
+	for inset in _slider_list.get_children():
+		available -= inset.get_combined_minimum_size().y
+	_slider_list.add_theme_constant_override("separation",clampi(floori(available/gaps),4,10))
+	_align_settings_focus.call_deferred()
+
+func _align_settings_focus() -> void:
+	if not settings_open: return
+	var item := get_viewport().gui_get_focus_owner()
+	if not item or not settings_scroll.is_ancestor_of(item): return
+	var bar := settings_scroll.get_v_scroll_bar()
+	var fields := _slider_list.get_parent() as VBoxContainer
+	var switches_top := _slider_list.size.y + fields.get_theme_constant("separation")
+	# Each group fits in a short viewport. Page between groups on keyboard
+	# navigation only; dragging the scrollbar and wheel scrolling stay free.
+	if item is HSlider and _slider_list.size.y <= bar.page:
+		settings_scroll.scroll_vertical = 0
+	elif item is CheckButton and bar.max_value-switches_top <= bar.page:
+		settings_scroll.scroll_vertical = roundi(bar.max_value-bar.page)
+	else:
+		_reveal_settings_focus()
 
 func _reveal_settings_focus() -> bool:
 	if not settings_open: return false
@@ -248,7 +371,9 @@ func _input(event: InputEvent) -> void:
 	# Let pointer scrolling stand. The first edit key only reveals a hidden field.
 	if not settings_open or not event is InputEventKey or not event.pressed: return
 	var key: int = event.keycode if event.keycode!=KEY_NONE else event.physical_keycode
-	if key in [KEY_LEFT,KEY_RIGHT,KEY_HOME,KEY_END,KEY_SPACE,KEY_ENTER,KEY_KP_ENTER]:
+	if key in [KEY_TAB,KEY_UP,KEY_DOWN]:
+		_align_settings_focus.call_deferred()
+	elif key in [KEY_LEFT,KEY_RIGHT,KEY_HOME,KEY_END,KEY_SPACE,KEY_ENTER,KEY_KP_ENTER]:
 		if _reveal_settings_focus(): get_viewport().set_input_as_handled()
 
 func _layout() -> void:
@@ -264,8 +389,28 @@ func set_presentation(world_layer: int, contrast: bool = false) -> void:
 	_presentation_contrast = contrast
 	if not is_instance_valid(settings_panel): return
 	var colors: Dictionary = Palette.colors(world_layer,contrast)
-	settings_panel.add_theme_stylebox_override("panel",Palette.panel(colors))
+	var drawer := Palette.panel(colors)
+	drawer.set_corner_radius_all(14)
+	drawer.border_width_right = 0
+	drawer.content_margin_right = 1
+	drawer.shadow_color = Color(colors.face.darkened(0.7),0.3)
+	drawer.shadow_size = 8
+	settings_panel.add_theme_stylebox_override("panel",drawer)
 	_style_settings(settings_panel,colors)
+	_heading.add_theme_font_override("font",Tokens.font(false,550))
+	_heading.queue_redraw()
+	_help.add_theme_color_override("font_color",colors.secondary)
+	_scroll_hint.add_theme_color_override("font_color",colors.accent if not contrast else colors.ink)
+	_scroll_hint.queue_redraw()
+	_update_scroll_hint()
+	var bar := settings_scroll.get_v_scroll_bar()
+	for state in ["grabber","grabber_highlight","grabber_pressed"]:
+		var thumb := Tokens.flat(colors.accent if state!="grabber" else Color(colors.secondary,0.72))
+		thumb.set_corner_radius_all(4)
+		thumb.content_margin_left = 4
+		thumb.content_margin_right = 4
+		bar.add_theme_stylebox_override(state,thumb)
+	for row in _action_plates: _style_action(row)
 	for key in _slider_rows: _style_slider(key)
 
 func _style_settings(node: Node, colors: Dictionary) -> void:
@@ -276,7 +421,15 @@ func _style_settings(node: Node, colors: Dictionary) -> void:
 		node.add_theme_color_override("font_disabled_color",colors.disabled)
 		if node is Label: node.add_theme_font_size_override("font_size",clampi(node.get_theme_font_size("font_size"),16,22))
 		if node.has_method("set_palette"): node.set_palette(colors)
-		if node is CheckButton: _style_check(node)
+		if node is CheckButton:
+			node.add_theme_font_size_override("font_size",20)
+			var fill: Color = colors.ink if _presentation_contrast else colors.accent
+			var key: String = fill.to_html(false)+colors.face.to_html(false)
+			if not _checkmarks.has(key):
+				var mark := {"edge":fill,"ink":Color(colors.face,1.0)}
+				_checkmarks[key] = Palette.control_icon(Tokens.icon("checked"),mark)
+			node.add_theme_icon_override("checked",_checkmarks[key])
+			_style_check(node)
 	for child in node.get_children(): _style_settings(child,colors)
 
 func _values(values: Dictionary) -> Dictionary:
