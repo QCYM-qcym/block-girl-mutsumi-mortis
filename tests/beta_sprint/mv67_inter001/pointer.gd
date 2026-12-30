@@ -25,7 +25,14 @@ func run() -> void:
 	check(hits==[3,4] and actor._angles.y>0.04,"seven taps")
 	await shot("rapid")
 	await click(view.world_buttons[1])
-	check(actor._layer==1 and actor._angles==Vector2.ZERO,"switch clears")
+	check(actor._layer==1 and actor._angles.y>0.04,"switch preserves lean")
+	for layer in [0,1,0,1,0,1]:
+		var before: Vector2 = actor._angles
+		await click(view.world_buttons[layer],0)
+		check(actor._layer==layer and actor._angles.distance_to(before)<deg_to_rad(2),"rapid switch continuity")
+		check(actor._target==Vector2.ZERO and actor._hold==0 and actor._prepare==0,"rapid release")
+	await frames(100)
+	check(actor._angles==Vector2.ZERO and actor._velocity==Vector2.ZERO,"rapid rest")
 	await click(bar.get_child(3),14)
 	await click(view.buttons.new,20)
 	check(view.screen=="playing" and not actor.is_processing() and actor._hold==0,"left menu")

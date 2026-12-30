@@ -119,10 +119,22 @@ func interruptions():
 		view.request_motion("turn")
 		for i in 15: await RenderingServer.frame_post_draw
 		check(view._angles.x>0.05,"active turn")
+		var pose_before: Vector3 = view._character.rotation
+		var velocity_before: Vector2 = view._velocity
 		shell.view.world_buttons[layer].pressed.emit()
+		check(view._character.rotation.is_equal_approx(pose_before) and view._velocity==velocity_before,"switch continuity")
+		check(view._target==Vector2.ZERO and view._hold==0 and view._prepare==0,"switch releases")
+		var lowest := INF
+		for mesh in view._character.find_children("*","MeshInstance3D",true,false):
+			for surface in mesh.mesh.get_surface_count():
+				var points: PackedVector3Array = mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+				for point in points: lowest = minf(lowest,(mesh.global_transform * point).y)
+		check(absf(lowest)<0.0001,"switch contact")
 		await RenderingServer.frame_post_draw
 		check(view._layer==layer and view._character.get_child_count()==1,"one model after switch")
-		check(view._angles==Vector2.ZERO and view._velocity==Vector2.ZERO and view._hold==0,"switch cancels")
+		check(view._angles.x>0.04 and view._character.rotation.distance_to(pose_before)<deg_to_rad(1.6),"first frame")
+	for i in 100: await RenderingServer.frame_post_draw
+	check(view._angles==Vector2.ZERO and view._velocity==Vector2.ZERO,"switch settles")
 	view.request_motion("lean")
 	for i in 4: await RenderingServer.frame_post_draw
 	view.set_reduced_motion(true)
