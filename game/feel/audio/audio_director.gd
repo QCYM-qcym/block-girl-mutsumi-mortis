@@ -7,6 +7,12 @@ const MUSIC_CUES := ["menu", "surface", "inner", "discovery", "complete"]
 const SFX_CUES := ["cube_roll", "cube_contact", "edge_lean", "edge_recoil", "fall_start", "fall_whoosh", "landing_impact", "perspective_connect", "perspective_disconnect", "world_shift", "goal", "ui_select", "ui_back"]
 # Leave room for the completion music that starts alongside this one-shot.
 const GOAL_SFX_TRIM_DB := -3.0
+const SHIFT_SFX := "sfx:world_shift"
+const DISCONNECT_SFX := "sfx:perspective_disconnect"
+const DUCK_DB := 6.0
+const DUCK_HOLD := 0.20
+const DUCK_END := DUCK_HOLD + 0.16
+var _duck_elapsed := -1.0
 const BASE_DB := {"Master": 0.0, "Ambience": -12.0, "SFX": -6.0}
 const SETTING_BUSES := {"master": "Master", "music": "Ambience", "sfx": "SFX"}
 var manifest_path := "res://production/experimental/game_feel_01/audio/manifest.json"
@@ -104,6 +110,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _paused: return
 	_clock += delta
+	if _duck_elapsed >= 0.0:
+		_update_shift_duck(delta)
 	if _replay_remaining > 0.0:
 		var result: AudioStreamPlayer = _players["music:complete"]
 		if delta >= _replay_remaining or not result.playing:
@@ -301,6 +309,21 @@ func _gain(key: String, amount: float) -> void:
 	var player: AudioStreamPlayer = _players.get(key)
 	if player != null: player.volume_db = linear_to_db(maxf(0.0001, amount)) + _trims[key]
 
+# Only the Shift already sounding when Disconnect starts yields space.
+# Player trims are independent of user bus settings and the music envelopes.
+func _restore_shift() -> void:
+	if _duck_elapsed < 0.0: return
+	_players[SHIFT_SFX].volume_db = _trims[SHIFT_SFX]
+	_duck_elapsed = -1.0
+
+func _update_shift_duck(delta: float) -> void:
+	_duck_elapsed += delta
+	if _duck_elapsed >= DUCK_END or not _players[SHIFT_SFX].playing or not _players[DISCONNECT_SFX].playing:
+		_restore_shift()
+		return
+	var release := smoothstep(DUCK_HOLD, DUCK_END, _duck_elapsed)
+	_players[SHIFT_SFX].volume_db = _trims[SHIFT_SFX] - DUCK_DB * (1.0 - release)
+
 func _play(key: String, identity: Variant) -> void:
 	var player: AudioStreamPlayer = _players.get(key)
 	if player == null or player.stream == null:
@@ -308,6 +331,11 @@ func _play(key: String, identity: Variant) -> void:
 		return
 	if key == "music:complete" and _replay_remaining > 0.0:
 		_stop(key)
+	if key == SHIFT_SFX:
+		_restore_shift()
+	elif key == DISCONNECT_SFX and _players.has(SHIFT_SFX) and _players[SHIFT_SFX].playing:
+		_duck_elapsed = 0.0
+		_players[SHIFT_SFX].volume_db = _trims[SHIFT_SFX] - DUCK_DB
 	_tags[key] = identity.duplicate(true) if identity is Dictionary else identity
 	player.play()
 	player.stream_paused = _paused
@@ -317,6 +345,7 @@ func _play(key: String, identity: Variant) -> void:
 
 func _stop(key: String) -> void:
 	var player: AudioStreamPlayer = _players.get(key)
+	if key == SHIFT_SFX or key == DISCONNECT_SFX: _restore_shift()
 	if player != null: player.stop()
 	if key == "music:complete" and _replay_remaining > 0.0:
 		_replay_remaining = 0.0
