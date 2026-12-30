@@ -34,20 +34,23 @@ func bind(host: Node) -> void:
 	for mark in marks.get_children():
 		var label: Label3D = mark.get_child(0)
 		_originals.append({"node":mark,"transform":mark.transform,"material_override":mark.material_override})
-		_originals.append({"node":label,"pixel_size":label.pixel_size,"outline_size":label.outline_size,"outline_modulate":label.outline_modulate,"double_sided":label.double_sided})
+		_originals.append({"node":label,"modulate":label.modulate,"pixel_size":label.pixel_size,"outline_size":label.outline_size,"outline_modulate":label.outline_modulate,"double_sided":label.double_sided})
 		var badge := ShaderMaterial.new()
 		badge.shader = ENAMEL
 		badge.set_shader_parameter("enamel", Color(FACE_COLORS[mark.get_meta("local_face")]))
 		mark.material_override = badge
 		var front: bool = mark.get_meta("local_face") == 0
-		var extent := 0.64 if front else 0.89
+		# Keep the front numeral in the temple hair above the eye line.
+		# Preserve the host face basis, label text and outward depth.
+		var extent := 0.52 if front else 0.81
 		mark.scale = Vector3(extent, extent, 1)
 		if front:
-			mark.position += Vector3(-0.205, 0.266, 0)
-		label.pixel_size = 0.0088 if front else 0.008
+			mark.position += Vector3(-0.275, 0.337, 0)
+		label.pixel_size = 0.009 if front else 0.0082
 		label.double_sided = false
+		label.modulate = Color("293853")
 		label.outline_modulate = label.modulate
-		label.outline_size = 2
+		label.outline_size = 1
 	host.runtime.committed.connect(_sync)
 	_sync(host.runtime.get_state())
 

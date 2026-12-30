@@ -1,15 +1,18 @@
 extends Node
 ## Read-only, surface-bound inlays for the five spatial chapter laboratories.
 ## Gate and camera notches describe authored identity, never move permission.
-## All children and resources are owned here; the Host's rebuilt geometry is untouched.
+## Owns inlays and reversible material passes; Host geometry is untouched.
+
+const STONE = preload("res://game/levels/mutsumi/spatial_chapter/visuals/mechanism_accents.gdshader")
+var _stone_passes: Array = []
 
 const Geometry = preload("res://foundation/spatial/surface_geometry.gd")
 const Goal = preload("res://foundation/rules/goal_evaluator.gd")
 # The unchanged Host's round action mark ends at +0.0425 above its anchor.
 const SURFACE_LIFT := 0.048
 const COLORS := {
-	"outline": Color("182e40"), "teal": Color("96dfd6"),
-	"indigo": Color("c0c9f2"), "matched": Color("97e2bc"),
+	"outline": Color("182e40"), "teal": Color("adcec1"),
+	"indigo": Color("aeb4ca"), "matched": Color("abd0b8"),
 	"goal": Color("cef0d6"), "paper": Color("f5f2dd")
 }
 
@@ -73,6 +76,7 @@ func _process(_delta: float) -> void:
 		bind(_host)
 		return
 	_sync_current()
+	_finish_supports()
 
 
 func _on_committed(state: Dictionary) -> void:
@@ -266,7 +270,7 @@ func _symbol(parent: Node3D, key: String, ink: String, quadrants: Array = [], cu
 		# The road's transparent stone pass and the offset arrow swap depth
 		# order on rotation. Draw this inlay after stone, still depth-tested
 		# against the actor and opaque geometry, below the label layer.
-		if key == "forward": material.render_priority = 1
+		material.render_priority = 1 # All inlays must draw after the stone pass.
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_materials[cache_key] = material
@@ -287,7 +291,7 @@ func _symbol(parent: Node3D, key: String, ink: String, quadrants: Array = [], cu
 
 
 func _artwork(key: String, ink: String, quadrants: Array, current: int) -> String:
-	var rim := '<g fill="#192e41" stroke="%s" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' % ink
+	var rim := '<g fill="#45545b" stroke="%s" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' % ink
 	var enamel := '<g fill="none" stroke="%s" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">' % ink
 	match key:
 		"gate":
@@ -379,7 +383,38 @@ func _has_property(object: Object, property: StringName) -> bool:
 	return false
 
 
+func _finish_supports() -> void:
+	if not _binding_is_current() or not _runtime.is_loaded(): return
+	var geometry = _host.get("geometry_root")
+	if not is_instance_valid(geometry): return
+	var level: Dictionary = _runtime.get_level()
+	var special: Dictionary = {}
+	for gate in level.get("shift_gates", []):
+		special[gate.source_face_id] = true
+		special[gate.target_face_id] = true
+	for mechanism in level.get("mechanisms", []): special[mechanism.face_id] = true
+	for block in geometry.get_children():
+		if not block is MeshInstance3D: continue
+		var role: String = block.get_meta("presentation_role", "")
+		if role == "NON_WALKABLE_OCCLUDER": continue
+		var eligible := role in ["FALL_TARGET_SUPPORT", "EXIT_GOAL"]
+		for face in level.faces:
+			if face.cube_id == block.get_meta("cube_id", &"") and face.walkable and special.has(face.face_id): eligible = true
+		if not eligible or not block.material_override is StandardMaterial3D: continue
+		var base: StandardMaterial3D = block.material_override
+		if base.next_pass != null: continue
+		var finish := ShaderMaterial.new()
+		finish.shader = STONE
+		finish.set_shader_parameter("stone_color", Color("c1b582") if role == "FALL_TARGET_SUPPORT" else (Color("9cbfae") if role == "EXIT_GOAL" else Color("8994a8")))
+		base.next_pass = finish
+		_stone_passes.append([weakref(base), finish])
+
+
 func _clear_root(detach: bool = true) -> void:
+	for entry in _stone_passes:
+		var base = entry[0].get_ref()
+		if is_instance_valid(base) and base.next_pass == entry[1]: base.next_pass = null
+	_stone_passes.clear()
 	_records.clear()
 	if not is_instance_valid(_root):
 		_root = null

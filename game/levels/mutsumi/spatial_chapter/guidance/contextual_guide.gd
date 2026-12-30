@@ -1,5 +1,6 @@
 extends RefCounted
 ## Read committed snapshots on entry, commit and reset. The HUD owns hint visibility.
+const GateRules = preload("res://foundation/rules/spatial_puzzle_rules.gd")
 const Goal = preload("res://foundation/rules/goal_evaluator.gd")
 
 
@@ -36,13 +37,21 @@ static func describe(map_id: StringName, level: Dictionary, state: Dictionary) -
 
 
 static func _contact(cube: StringName, level: Dictionary, state: Dictionary) -> Dictionary:
+	var has_fork: bool = level.level_id == &"rubik_spatial_puzzle_01"
 	for lock in level.get("face_locks", []):
 		if lock.mechanism_id != &"contact_lock" or state.mechanism_states.get(lock.mechanism_id) != lock.latched_state:
 			continue
 		var activation := "面 %d 已激活感应台。" % (int(lock.required_local_face) + 1)
 		if cube == &"source":
-			return _text("在已解锁的转换点按 Space 进入里世界。", activation + "现在可以切换世界。")
-		return _text("感应台已激活，回到转换点。", activation + "换面后依然有效，沿环路返回即可。")
+			if GateRules.gate_rejection(level, state) != 0:
+				return _text("感应台已激活，转换点暂不可用。", activation + "留意脚下的转换标记。")
+			var destination := "里世界的岔路" if has_fork else "里世界的终点"
+			return _text("按 Space 前往%s。" % destination, activation + "脚下的转换点已解锁。")
+		return _text("感应台已激活，回到转换点。", activation + "离开后无需保持同一面朝下。")
+	if has_fork:
+		if cube == &"corner":
+			return _text("转换点仍锁定，重新接触感应台。", "朝下的面与标记不符。换条路到达这里，比较面号。")
+		return _text("激活感应台，解锁通往里世界的转换点。", "让标记的那一面朝下接触感应台。留意转换点的变化。")
 	if cube == &"corner":
 		return _text("调整朝下的面，重新接触感应台。", "比对脚下的面号和台上的要求。换条路线翻滚回来试试。")
 	return _text("让指定编号的面朝下接触感应台。", "翻滚会改变朝下的面。转动视角只改变观察方向。")

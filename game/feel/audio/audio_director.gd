@@ -204,7 +204,13 @@ func cancel(identity: Dictionary) -> void:
 func clear() -> void:
 	_epoch += 1
 	_policy.clear()
+	# A pause and a level unload can arrive in one frame. Serialize the stop
+	# batch with the mixer so a pending pause cannot race playback retirement.
+	# Never resume a paused voice or dispatch any cues while holding the lock.
+	var paused_teardown := _paused and is_inside_tree()
+	if paused_teardown: AudioServer.lock()
 	for key in _players: _stop(key)
+	if paused_teardown: AudioServer.unlock()
 	_tags.clear()
 	_queued.clear()
 	_context = "none"
