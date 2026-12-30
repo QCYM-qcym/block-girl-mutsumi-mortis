@@ -267,6 +267,9 @@ func request_motion(kind: String) -> void:
 func _reset_motion() -> void:
  _angles = Vector2.ZERO
  _velocity = Vector2.ZERO
+ _release_motion()
+
+func _release_motion() -> void:
  _target = Vector2.ZERO
  _hold = 0.0
  _prepare = 0.0
@@ -288,7 +291,10 @@ func _load_model() -> void:
  model.scale *= factor
  model.position = -_bounds.get_center() * factor
  model.position.y = -_bounds.position.y * factor
- _reset_motion()
+ # Keep the pose and spring velocity across costumes. The new outline
+ # determines contact in _pose(), and the existing spring settles from here.
+ if _reduced or not _active: _reset_motion()
+ else: _release_motion()
  # Yaw follows roll (YXZ), so the XY silhouette contains every floor contact.
  if _outlines[_layer].is_empty():
   var points := PackedVector2Array()
