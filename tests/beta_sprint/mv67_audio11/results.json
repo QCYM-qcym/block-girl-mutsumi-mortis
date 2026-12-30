@@ -1,0 +1,4191 @@
+[
+  {
+    "evidence": "mv67-audio11-first01",
+    "process": {
+      "head": "a58acc916d265c47c7c1d8c7f4e0825114345929",
+      "code": 0,
+      "diagnostics": [
+        "FAIL: world fade settled"
+      ],
+      "checks": 349,
+      "failures": [
+        "world fade settled"
+      ],
+      "findings": [],
+      "finished": true,
+      "goals": 14
+    },
+    "residual": 2.9802322387695312e-08,
+    "rows": [
+      {
+        "action": "new",
+        "src": "",
+        "dst": "mutsumi_l01",
+        "button_ms": 3994,
+        "after_ms": 4644,
+        "load_and_frame_ms": 586,
+        "retained": [],
+        "released_ms": [],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "outgoing": [
+          [
+            "music_menu",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_menu",
+            -3.0
+          ],
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "master_blocks_dbfs": [
+          -49.9,
+          -49.6,
+          -40.4,
+          -39.7,
+          -40.4,
+          -41.0,
+          -41.9,
+          -43.1,
+          -43.8,
+          -44.5
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "mutsumi_l01",
+        "dst": "mutsumi_l01",
+        "button_ms": 18204,
+        "after_ms": 18204,
+        "load_and_frame_ms": 25,
+        "retained": [
+          "level",
+          "stream",
+          "playback",
+          "stream",
+          "playback"
+        ],
+        "released_ms": [
+          [
+            "complete",
+            100
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 15882,
+        "dwell_ms": 2322,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -39.2,
+          -39.9,
+          -53.7,
+          -56.6,
+          -50.5,
+          -47.4,
+          -45.0,
+          -43.9,
+          -44.2,
+          -45.0
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l01",
+        "dst": "mutsumi_l02",
+        "button_ms": 31672,
+        "after_ms": 31858,
+        "load_and_frame_ms": 157,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            158
+          ],
+          [
+            "stream",
+            223
+          ],
+          [
+            "playback",
+            223
+          ],
+          [
+            "stream",
+            223
+          ],
+          [
+            "playback",
+            223
+          ],
+          [
+            "complete",
+            223
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 29443,
+        "dwell_ms": 2229,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -37.8,
+          -39.2,
+          -39.0,
+          -40.7,
+          -53.3,
+          -51.7,
+          -48.5,
+          -45.6,
+          -44.0,
+          -43.6
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l02",
+        "dst": "mutsumi_l03",
+        "button_ms": 41796,
+        "after_ms": 41889,
+        "load_and_frame_ms": 113,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            113
+          ],
+          [
+            "stream",
+            183
+          ],
+          [
+            "playback",
+            183
+          ],
+          [
+            "stream",
+            183
+          ],
+          [
+            "playback",
+            183
+          ],
+          [
+            "complete",
+            183
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 39567,
+        "dwell_ms": 2229,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -37.8,
+          -39.2,
+          -39.0,
+          -52.5,
+          -51.5,
+          -47.6,
+          -46.5,
+          -44.1,
+          -43.6,
+          -44.2
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l03",
+        "dst": "mutsumi_l04",
+        "button_ms": 50805,
+        "after_ms": 50991,
+        "load_and_frame_ms": 129,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            129
+          ],
+          [
+            "complete",
+            129
+          ],
+          [
+            "stream",
+            245
+          ],
+          [
+            "playback",
+            245
+          ],
+          [
+            "stream",
+            245
+          ],
+          [
+            "playback",
+            245
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 48576,
+        "dwell_ms": 2229,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -37.8,
+          -39.2,
+          -39.0,
+          -53.4,
+          -55.8,
+          -50.9,
+          -47.2,
+          -45.2,
+          -44.0,
+          -44.2
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l04",
+        "dst": "mutsumi_l05",
+        "button_ms": 61486,
+        "after_ms": 61579,
+        "load_and_frame_ms": 131,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            131
+          ],
+          [
+            "stream",
+            163
+          ],
+          [
+            "playback",
+            163
+          ],
+          [
+            "stream",
+            163
+          ],
+          [
+            "playback",
+            163
+          ],
+          [
+            "complete",
+            163
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 59257,
+        "dwell_ms": 2229,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -37.8,
+          -39.2,
+          -39.0,
+          -53.5,
+          -54.2,
+          -50.0,
+          -46.6,
+          -44.8,
+          -43.8,
+          -44.2
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l05",
+        "dst": "spatial_world_shift_gate_lab",
+        "button_ms": 74025,
+        "after_ms": 74768,
+        "load_and_frame_ms": 708,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            708
+          ],
+          [
+            "stream",
+            775
+          ],
+          [
+            "playback",
+            775
+          ],
+          [
+            "stream",
+            775
+          ],
+          [
+            "playback",
+            775
+          ],
+          [
+            "complete",
+            775
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 10,
+          "music60": 10
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 71889,
+        "dwell_ms": 2136,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -36.3,
+          -37.8,
+          -38.4,
+          -39.9,
+          -40.7,
+          -41.4,
+          -42.3,
+          -42.9,
+          -43.6,
+          -44.4
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "spatial_world_shift_gate_lab",
+        "dst": "spatial_world_shift_gate_lab",
+        "button_ms": 80248,
+        "after_ms": 80527,
+        "load_and_frame_ms": 234,
+        "retained": [
+          "level",
+          "stream",
+          "stream",
+          "playback",
+          "stream",
+          "playback",
+          "stream",
+          "stream"
+        ],
+        "released_ms": [
+          [
+            "complete",
+            234
+          ]
+        ],
+        "edge": {
+          "master80": 170,
+          "music80": 170,
+          "master60": 180,
+          "music60": 180
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -3.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 78205,
+        "dwell_ms": 2043,
+        "goal_edge": {
+          "master80": 80,
+          "music80": 150,
+          "master60": 100,
+          "music60": 160
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -35.6,
+          -36.3,
+          -51.1,
+          -200.0,
+          -50.1,
+          -49.2,
+          -48.4,
+          -39.1,
+          -37.3,
+          -38.2
+        ],
+        "reused": [
+          "music_surface",
+          "music_inner"
+        ]
+      },
+      {
+        "action": "next",
+        "src": "spatial_world_shift_gate_lab",
+        "dst": "spatial_orientation_loop_lab",
+        "button_ms": 85728,
+        "after_ms": 86378,
+        "load_and_frame_ms": 631,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            631
+          ],
+          [
+            "stream",
+            631
+          ],
+          [
+            "stream",
+            631
+          ],
+          [
+            "playback",
+            631
+          ],
+          [
+            "stream",
+            631
+          ],
+          [
+            "playback",
+            631
+          ],
+          [
+            "stream",
+            631
+          ],
+          [
+            "stream",
+            631
+          ],
+          [
+            "complete",
+            631
+          ]
+        ],
+        "edge": {
+          "master80": 80,
+          "music80": 80,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 83592,
+        "dwell_ms": 2136,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 60,
+          "master60": 0,
+          "music60": 70
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -36.3,
+          -37.8,
+          -38.4,
+          -39.9,
+          -40.7,
+          -41.4,
+          -42.3,
+          -42.9,
+          -57.6,
+          -59.5
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "spatial_orientation_loop_lab",
+        "dst": "spatial_face_lock_lab",
+        "button_ms": 91672,
+        "after_ms": 92044,
+        "load_and_frame_ms": 414,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            414
+          ],
+          [
+            "stream",
+            414
+          ],
+          [
+            "stream",
+            414
+          ],
+          [
+            "playback",
+            414
+          ],
+          [
+            "stream",
+            414
+          ],
+          [
+            "playback",
+            414
+          ],
+          [
+            "stream",
+            414
+          ],
+          [
+            "stream",
+            414
+          ],
+          [
+            "complete",
+            463
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 89536,
+        "dwell_ms": 2136,
+        "goal_edge": {
+          "master80": 80,
+          "music80": 150,
+          "master60": 90,
+          "music60": 170
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -36.3,
+          -37.8,
+          -38.4,
+          -39.9,
+          -40.7,
+          -41.4,
+          -56.0,
+          -53.2,
+          -49.2,
+          -46.1
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "spatial_face_lock_lab",
+        "dst": "spatial_face_lock_lab",
+        "button_ms": 97152,
+        "after_ms": 97245,
+        "load_and_frame_ms": 110,
+        "retained": [
+          "level",
+          "stream",
+          "stream",
+          "playback",
+          "stream",
+          "playback",
+          "stream",
+          "stream"
+        ],
+        "released_ms": [
+          [
+            "complete",
+            110
+          ]
+        ],
+        "edge": {
+          "master80": 70,
+          "music80": 70,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 95016,
+        "dwell_ms": 2136,
+        "goal_edge": {
+          "master80": 80,
+          "music80": 150,
+          "master60": 100,
+          "music60": 170
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -36.3,
+          -37.8,
+          -52.3,
+          -49.0,
+          -49.2,
+          -49.5,
+          -49.6,
+          -49.9,
+          -49.9,
+          -49.7
+        ],
+        "reused": [
+          "music_surface",
+          "music_inner"
+        ]
+      },
+      {
+        "action": "next",
+        "src": "spatial_face_lock_lab",
+        "dst": "spatial_perspective_fork_lab",
+        "button_ms": 102354,
+        "after_ms": 102632,
+        "load_and_frame_ms": 340,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            340
+          ],
+          [
+            "stream",
+            340
+          ],
+          [
+            "stream",
+            340
+          ],
+          [
+            "playback",
+            340
+          ],
+          [
+            "stream",
+            340
+          ],
+          [
+            "playback",
+            340
+          ],
+          [
+            "stream",
+            340
+          ],
+          [
+            "stream",
+            340
+          ],
+          [
+            "complete",
+            373
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 100217,
+        "dwell_ms": 2137,
+        "goal_edge": {
+          "master80": 80,
+          "music80": 150,
+          "master60": 90,
+          "music60": 160
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -36.3,
+          -37.8,
+          -38.4,
+          -39.9,
+          -40.7,
+          -53.9,
+          -54.2,
+          -49.2,
+          -46.6,
+          -44.5
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "spatial_perspective_fork_lab",
+        "dst": "spatial_rubik_spatial_puzzle_01",
+        "button_ms": 107648,
+        "after_ms": 108112,
+        "load_and_frame_ms": 519,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            519
+          ],
+          [
+            "stream",
+            519
+          ],
+          [
+            "stream",
+            519
+          ],
+          [
+            "playback",
+            519
+          ],
+          [
+            "stream",
+            519
+          ],
+          [
+            "playback",
+            519
+          ],
+          [
+            "stream",
+            519
+          ],
+          [
+            "stream",
+            519
+          ],
+          [
+            "complete",
+            585
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 105419,
+        "dwell_ms": 2229,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 60,
+          "master60": 0,
+          "music60": 70
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -37.8,
+          -39.2,
+          -39.0,
+          -40.7,
+          -41.4,
+          -42.3,
+          -42.9,
+          -56.6,
+          -54.4,
+          -49.2
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "spatial_rubik_spatial_puzzle_01",
+        "dst": "spatial_rubik_spatial_puzzle_01",
+        "button_ms": 121487,
+        "after_ms": 121673,
+        "load_and_frame_ms": 157,
+        "retained": [
+          "level",
+          "stream",
+          "stream",
+          "playback",
+          "stream",
+          "playback",
+          "stream",
+          "stream"
+        ],
+        "released_ms": [],
+        "edge": {
+          "master80": 90,
+          "music80": 90,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -3.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 113964,
+        "dwell_ms": 7523,
+        "goal_edge": {
+          "master80": 80,
+          "music80": 150,
+          "master60": 90,
+          "music60": 160
+        },
+        "result_tail": {
+          "master80": 2560,
+          "music80": 2560,
+          "master60": 2940,
+          "music60": 2940
+        },
+        "master_blocks_dbfs": [
+          -200.0,
+          -200.0,
+          -200.0,
+          -41.8,
+          -41.1,
+          -40.5,
+          -40.3,
+          -41.2,
+          -42.6,
+          -44.4
+        ],
+        "reused": [
+          "music_surface",
+          "music_inner"
+        ]
+      },
+      {
+        "action": "main",
+        "src": "spatial_rubik_spatial_puzzle_01",
+        "dst": "",
+        "button_ms": 129010,
+        "after_ms": 129010,
+        "load_and_frame_ms": 34,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            34
+          ],
+          [
+            "stream",
+            34
+          ],
+          [
+            "stream",
+            34
+          ],
+          [
+            "stream",
+            34
+          ],
+          [
+            "stream",
+            67
+          ],
+          [
+            "playback",
+            67
+          ],
+          [
+            "stream",
+            67
+          ],
+          [
+            "playback",
+            67
+          ],
+          [
+            "complete",
+            67
+          ]
+        ],
+        "edge": {
+          "master80": 70,
+          "music80": 70,
+          "master60": 170,
+          "music60": 170
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_menu",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_menu",
+            -3.0
+          ]
+        ],
+        "goal_ms": 126874,
+        "dwell_ms": 2136,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 60,
+          "master60": 0,
+          "music60": 60
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -36.3,
+          -37.8,
+          -52.3,
+          -60.8,
+          -54.0,
+          -49.0,
+          -46.9,
+          -45.4,
+          -45.3,
+          -45.8
+        ],
+        "reused": []
+      }
+    ]
+  },
+  {
+    "evidence": "mv67-audio11-second01",
+    "process": {
+      "head": "a58acc916d265c47c7c1d8c7f4e0825114345929",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 349,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 14
+    },
+    "residual": 2.9802322387695312e-08,
+    "rows": [
+      {
+        "action": "new",
+        "src": "",
+        "dst": "mutsumi_l01",
+        "button_ms": 3994,
+        "after_ms": 4365,
+        "load_and_frame_ms": 370,
+        "retained": [],
+        "released_ms": [],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "outgoing": [
+          [
+            "music_menu",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_menu",
+            -3.0
+          ],
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "master_blocks_dbfs": [
+          -49.9,
+          -49.6,
+          -40.4,
+          -39.7,
+          -40.4,
+          -41.0,
+          -41.9,
+          -43.0,
+          -43.3,
+          -43.5
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "mutsumi_l01",
+        "dst": "mutsumi_l01",
+        "button_ms": 16904,
+        "after_ms": 16904,
+        "load_and_frame_ms": 38,
+        "retained": [
+          "level",
+          "stream",
+          "playback",
+          "stream",
+          "playback"
+        ],
+        "released_ms": [
+          [
+            "complete",
+            104
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 15604,
+        "dwell_ms": 1300,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -34.0,
+          -34.9,
+          -48.6,
+          -52.9,
+          -48.4,
+          -46.1,
+          -44.2,
+          -43.6,
+          -44.2,
+          -45.0
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l01",
+        "dst": "mutsumi_l02",
+        "button_ms": 29257,
+        "after_ms": 29443,
+        "load_and_frame_ms": 227,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            227
+          ],
+          [
+            "stream",
+            259
+          ],
+          [
+            "playback",
+            259
+          ],
+          [
+            "stream",
+            259
+          ],
+          [
+            "playback",
+            259
+          ],
+          [
+            "complete",
+            259
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 27957,
+        "dwell_ms": 1300,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -34.0,
+          -34.9,
+          -35.3,
+          -36.3,
+          -52.2,
+          -51.5,
+          -47.6,
+          -45.5,
+          -43.5,
+          -43.5
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l02",
+        "dst": "mutsumi_l03",
+        "button_ms": 38174,
+        "after_ms": 38266,
+        "load_and_frame_ms": 105,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            105
+          ],
+          [
+            "complete",
+            105
+          ],
+          [
+            "stream",
+            188
+          ],
+          [
+            "playback",
+            188
+          ],
+          [
+            "stream",
+            188
+          ],
+          [
+            "playback",
+            188
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 36780,
+        "dwell_ms": 1394,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -34.9,
+          -35.6,
+          -50.1,
+          -59.5,
+          -52.0,
+          -47.8,
+          -45.6,
+          -44.2,
+          -44.2,
+          -45.0
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l03",
+        "dst": "mutsumi_l04",
+        "button_ms": 46347,
+        "after_ms": 46440,
+        "load_and_frame_ms": 136,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            137
+          ],
+          [
+            "stream",
+            169
+          ],
+          [
+            "playback",
+            169
+          ],
+          [
+            "stream",
+            169
+          ],
+          [
+            "playback",
+            169
+          ],
+          [
+            "complete",
+            169
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 45140,
+        "dwell_ms": 1207,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -32.9,
+          -34.0,
+          -34.6,
+          -48.8,
+          -56.5,
+          -50.5,
+          -47.4,
+          -45.0,
+          -44.1,
+          -44.2
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l04",
+        "dst": "mutsumi_l05",
+        "button_ms": 56007,
+        "after_ms": 56099,
+        "load_and_frame_ms": 128,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            129
+          ],
+          [
+            "stream",
+            194
+          ],
+          [
+            "playback",
+            194
+          ],
+          [
+            "stream",
+            194
+          ],
+          [
+            "playback",
+            194
+          ],
+          [
+            "complete",
+            194
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 54706,
+        "dwell_ms": 1301,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -34.0,
+          -34.9,
+          -35.3,
+          -49.9,
+          -51.3,
+          -48.1,
+          -45.5,
+          -44.1,
+          -43.6,
+          -44.2
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l05",
+        "dst": "spatial_world_shift_gate_lab",
+        "button_ms": 67617,
+        "after_ms": 68267,
+        "load_and_frame_ms": 630,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            630
+          ],
+          [
+            "stream",
+            696
+          ],
+          [
+            "playback",
+            696
+          ],
+          [
+            "stream",
+            696
+          ],
+          [
+            "playback",
+            696
+          ],
+          [
+            "complete",
+            696
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 66409,
+        "dwell_ms": 1208,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -32.9,
+          -34.0,
+          -34.6,
+          -35.7,
+          -36.3,
+          -37.3,
+          -38.1,
+          -38.9,
+          -35.0,
+          -48.7
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "spatial_world_shift_gate_lab",
+        "dst": "spatial_world_shift_gate_lab",
+        "button_ms": 78762,
+        "after_ms": 78855,
+        "load_and_frame_ms": 79,
+        "retained": [
+          "level",
+          "stream",
+          "stream",
+          "playback",
+          "stream",
+          "playback",
+          "stream",
+          "stream"
+        ],
+        "released_ms": [],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "outgoing": [],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -3.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 71332,
+        "dwell_ms": 7430,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 60,
+          "master60": 0,
+          "music60": 70
+        },
+        "result_tail": {
+          "master80": 2470,
+          "music80": 2470,
+          "master60": 2860,
+          "music60": 2860
+        },
+        "master_blocks_dbfs": [
+          -200.0,
+          -200.0,
+          -48.1,
+          -47.9,
+          -48.2,
+          -48.5,
+          -48.8,
+          -48.9,
+          -40.7,
+          -39.5
+        ],
+        "reused": [
+          "music_surface",
+          "music_inner"
+        ]
+      },
+      {
+        "action": "next",
+        "src": "spatial_world_shift_gate_lab",
+        "dst": "spatial_orientation_loop_lab",
+        "button_ms": 83127,
+        "after_ms": 83592,
+        "load_and_frame_ms": 541,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            541
+          ],
+          [
+            "stream",
+            541
+          ],
+          [
+            "stream",
+            541
+          ],
+          [
+            "playback",
+            541
+          ],
+          [
+            "stream",
+            541
+          ],
+          [
+            "playback",
+            541
+          ],
+          [
+            "stream",
+            541
+          ],
+          [
+            "stream",
+            541
+          ],
+          [
+            "complete",
+            573
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 81920,
+        "dwell_ms": 1207,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 50,
+          "master60": 0,
+          "music60": 70
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -32.9,
+          -34.0,
+          -34.6,
+          -35.7,
+          -36.3,
+          -37.3,
+          -38.1,
+          -51.7,
+          -57.7,
+          -51.1
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "spatial_orientation_loop_lab",
+        "dst": "spatial_face_lock_lab",
+        "button_ms": 87586,
+        "after_ms": 87864,
+        "load_and_frame_ms": 351,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            351
+          ],
+          [
+            "stream",
+            351
+          ],
+          [
+            "stream",
+            351
+          ],
+          [
+            "playback",
+            351
+          ],
+          [
+            "stream",
+            351
+          ],
+          [
+            "playback",
+            351
+          ],
+          [
+            "stream",
+            351
+          ],
+          [
+            "stream",
+            351
+          ],
+          [
+            "complete",
+            384
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 86657,
+        "dwell_ms": 929,
+        "goal_edge": {
+          "master80": 80,
+          "music80": 150,
+          "master60": 100,
+          "music60": 170
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -32.2,
+          -33.1,
+          -31.8,
+          -32.9,
+          -34.0,
+          -48.1,
+          -55.9,
+          -51.0,
+          -47.2,
+          -45.2
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "spatial_face_lock_lab",
+        "dst": "spatial_face_lock_lab",
+        "button_ms": 91951,
+        "after_ms": 92044,
+        "load_and_frame_ms": 101,
+        "retained": [
+          "level",
+          "stream",
+          "stream",
+          "playback",
+          "stream",
+          "playback",
+          "stream",
+          "stream"
+        ],
+        "released_ms": [
+          [
+            "complete",
+            101
+          ]
+        ],
+        "edge": {
+          "master80": 70,
+          "music80": 70,
+          "master60": 80,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 90836,
+        "dwell_ms": 1115,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 60,
+          "master60": 0,
+          "music60": 70
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -32.0,
+          -32.9,
+          -47.0,
+          -49.0,
+          -49.2,
+          -49.5,
+          -49.6,
+          -49.9,
+          -49.9,
+          -49.7
+        ],
+        "reused": [
+          "music_surface",
+          "music_inner"
+        ]
+      },
+      {
+        "action": "next",
+        "src": "spatial_face_lock_lab",
+        "dst": "spatial_perspective_fork_lab",
+        "button_ms": 96131,
+        "after_ms": 96502,
+        "load_and_frame_ms": 366,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            367
+          ],
+          [
+            "stream",
+            367
+          ],
+          [
+            "stream",
+            367
+          ],
+          [
+            "playback",
+            367
+          ],
+          [
+            "stream",
+            367
+          ],
+          [
+            "playback",
+            367
+          ],
+          [
+            "stream",
+            367
+          ],
+          [
+            "stream",
+            367
+          ],
+          [
+            "complete",
+            449
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 95016,
+        "dwell_ms": 1115,
+        "goal_edge": {
+          "master80": 80,
+          "music80": 150,
+          "master60": 90,
+          "music60": 160
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -32.0,
+          -32.9,
+          -33.7,
+          -34.9,
+          -35.6,
+          -36.3,
+          -52.0,
+          -55.0,
+          -49.5,
+          -46.7
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "spatial_perspective_fork_lab",
+        "dst": "spatial_rubik_spatial_puzzle_01",
+        "button_ms": 100217,
+        "after_ms": 100775,
+        "load_and_frame_ms": 542,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            542
+          ],
+          [
+            "stream",
+            542
+          ],
+          [
+            "stream",
+            542
+          ],
+          [
+            "playback",
+            542
+          ],
+          [
+            "stream",
+            542
+          ],
+          [
+            "playback",
+            542
+          ],
+          [
+            "stream",
+            542
+          ],
+          [
+            "stream",
+            542
+          ],
+          [
+            "complete",
+            609
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 99196,
+        "dwell_ms": 1021,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 60,
+          "master60": 0,
+          "music60": 60
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -33.1,
+          -32.0,
+          -32.6,
+          -34.0,
+          -34.9,
+          -35.6,
+          -36.3,
+          -37.3,
+          -50.8,
+          -56.5
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "spatial_rubik_spatial_puzzle_01",
+        "dst": "spatial_rubik_spatial_puzzle_01",
+        "button_ms": 108205,
+        "after_ms": 108669,
+        "load_and_frame_ms": 519,
+        "retained": [
+          "level",
+          "stream",
+          "stream",
+          "playback",
+          "stream",
+          "playback",
+          "stream",
+          "stream"
+        ],
+        "released_ms": [
+          [
+            "complete",
+            519
+          ]
+        ],
+        "edge": {
+          "master80": 260,
+          "music80": 260,
+          "master60": 260,
+          "music60": 260
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -3.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 106998,
+        "dwell_ms": 1207,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 60,
+          "master60": 0,
+          "music60": 70
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -32.9,
+          -34.0,
+          -48.1,
+          -200.0,
+          -200.0,
+          -45.2,
+          -44.9,
+          -45.1,
+          -43.3,
+          -37.4
+        ],
+        "reused": [
+          "music_surface",
+          "music_inner"
+        ]
+      },
+      {
+        "action": "main",
+        "src": "spatial_rubik_spatial_puzzle_01",
+        "dst": "",
+        "button_ms": 116007,
+        "after_ms": 116100,
+        "load_and_frame_ms": 38,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            38
+          ],
+          [
+            "stream",
+            38
+          ],
+          [
+            "stream",
+            39
+          ],
+          [
+            "playback",
+            39
+          ],
+          [
+            "stream",
+            39
+          ],
+          [
+            "playback",
+            39
+          ],
+          [
+            "stream",
+            39
+          ],
+          [
+            "stream",
+            39
+          ],
+          [
+            "complete",
+            39
+          ]
+        ],
+        "edge": {
+          "master80": 80,
+          "music80": 80,
+          "master60": 170,
+          "music60": 170
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_menu",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_menu",
+            -3.0
+          ]
+        ],
+        "goal_ms": 114892,
+        "dwell_ms": 1115,
+        "goal_edge": {
+          "master80": 90,
+          "music80": 150,
+          "master60": 90,
+          "music60": 160
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -32.0,
+          -32.9,
+          -47.0,
+          -62.4,
+          -53.6,
+          -49.5,
+          -46.7,
+          -45.5,
+          -45.3,
+          -45.8
+        ],
+        "reused": []
+      }
+    ]
+  },
+  {
+    "evidence": "mv67-audio11-serial01",
+    "process": {
+      "head": "a58acc916d265c47c7c1d8c7f4e0825114345929",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 349,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 14
+    },
+    "residual": 2.9802322387695312e-08,
+    "rows": [
+      {
+        "action": "new",
+        "src": "",
+        "dst": "mutsumi_l01",
+        "button_ms": 4087,
+        "after_ms": 4458,
+        "load_and_frame_ms": 392,
+        "retained": [],
+        "released_ms": [],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "outgoing": [
+          [
+            "music_menu",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_menu",
+            -3.0
+          ],
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "master_blocks_dbfs": [
+          -49.9,
+          -49.6,
+          -40.4,
+          -39.7,
+          -40.4,
+          -41.0,
+          -41.9,
+          -42.9,
+          -43.2,
+          -43.4
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "mutsumi_l01",
+        "dst": "mutsumi_l01",
+        "button_ms": 17926,
+        "after_ms": 17926,
+        "load_and_frame_ms": 26,
+        "retained": [
+          "level",
+          "stream",
+          "playback",
+          "stream",
+          "playback"
+        ],
+        "released_ms": [
+          [
+            "complete",
+            83
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 15697,
+        "dwell_ms": 2229,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -37.8,
+          -39.2,
+          -53.5,
+          -55.7,
+          -50.9,
+          -47.2,
+          -45.2,
+          -44.0,
+          -44.2,
+          -45.0
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l01",
+        "dst": "mutsumi_l02",
+        "button_ms": 31486,
+        "after_ms": 31672,
+        "load_and_frame_ms": 130,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            130
+          ],
+          [
+            "stream",
+            130
+          ],
+          [
+            "playback",
+            130
+          ],
+          [
+            "stream",
+            130
+          ],
+          [
+            "playback",
+            130
+          ],
+          [
+            "complete",
+            130
+          ]
+        ],
+        "edge": {
+          "master80": 80,
+          "music80": 80,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 29257,
+        "dwell_ms": 2229,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -37.8,
+          -39.2,
+          -39.0,
+          -53.7,
+          -55.3,
+          -50.7,
+          -47.0,
+          -44.7,
+          -43.9,
+          -44.2
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l02",
+        "dst": "mutsumi_l03",
+        "button_ms": 41703,
+        "after_ms": 41796,
+        "load_and_frame_ms": 89,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            89
+          ],
+          [
+            "stream",
+            171
+          ],
+          [
+            "playback",
+            171
+          ],
+          [
+            "stream",
+            171
+          ],
+          [
+            "playback",
+            171
+          ],
+          [
+            "complete",
+            171
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 39381,
+        "dwell_ms": 2322,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -39.2,
+          -39.9,
+          -39.5,
+          -52.6,
+          -51.2,
+          -47.4,
+          -45.4,
+          -43.9,
+          -43.6,
+          -44.2
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l03",
+        "dst": "mutsumi_l04",
+        "button_ms": 50898,
+        "after_ms": 50991,
+        "load_and_frame_ms": 112,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            112
+          ],
+          [
+            "stream",
+            195
+          ],
+          [
+            "playback",
+            195
+          ],
+          [
+            "stream",
+            195
+          ],
+          [
+            "playback",
+            195
+          ],
+          [
+            "complete",
+            195
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 48576,
+        "dwell_ms": 2322,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -39.2,
+          -39.9,
+          -39.5,
+          -52.8,
+          -50.1,
+          -46.8,
+          -45.0,
+          -43.7,
+          -43.6,
+          -44.2
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l04",
+        "dst": "mutsumi_l05",
+        "button_ms": 61486,
+        "after_ms": 61579,
+        "load_and_frame_ms": 118,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            118
+          ],
+          [
+            "stream",
+            150
+          ],
+          [
+            "playback",
+            150
+          ],
+          [
+            "stream",
+            150
+          ],
+          [
+            "playback",
+            150
+          ],
+          [
+            "complete",
+            150
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 59257,
+        "dwell_ms": 2229,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -37.8,
+          -39.2,
+          -39.0,
+          -53.5,
+          -53.9,
+          -49.0,
+          -46.4,
+          -44.4,
+          -43.8,
+          -44.2
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "mutsumi_l05",
+        "dst": "spatial_world_shift_gate_lab",
+        "button_ms": 74118,
+        "after_ms": 74768,
+        "load_and_frame_ms": 582,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            582
+          ],
+          [
+            "complete",
+            582
+          ],
+          [
+            "stream",
+            681
+          ],
+          [
+            "playback",
+            681
+          ],
+          [
+            "stream",
+            681
+          ],
+          [
+            "playback",
+            681
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 71889,
+        "dwell_ms": 2229,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -37.8,
+          -39.2,
+          -39.0,
+          -40.7,
+          -41.4,
+          -42.3,
+          -42.9,
+          -43.6,
+          -58.0,
+          -58.1
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "spatial_world_shift_gate_lab",
+        "dst": "spatial_world_shift_gate_lab",
+        "button_ms": 79970,
+        "after_ms": 79970,
+        "load_and_frame_ms": 83,
+        "retained": [
+          "level",
+          "stream",
+          "stream",
+          "playback",
+          "stream",
+          "playback",
+          "stream",
+          "stream"
+        ],
+        "released_ms": [
+          [
+            "complete",
+            98
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -3.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 77833,
+        "dwell_ms": 2137,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 60,
+          "master60": 0,
+          "music60": 70
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -36.3,
+          -37.8,
+          -46.6,
+          -47.8,
+          -48.2,
+          -48.5,
+          -48.8,
+          -49.0,
+          -40.7,
+          -39.5
+        ],
+        "reused": [
+          "music_surface",
+          "music_inner"
+        ]
+      },
+      {
+        "action": "next",
+        "src": "spatial_world_shift_gate_lab",
+        "dst": "spatial_orientation_loop_lab",
+        "button_ms": 85171,
+        "after_ms": 85542,
+        "load_and_frame_ms": 291,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            291
+          ],
+          [
+            "stream",
+            291
+          ],
+          [
+            "stream",
+            291
+          ],
+          [
+            "playback",
+            291
+          ],
+          [
+            "stream",
+            291
+          ],
+          [
+            "playback",
+            291
+          ],
+          [
+            "stream",
+            291
+          ],
+          [
+            "stream",
+            291
+          ],
+          [
+            "complete",
+            291
+          ]
+        ],
+        "edge": {
+          "master80": 70,
+          "music80": 70,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 83127,
+        "dwell_ms": 2044,
+        "goal_edge": {
+          "master80": 80,
+          "music80": 150,
+          "master60": 90,
+          "music60": 160
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -35.6,
+          -36.3,
+          -37.2,
+          -39.2,
+          -39.9,
+          -53.8,
+          -58.0,
+          -52.3,
+          -48.0,
+          -45.7
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "spatial_orientation_loop_lab",
+        "dst": "spatial_face_lock_lab",
+        "button_ms": 90465,
+        "after_ms": 90836,
+        "load_and_frame_ms": 321,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            321
+          ],
+          [
+            "stream",
+            321
+          ],
+          [
+            "stream",
+            321
+          ],
+          [
+            "playback",
+            321
+          ],
+          [
+            "stream",
+            321
+          ],
+          [
+            "playback",
+            321
+          ],
+          [
+            "stream",
+            321
+          ],
+          [
+            "stream",
+            321
+          ],
+          [
+            "complete",
+            321
+          ]
+        ],
+        "edge": {
+          "master80": 70,
+          "music80": 70,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 88329,
+        "dwell_ms": 2136,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 60,
+          "master60": 0,
+          "music60": 70
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -36.3,
+          -37.8,
+          -38.4,
+          -39.9,
+          -40.7,
+          -54.1,
+          -57.1,
+          -50.7,
+          -47.6,
+          -45.1
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "spatial_face_lock_lab",
+        "dst": "spatial_face_lock_lab",
+        "button_ms": 95759,
+        "after_ms": 95852,
+        "load_and_frame_ms": 104,
+        "retained": [
+          "level",
+          "stream",
+          "stream",
+          "playback",
+          "stream",
+          "playback",
+          "stream",
+          "stream"
+        ],
+        "released_ms": [
+          [
+            "complete",
+            104
+          ]
+        ],
+        "edge": {
+          "master80": 70,
+          "music80": 70,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 93716,
+        "dwell_ms": 2043,
+        "goal_edge": {
+          "master80": 80,
+          "music80": 150,
+          "master60": 100,
+          "music60": 160
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -35.6,
+          -36.3,
+          -51.1,
+          -48.6,
+          -48.7,
+          -49.2,
+          -49.5,
+          -49.6,
+          -49.9,
+          -49.9
+        ],
+        "reused": [
+          "music_surface",
+          "music_inner"
+        ]
+      },
+      {
+        "action": "next",
+        "src": "spatial_face_lock_lab",
+        "dst": "spatial_perspective_fork_lab",
+        "button_ms": 100867,
+        "after_ms": 101146,
+        "load_and_frame_ms": 296,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            296
+          ],
+          [
+            "stream",
+            296
+          ],
+          [
+            "stream",
+            296
+          ],
+          [
+            "playback",
+            296
+          ],
+          [
+            "stream",
+            296
+          ],
+          [
+            "playback",
+            296
+          ],
+          [
+            "stream",
+            296
+          ],
+          [
+            "stream",
+            296
+          ],
+          [
+            "complete",
+            345
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 80,
+          "music60": 80
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 98731,
+        "dwell_ms": 2136,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 60,
+          "master60": 0,
+          "music60": 70
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -36.3,
+          -37.8,
+          -38.4,
+          -39.9,
+          -40.7,
+          -53.7,
+          -54.2,
+          -49.8,
+          -46.5,
+          -44.9
+        ],
+        "reused": []
+      },
+      {
+        "action": "next",
+        "src": "spatial_perspective_fork_lab",
+        "dst": "spatial_rubik_spatial_puzzle_01",
+        "button_ms": 106069,
+        "after_ms": 106440,
+        "load_and_frame_ms": 443,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            443
+          ],
+          [
+            "stream",
+            443
+          ],
+          [
+            "stream",
+            443
+          ],
+          [
+            "playback",
+            443
+          ],
+          [
+            "stream",
+            443
+          ],
+          [
+            "playback",
+            443
+          ],
+          [
+            "stream",
+            443
+          ],
+          [
+            "stream",
+            443
+          ],
+          [
+            "complete",
+            475
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 103840,
+        "dwell_ms": 2229,
+        "goal_edge": {
+          "master80": 0,
+          "music80": 60,
+          "master60": 0,
+          "music60": 70
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -37.8,
+          -39.2,
+          -39.0,
+          -40.7,
+          -41.4,
+          -42.3,
+          -56.4,
+          -53.7,
+          -48.9,
+          -46.4
+        ],
+        "reused": []
+      },
+      {
+        "action": "replay",
+        "src": "spatial_rubik_spatial_puzzle_01",
+        "dst": "spatial_rubik_spatial_puzzle_01",
+        "button_ms": 118979,
+        "after_ms": 119072,
+        "load_and_frame_ms": 149,
+        "retained": [
+          "level",
+          "stream",
+          "stream",
+          "playback",
+          "stream",
+          "playback",
+          "stream",
+          "stream"
+        ],
+        "released_ms": [],
+        "edge": {
+          "master80": 90,
+          "music80": 90,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [],
+        "incoming": [
+          [
+            "music_surface",
+            -83.0
+          ],
+          [
+            "music_inner",
+            -3.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_surface",
+            -3.0
+          ],
+          [
+            "music_inner",
+            -83.0
+          ]
+        ],
+        "goal_ms": 111549,
+        "dwell_ms": 7430,
+        "goal_edge": {
+          "master80": 80,
+          "music80": 150,
+          "master60": 90,
+          "music60": 160
+        },
+        "result_tail": {
+          "master80": 2470,
+          "music80": 2470,
+          "master60": 2840,
+          "music60": 2840
+        },
+        "master_blocks_dbfs": [
+          -200.0,
+          -200.0,
+          -200.0,
+          -47.6,
+          -47.1,
+          -46.8,
+          -46.9,
+          -45.2,
+          -46.0,
+          -47.3
+        ],
+        "reused": [
+          "music_surface",
+          "music_inner"
+        ]
+      },
+      {
+        "action": "main",
+        "src": "spatial_rubik_spatial_puzzle_01",
+        "dst": "",
+        "button_ms": 126317,
+        "after_ms": 126317,
+        "load_and_frame_ms": 32,
+        "retained": [],
+        "released_ms": [
+          [
+            "level",
+            33
+          ],
+          [
+            "stream",
+            33
+          ],
+          [
+            "stream",
+            33
+          ],
+          [
+            "stream",
+            33
+          ],
+          [
+            "stream",
+            99
+          ],
+          [
+            "playback",
+            99
+          ],
+          [
+            "stream",
+            99
+          ],
+          [
+            "playback",
+            99
+          ],
+          [
+            "complete",
+            99
+          ]
+        ],
+        "edge": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 90,
+          "music60": 90
+        },
+        "outgoing": [
+          [
+            "music_complete",
+            -3.0
+          ]
+        ],
+        "incoming": [
+          [
+            "music_menu",
+            -83.0
+          ]
+        ],
+        "settled": [
+          [
+            "music_menu",
+            -3.0
+          ]
+        ],
+        "goal_ms": 124180,
+        "dwell_ms": 2137,
+        "goal_edge": {
+          "master80": 90,
+          "music80": 160,
+          "master60": 90,
+          "music60": 160
+        },
+        "result_tail": {
+          "master80": 0,
+          "music80": 0,
+          "master60": 0,
+          "music60": 0
+        },
+        "master_blocks_dbfs": [
+          -36.3,
+          -37.8,
+          -52.2,
+          -58.7,
+          -51.7,
+          -48.2,
+          -46.0,
+          -45.1,
+          -45.2,
+          -45.8
+        ],
+        "reused": []
+      }
+    ]
+  }
+]
