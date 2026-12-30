@@ -12,12 +12,21 @@ float hash21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+// Hash the integer lattice directly. Adjacent water cells must share
+// identical corners even when the driver contracts multiply-adds.
+float water_seed(vec2 cell) {
+	uvec2 id = uvec2(ivec2(cell));
+	uint h = id.x * 1597334677u + id.y * 3812015801u;
+	h = (h ^ (h >> 16u)) * 2246822519u;
+	return float(h ^ (h >> 13u)) * (1.0 / 4294967296.0);
+}
+
 float noise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
-		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0)), u.x), u.y);
+	return mix(mix(water_seed(i), water_seed(i + vec2(1.0, 0.0)), u.x),
+		mix(water_seed(i + vec2(0.0, 1.0)), water_seed(i + vec2(1.0)), u.x), u.y);
 }
 
 // Bell towers, measured in viewport heights. Local y runs upwards from the
@@ -84,7 +93,7 @@ vec3 shore(vec3 sky, vec2 uv, float night, float clock_phase) {
 	result = mix(result,ink,0.43*max(trees,near_bank));
 	float mist = 1.0-smoothstep(0.0,0.103,y);
 	result = mix(result,air,mist*0.39);
-	return mix(sky,result,fade*mix(1.0,0.25+0.09*ripple,water)*(1.0-smoothstep(0.76,0.85,uv.y)));
+	return mix(sky,result,fade*mix(1.0,0.37+0.13*ripple,water)*(1.0-smoothstep(0.77,0.88,uv.y)));
 }
 
 void fragment() {
@@ -110,23 +119,37 @@ void fragment() {
 	color = mix(color, vec3(0.146,0.166,0.274), night*disc*limb*0.84);
 	color += vec3(0.094,0.071,0.038) * (1.0-night) * exp(-radius*radius*11.0);
 
-	// Quiet ridgelines at three distances, restricted to the lower margin.
-	float far_ridge = 0.76 + sin(p.x * 4.0 + 0.8) * 0.026 + sin(p.x * 10.5) * 0.014;
-	float mid_ridge = 0.84 + sin(p.x * 5.2 + 2.0) * 0.028 + sin(p.x * 13.0) * 0.011;
-	float near_ridge = 0.94 + sin(p.x * 3.0 + 1.0) * 0.032;
-	color = mix(color, mix(vec3(0.25, 0.40, 0.40), vec3(0.18, 0.20, 0.31), night), smoothstep(far_ridge, far_ridge + 0.018, uv.y) * 0.52);
-	color = mix(color, mix(vec3(0.19, 0.34, 0.35), vec3(0.13, 0.155, 0.26), night), smoothstep(mid_ridge, mid_ridge + 0.012, uv.y) * 0.66);
-	color = mix(color, mix(vec3(0.14, 0.275, 0.29), vec3(0.085, 0.115, 0.205), night), smoothstep(near_ridge, near_ridge + 0.009, uv.y) * 0.7);
+	// The foreground is a wash of open water. Reuse both mist fields so
+	// there is no continuous rim, bank or false platform under the puzzle.
+	if (uv.y > 0.58) {
+		float a = noise(vec2(p.x * 2.2 - phase * 0.006, uv.y * 5.0));
+		float b = noise(vec2(p.x * 3.1 + phase * 0.003, uv.y * 7.0 + 8.0));
+		float lake = smoothstep(0.695, 0.875, uv.y + (a - 0.5) * 0.047);
+		vec3 deep = mix(vec3(0.148,0.312,0.322),vec3(0.078,0.098,0.19),night);
+		color = mix(color,deep,lake*(0.51+0.26*b));
+		float fog = (uv.y - 0.755 - (a-0.5)*0.042)*14.0;
+		color = mix(color,mix(vec3(0.60,0.71,0.66),vec3(0.39,0.42,0.56),night),
+			0.115*exp(-fog*fog));
+	}
 
-	// Two slow, broad mist bands; not volumetric fog over the subject.
-	float mist_a = noise(vec2(p.x * 2.2 - phase * 0.006, uv.y * 5.0));
-	float mist_b = noise(vec2(p.x * 3.1 + phase * 0.003, uv.y * 7.0 + 8.0));
-	float mist = exp(-pow((uv.y - 0.77 - (mist_a - 0.5) * 0.065) * 18.0, 2.0));
-	mist += exp(-pow((uv.y - 0.91 - (mist_b - 0.5) * 0.04) * 24.0, 2.0)) * 0.45;
-	color = mix(color, mix(vec3(0.52, 0.66, 0.62), vec3(0.37, 0.39, 0.53), night), mist * 0.12);
-
-	if (uv.y > 0.255 && uv.y < 0.85 && abs(uv.x-0.5) > 0.215) {
+	if (uv.y > 0.255 && uv.y < 0.88 && abs(uv.x-0.5) > 0.215) {
 		color = shore(color,uv,night,phase);
+	}
+
+	// Broken horizontal glints. Use a single stretched noise field only
+	// below the mist. The soft column tracks the disc across aspect ratios.
+	if (uv.y > 0.70 && uv.y < 0.95) {
+		float depth = smoothstep(0.70,0.80,uv.y)*(1.0-smoothstep(0.855,0.95,uv.y));
+		float side = smoothstep(0.12,0.44,abs(uv.x-0.5));
+		float spread = 0.038 + (uv.y-0.70)*0.42;
+		float dx = moon.x / spread;
+		float column = 1.0/(1.0+dx*dx);
+		float row = uv.y*114.0 + phase*0.052;
+		float wave = noise(vec2(p.x*16.0 + 0.52*sin(row*0.86 + phase*0.19),row));
+		float flash = smoothstep(0.60,0.93,wave);
+		vec3 silver = mix(vec3(0.96,0.86,0.63),vec3(0.60,0.72,1.0),night);
+		color += depth * (silver * (0.019+0.128*flash)*column
+			+ (wave-0.5)*(0.008+0.043*side));
 	}
 
 	// Sparse deterministic dust, dimmed in the central play area.
@@ -136,13 +159,23 @@ void fragment() {
 	vec2 offset = vec2(hash21(cell + 19.0), hash21(cell + 47.0));
 	float dot_radius = length(fract(dust_uv) - (0.18 + offset * 0.64));
 	float dust = (1.0 - smoothstep(0.015, 0.055, dot_radius)) * step(0.968, seed);
+	// Give only a few existing shore motes a larger, softly lit envelope.
+	// The same moving cell drives core and halo, including frozen frames.
+	if (seed > 0.944 && uv.y > 0.59 && abs(uv.x-0.5) > 0.23) {
+		float banks = smoothstep(0.23,0.39,abs(uv.x-0.5)) * smoothstep(0.59,0.72,uv.y)
+			* (1.0-smoothstep(0.84,0.94,uv.y));
+		float glow = 1.0-smoothstep(0.0,0.17,dot_radius);
+		float point = 1.0-smoothstep(0.018,0.073,dot_radius);
+		color += mix(vec3(1.0,0.83,0.48),vec3(0.64,0.80,1.0),night)
+			* banks * (0.05*glow+0.18*point) * (0.79+0.21*sin(phase*0.56+seed*158.0));
+	}
 	float margin = smoothstep(0.2, 0.52, abs(uv.x - 0.5)) + smoothstep(0.26, 0.45, abs(uv.y - 0.48));
 	color += mix(vec3(0.41, 0.57, 0.48), vec3(0.46, 0.49, 0.67), night) * dust * clamp(margin, 0.1, 0.6);
 	float vignette = smoothstep(0.25, 0.82, length((uv - 0.5) * vec2(0.8, 1.0)));
 	color *= 1.0 - vignette * 0.15;
 	// The existing HUD has dark controls at the bottom, without a panel.
 	// Keep that quiet strip light enough in both worlds, without touching UI.
-	float lower_haze = smoothstep(0.84, 0.94, uv.y);
+	float lower_haze = smoothstep(0.845, 0.965, uv.y);
 	color = mix(color, mix(vec3(0.43, 0.55, 0.53), vec3(0.43, 0.46, 0.56), night), lower_haze * 0.86);
 	// Subtle fixed grain avoids bands, without temporal noise.
 	color += (hash21(floor(uv * vec2(1920.0, 1080.0))) - 0.5) / 700.0;
