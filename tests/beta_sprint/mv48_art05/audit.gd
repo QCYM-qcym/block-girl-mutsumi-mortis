@@ -63,5 +63,27 @@ func run():
 		shell.show_main_menu()
 		for frame in 5:
 			await process_frame
+	# The first chapter also uses the atmosphere shader, through a SubViewport.
+	for index in [0, 3]:
+		shell.start_level(catalog.entries[index].id)
+		var classic = shell.adapter.level
+		var scene_tag := "L01" if index == 0 else "L04"
+		await shot(scene_tag+"_start")
+		assert(classic.get_presentation_world() == 0)
+		var path := [KEY_W,KEY_W,KEY_W] if index == 0 else [KEY_W,KEY_A]
+		path.append(KEY_SPACE)
+		for code in path:
+			for down in [true,false]:
+				var event := InputEventKey.new()
+				event.pressed = down
+				event.physical_keycode = code
+				event.keycode = code
+				Input.parse_input_event(event)
+				await process_frame
+			for frame in 50: await process_frame
+		await shot(scene_tag+"_inner")
+		assert(classic.get_presentation_world() == 1)
+		shell.show_main_menu()
+		for frame in 5: await process_frame
 	print("AUDIT_DONE")
 	shell.call_deferred("request_quit")
