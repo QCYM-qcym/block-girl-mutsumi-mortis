@@ -3,6 +3,7 @@ extends Node
 const ENAMEL := """
 shader_type spatial;
 render_mode diffuse_burley, specular_disabled;
+uniform vec3 stone : source_color;
 uniform vec3 ink : source_color;
 uniform vec3 rim : source_color;
 uniform vec3 pearl : source_color;
@@ -43,12 +44,36 @@ void fragment() {
 		trim = fill(abs(max(q.x,q.y)-0.31)-0.016);
 		mark = fill(abs(d-0.222)-0.032);
 		badge = fill(d-0.123);
+	} else if (part == 3) {
+		// Echo the pad on the lowest stone, visible from either side of the arch.
+		float u = abs(pos.z) > 0.20 ? abs(pos.x) : abs(pos.z);
+		float d = u + 0.78 * abs(pos.y);
+		if (abs(pos.z) > 0.20) { d = 1.0; }
+		badge = fill(d - 0.107);
+		trim = fill(abs(d - 0.105) - 0.014);
+		mark = engaged ? fill(d - 0.072) : fill(abs(d - 0.059) - 0.014);
+	} else if (part == 4) {
+		badge = fill(abs(pos.y - 0.017) - 0.054);
+		trim = fill(abs(pos.y - 0.054) - 0.011);
+		if (engaged) {
+			mark = fill(abs(pos.y - 0.008) - 0.023);
+		}
+	} else if (part == 5) {
+		float line = abs(pos.y - 0.012);
+		badge = fill(line - 0.079);
+		trim = fill(abs(line - 0.064) - 0.009);
+		if (engaged) {
+			mark = fill(line - 0.035);
+		}
 	} else {
 		// A front-edge inlay remains visible while the actor covers the pad.
 		trim = fill(abs(pos.y)-0.016);
 	}
 	vec3 enamel = mix(ink,rim,engaged ? 0.51 : 0.14);
 	vec3 base = mix(enamel, ink*0.59, badge);
+	if (part >= 3) {
+		base = mix(stone, enamel * 0.81, badge);
+	}
 	ALBEDO = mix(mix(base,rim,trim),pearl,mark);
 	EMISSION = pearl*(0.27*mark + trim*(engaged ? 0.21 : 0.05));
 	ROUGHNESS = 0.86;
@@ -69,16 +94,24 @@ func bind(host: Node) -> void:
 		var part := -1
 		if gate and label.begins_with("Moving leaf segment"):
 			part = 0
+		elif gate and label.begins_with("Frame pier ") and label.ends_with(" 0"):
+			part = 3
+		elif gate and label.begins_with("Dressed frame foot "):
+			part = 4
+		elif not gate and label == "Recessed foundation":
+			part = 5
 		elif not gate and label == "Inset pressure pad":
 			part = 1
 		elif not gate and label == "Dressed upper slab":
 			part = 2
 		if part < 0:
 			continue
-		var mechanism: Node = host.presenter.mechanisms[row.world]["gate" if gate else "plate"]
+		var mechanism: Node = host.presenter.mechanisms[row.world]["gate" if part == 0 else "plate"]
 		var mat := ShaderMaterial.new()
 		mat.shader = shader
 		var surface: bool = row.world == 0
+		if part >= 3:
+			mat.set_shader_parameter("stone",Color("d8d6c9") if surface else Color("555f80"))
 		mat.set_shader_parameter("ink",Color("466769") if surface else Color("30314e"))
 		mat.set_shader_parameter("rim",Color("88a99f") if surface else Color("807ead"))
 		mat.set_shader_parameter("pearl",Color("ffefbc") if surface else Color("dedbff"))
