@@ -61,10 +61,11 @@ func sync() -> void:
 	var feedback: String = page.feedback if spatial else (level.feedback.text if level.feedback.visible else "")
 	var controls: String = page.controls if spatial else level.footer.text
 	var contact := int(page.get("contact_face",0))
+	var upper := int(page.get("upper_face",0))
 	var extra := ""
 	if enhanced_hints and _strip.modulate.a > 0.0 and feedback.is_empty():
 		extra = ExtraHint.describe(level, spatial, layer_id, cue)
-	var signature := [layer_id, camera, title, objective, feedback, controls, cue, page.contrast, page.input_hints, contact, extra]
+	var signature := [layer_id, camera, title, objective, feedback, controls, cue, page.contrast, page.input_hints, contact, upper, extra]
 	if _last == signature: return
 	_last = signature
 	world_layer = layer_id
@@ -73,8 +74,10 @@ func sync() -> void:
 	_palette = Palette.colors(world_layer, _contrast)
 	title_label.text = title
 	var world: String = level.get_world_label() if spatial else ("表世界 · 若叶睦" if world_layer == 0 else "里世界 · Mortis")
-	world_label.text = world + "     /     " + DIRECTIONS[camera] + "向"
-	if contact > 0: world_label.text += "     /     朝下  %d" % contact
+	var gap := "  /  " if upper > 0 else "     /     "
+	world_label.text = world + gap + DIRECTIONS[camera] + "向"
+	if upper > 0: world_label.text += gap + "朝上  %d" % upper
+	if contact > 0: world_label.text += gap + "朝下  %d" % contact
 	objective_label.text = objective
 	_strip.text = cue
 	if not spatial:

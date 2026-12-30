@@ -30,6 +30,22 @@ func capture(level, stage):
 	var tag = "S%02d_step%d_q%d"%[Maps.ids().find(level.map_id)+1,stage,state.camera_quadrant]
 	var hud = level.hud
 	assert(hud.visible and shell.view.pause_button.is_visible_in_tree())
+	# Cross-check the committed HUD against settled face badges, even when
+	# the upper badge is partly hidden behind the light blocker.
+	var page = level.get_hint_presentation()
+	if level.map_id in [&"orientation_loop_lab", &"face_lock_lab", &"rubik_spatial_puzzle_01"]:
+		var pose = host.project_pose(state.player)
+		assert(pose.ok)
+		var upper := 0
+		var lower := 0
+		for badge in host.actor.get_node("LocalFaceMarks").get_children():
+			var dot: float = (-badge.global_basis.z.normalized()).dot(pose.support_normal)
+			if dot > 0.999: upper = int(badge.get_meta("local_face")) + 1
+			if dot < -0.999: lower = int(badge.get_meta("local_face")) + 1
+		assert(upper > 0 and lower > 0 and page.upper_face == upper and page.contact_face == lower)
+		assert(hud.world_label.text.contains("朝上  %d" % upper) and hud.world_label.text.ends_with("朝下  %d" % lower))
+	else:
+		assert(page.upper_face == 0 and not hud.world_label.text.contains("朝上"))
 	var panels = {"header":box(hud._header),"pause":box(shell.view.pause_button.get_global_rect())}
 	for key in ["_strip","footer","feedback_label"]:
 		var control = hud.get(key)

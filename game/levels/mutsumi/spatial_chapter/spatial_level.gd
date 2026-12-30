@@ -15,6 +15,7 @@ const Accents = preload("res://game/levels/mutsumi/spatial_chapter/visuals/mecha
 const Orientation = preload("res://foundation/orientation/discrete_orientation.gd")
 const Geometry = preload("res://foundation/spatial/surface_geometry.gd")
 var _contact_face := 0
+var _upper_face := 0
 const GUIDE := "res://game/levels/mutsumi/spatial_chapter/guidance/guide_zh.json"
 const ContextGuide = preload("res://game/levels/mutsumi/spatial_chapter/guidance/contextual_guide.gd")
 const FallPermission = preload("res://foundation/game_feel/fall_permission.gd")
@@ -203,14 +204,17 @@ func _refresh_guidance(state: Dictionary) -> void:
 	# Use the committed pose and formal support normal. Never infer a lock
 	# state from a number, or sample the moving mesh during a roll.
 	_contact_face = 0
+	_upper_face = 0
 	if map_id not in [&"orientation_loop_lab",&"face_lock_lab",&"rubik_spatial_puzzle_01"]: return
 	var pose: Dictionary = host.project_pose(state.player)
 	if not pose.ok: return
 	for number in 6:
 		var normal: Vector3i = Geometry.face_frame(number).normal
-		if Orientation.apply(state.player.orientation, normal) == -Vector3i(pose.support_normal):
+		var direction := Orientation.apply(state.player.orientation, normal)
+		if direction == -Vector3i(pose.support_normal):
 			_contact_face = number + 1
-			return
+		elif direction == Vector3i(pose.support_normal):
+			_upper_face = number + 1
 
 func get_world_label() -> String:
 	if not is_instance_valid(host) or not host.runtime.is_loaded(): return ""
@@ -235,6 +239,7 @@ func get_hint_presentation() -> Dictionary:
 	return {"title":description.get("title", ""),"objective":_guide.get("objective",description.get("objective", "")),
 		"hint":_guide.get("hint",description.get("hint", "")),"hint_visible":is_instance_valid(host) and host._hint_visible and _can_toggle_hint(),
 		"camera_quadrant":state.get("camera_quadrant", 0),"contact_face":_contact_face,
+		"upper_face":_upper_face,
 		"feedback":feedback,
 		"controls":controls,
 		"hint_strength":_options.hint_strength,"input_hints":_options.input_hints,"contrast":_options.contrast}
