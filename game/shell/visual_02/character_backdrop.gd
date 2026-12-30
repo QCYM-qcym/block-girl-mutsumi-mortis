@@ -78,6 +78,90 @@ func _dress_hair(model: Node3D) -> void:
    finish.set_shader_parameter("shade", Vector3(0.39,0.59,0.53) if _layer == 0 else Vector3(0.45,0.46,0.65))
    mesh.set_surface_override_material(surface, finish)
 
+# Mortis menu only. Local cloth coordinates follow turns and leans. Keep the
+# original paint, shared mesh resources and the rest of the scene untouched.
+const CLOTH_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+uniform vec3 dye;
+uniform vec3 origin;
+uniform vec3 extent;
+uniform int cut;
+varying vec3 cloth;
+void vertex() {
+ cloth = (VERTEX - origin) / max(extent, vec3(0.0001));
+}
+void fragment() {
+ float u = cloth.x;
+ float v = cloth.y;
+ float rim = 1.0 - clamp(abs(dot(normalize(NORMAL), VIEW)), 0.0, 1.0);
+ float edge_width = fwidth(v);
+ float value = 1.0;
+ float trim = 0.0;
+ if (cut == 0) {
+  // Broad, soft highlight across the crown, with a darker roll at the brim.
+  value = 0.65 + 0.57 * smoothstep(0.0, 0.85, v) + 0.17 * rim * rim;
+ } else if (cut == 1) {
+  value = 0.66 + 0.34 * sin(3.14159 * v);
+  trim = 1.0 - smoothstep(0.0, 0.045 + edge_width, abs(v - 0.20));
+ } else if (cut == 2) {
+  // Satin gathers: a shaded fold between two softly lit edges.
+  float fold = v - 0.44 - 0.07 * sin(3.14159 * u);
+  value = 0.74 + 0.48 * smoothstep(0.0, 0.29, abs(fold)) + 0.18 * rim;
+ } else if (cut == 3) {
+  value = 0.72 + 0.43 * smoothstep(0.0, 0.9, v);
+ } else {
+  value = mix(0.70, 1.16, smoothstep(0.0, 0.78, u)) * (1.0 - 0.30 * v);
+ }
+ ALBEDO = dye * value + vec3(0.066,0.078,0.105) * trim;
+ SPECULAR = cut == 2 ? 0.29 : 0.13;
+ ROUGHNESS = cut == 2 ? 0.62 : 0.84;
+}
+"""
+var _cloth_shader: Shader
+
+enum Fabric { CROWN, BAND, RIBBON, COLLAR, PLEAT }
+
+func _dress_mortis(model: Node3D) -> void:
+ if not _cloth_shader:
+  _cloth_shader = Shader.new()
+  _cloth_shader.code = CLOTH_SHADER
+ for mesh in model.find_children("*", "MeshInstance3D", true, false):
+  if mesh.mesh.get_surface_count() != 1: continue
+  var source := mesh.get_active_material(0) as StandardMaterial3D
+  if not source or source.albedo_texture: continue
+  var cut := Fabric.CROWN
+  var dye: Vector3
+  match source.resource_name:
+   "Mortis | soft ink bonnet":
+    if mesh.name.begins_with("Mortis_bonnet_crown"):
+     dye = Vector3(0.030,0.034,0.054)
+    else:
+     cut = Fabric.BAND
+     dye = Vector3(0.027,0.028,0.050)
+   "Mortis | folded graphite ribbon":
+    if mesh.name.contains("round_collar"):
+     cut = Fabric.COLLAR
+     dye = Vector3(0.082,0.092,0.137)
+    else:
+     cut = Fabric.RIBBON
+     dye = Vector3(0.134,0.131,0.199)
+   "Mortis | Uniform | woven blue", "Mortis | Uniform | folded cloth":
+    cut = Fabric.PLEAT
+    dye = Vector3(0.039,0.049,0.078)
+   "Mortis | muted teal enamel":
+    cut = Fabric.COLLAR
+    dye = Vector3(0.115,0.36,0.34)
+   _:
+    continue
+  var fabric := ShaderMaterial.new()
+  fabric.shader = _cloth_shader
+  fabric.set_shader_parameter("cut",cut)
+  fabric.set_shader_parameter("dye",dye)
+  fabric.set_shader_parameter("origin",mesh.get_aabb().position)
+  fabric.set_shader_parameter("extent",mesh.get_aabb().size)
+  mesh.material_override = fabric
+
 func _ready() -> void:
  mouse_filter = Control.MOUSE_FILTER_IGNORE
  stretch = true
@@ -188,6 +272,7 @@ func _load_model() -> void:
  _character.add_child(model)
  _visual_only(model)
  _dress_hair(model)
+ if _layer == 1: _dress_mortis(model)
  _bounds = _mesh_bounds(model, model)
  var height := maxf(_bounds.size.y, 0.01)
  var factor := 3.6 / height
