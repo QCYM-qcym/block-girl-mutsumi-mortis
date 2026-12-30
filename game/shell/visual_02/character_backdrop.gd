@@ -327,6 +327,10 @@ func _mesh_bounds(node: Node, origin: Node3D) -> AABB:
 
 func _resize() -> void:
  if not is_instance_valid(_viewport): return
+ # Keep the plinth clear of the bottom shortcut on near-square windows.
+ var narrow := 1.0 - smoothstep(1.34, 1.65, size.x / maxf(size.y, 1.0))
+ _camera.size = 4.8 + 0.46 * narrow
+ _camera.v_offset = -0.24 * narrow
  _pose()
 
 func _can_render() -> bool:
@@ -400,7 +404,7 @@ func _pose() -> void:
  var aspect := size.x / maxf(size.y, 1.0)
  # Reserve space for the outer corner on narrow menus.
  var anchor := lerpf(0.14, 0.17, smoothstep(4.0 / 3.0, 16.0 / 9.0, aspect))
- _character.position = Vector3(4.8 * aspect * anchor, 0, 0)
+ _character.position = Vector3(_camera.size * aspect * anchor, 0, 0)
  var up := Vector2(sin(lean), cos(lean))
  var lowest := INF
  for point in _outlines[_layer]: lowest = minf(lowest, up.dot(point))
