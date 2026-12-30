@@ -1,0 +1,96 @@
+{
+  "process": {
+    "head": "10b7c11c4969c82e5d2228ad8b86e771743536ef",
+    "engine": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424",
+    "runner": "383d1cef26d886a2e4e101bce8d6ca229c3e98fbb56bbed5fb48c8b7d3a6e9cc",
+    "probe": "a794a416941a074fa6af7c469e6534fbf5c06f12bb38d5894cab71292d438ade",
+    "desktop": "private CreateDesktopW",
+    "os_input": false,
+    "stderr": "NOT_CAPTURED_SEPARATELY",
+    "human_qa": "NOT_RUN",
+    "save_fixture": "fresh slot with L01-L05 unlocked",
+    "import_exit": 0,
+    "import_diagnostics": [],
+    "import_changes": [],
+    "exit_code": 0,
+    "pid": 30356,
+    "diagnostics": [],
+    "drift": [],
+    "checks": 237,
+    "failures": [],
+    "passed": true,
+    "report": "0244ab45a546db58c5c35b6cb576bd750b224064d39f2bddc36796dfd6cb7095"
+  },
+  "local_evidence": "E:/godot/qa/mv64-rt01-verify",
+  "sources_sha256": "af3e2a2b325bd20dde677185b8a7855efd61ed89dd8b1439db29a82c4d45b975",
+  "size": "960x720",
+  "fixed_fps": 60,
+  "levels": 5,
+  "input_events": 176,
+  "commit_signals": 50,
+  "shift_rejected_signals": 1,
+  "observations": {
+    "attempts": 19,
+    "frames": 540,
+    "transform_changes": 0,
+    "commits": 0,
+    "fresh_feedback": 0,
+    "prior_shift_text": 1,
+    "audio_cues": 0
+  },
+  "controls": {
+    "bridge": {
+      "adjacent_supported": false,
+      "desired": "(1, 0)",
+      "neighbor": "(9, 2)",
+      "state": {
+        "busy": false,
+        "camera": 1,
+        "cell": "(3, 2)",
+        "complete": false,
+        "door": false,
+        "link": true,
+        "moves": 3,
+        "orientation": "(0, 1, 0)|(-1, 0, 0)|(0, 0, 1)",
+        "phase": "idle",
+        "plate": false,
+        "reason": "aligned authored pair",
+        "revision": 2,
+        "world": 0
+      }
+    },
+    "roll": {
+      "after": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.0, -1.0), Z: (0.0, 1.0, 0.0), O: (-6.5, 0.74, 1.5)]",
+      "before": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (-6.5, 0.74, 2.5)]",
+      "cues": [
+        "roll",
+        "land"
+      ],
+      "mid": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.793353, -0.608761), Z: (0.0, 0.608761, 0.793353), O: (-6.5, 0.941057, 2.083333)]"
+    }
+  },
+  "images_sha256": {
+    "L01_gap.png": "90a9299693285a328b29fcdf084d1955e0884ca7d9f47b1da01d2e59c2a78eff",
+    "L01_gate.png": "c8519fec2181a0a589458cfce4427c53f0bd17250c90e38b3dcb09f9954220bb",
+    "L01_reverse_gate.png": "a3cc1360c19ef17fdb7aedf0fa06c331631fc4b7994f8071abad881d8e6447c2",
+    "L01_side.png": "30bb0ff009a832f947eded5ade81749a98d4aa5e6bb4742807bbca05f564d8dd",
+    "L01_spawn.png": "ad215e9249d93c5a5e892b5d57327da32c56f91db77658eab824a70d08ec7a04",
+    "L02_after_shift_denied.png": "9a5eb7732aaf0b2f0c7495ee839fbf4541884e08bb5f894b9bbc3351361554fa",
+    "L02_held.png": "88844f3b492210d357b9ceb65ba4776838101cebcd52c9479e89442c4095c03c",
+    "L02_roll.png": "4ba25a4509903bf2c324bbd7748a9955e9a6b7349a46aa180ca37a8e13309329",
+    "L02_shift.png": "19facf6bdb7b210dba3e38c43cd40177d7ce2891b45e0a23355fdeb740625230",
+    "L02_spawn.png": "d1e43ce802240ba11443482606bb56512d5c33adc2a06559af6d82527f64871c",
+    "L03_a_side.png": "baab9eef64e8fd5c9b8041e3d959a3e28d07330b291cf86fcd6e35abad3ee90a",
+    "L03_a_wrong_view.png": "5d26211ce7e542a02987f1377b54f95497ac238f497b815e3008bd75152fb008",
+    "L03_a_wrong_world.png": "29f3d920c055056271b327c60fac87c0141ecf7da9442f6dd064aab273e60a9d",
+    "L03_b_wrong_view.png": "98a1e0fc225a9a709566a18bef17539a74de3ca923e6626f787d207feda4e765",
+    "L03_both_wrong.png": "ea339a6a0ded3d8d6f6e2d8d7949f6b9782cd4e7c090cc6a34bc50d0c494c8e7",
+    "L03_spawn.png": "ceed24caa37fddd0a2e6d305554d3cc30c81c584992cc7b642fbefe3aea6ac77",
+    "L04_spawn.png": "22358c829a46c2efa52273386889b997673a6a247b3acb885fb7628e7f3abc04",
+    "L04_surface_anchor.png": "6d4e176d12cc2b00c1057b3502c7c6343dabfdaae7342540c687a144b2e232ec",
+    "L05_gate.png": "c0b9889177a40e95b3088c084161035072e32951d371336f2ce61c78e23ef928",
+    "L05_reverse_gate.png": "45014ce71cba31c1f2cce9c2b3edde69050b579afc652e97941e6901ce8950d3",
+    "L05_side.png": "da564736a5ed6688bd5b72a7f1e74541f970b176b9233f0236f5793f2564e21a",
+    "L05_spawn.png": "db6e0a9c40a095868d5f2f3e148f03c8db2fcadc73d0c007d4d2071938ec4dc3"
+  }
+}

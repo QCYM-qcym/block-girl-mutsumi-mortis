@@ -441,7 +441,88 @@ func _layout() -> void:
 		_preview_caption_line.add_theme_color_override("font_color",colors.ink)
 		_describe_preview()
 
+# A passive overlay keeps native button text, press handlers and focus geometry.
+class PreviewMark extends Control:
+	var button: Button
+	var role: int
+	var palette: Dictionary
+	var reduced := false
+	var amount := 0.0
+	var motion: Tween
+
+	func _init(owner_button: Button, index: int) -> void:
+		button = owner_button
+		role = index
+		name = "PreviewMark"
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		focus_mode = Control.FOCUS_NONE
+		for event in [button.mouse_entered, button.mouse_exited, button.focus_entered,
+				button.focus_exited, button.visibility_changed, button.button_down, button.button_up]:
+			event.connect(_refresh)
+
+	func configure(colors: Dictionary, quiet: bool) -> void:
+		palette = colors
+		reduced = quiet
+		_refresh()
+
+	func _refresh() -> void:
+		if not is_inside_tree(): return
+		var active := button.is_visible_in_tree() and (button.is_hovered() or button.has_focus())
+		var target := 1.0 if active else 0.0
+		if motion and motion.is_valid(): motion.kill()
+		if reduced or not button.is_visible_in_tree() or is_equal_approx(amount,target):
+			_set_amount(target)
+		else:
+			motion = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			motion.tween_method(_set_amount, amount, target, 0.16)
+
+	func _set_amount(value: float) -> void:
+		amount = value
+		queue_redraw()
+
+	func _draw() -> void:
+		if palette.is_empty(): return
+		var tint: Color = palette.accent
+		if role == 4:
+			# Leave the Host's steps icon, text and focus border intact.
+			var end := Vector2(size.x - 23 + 5 * amount, size.y * 0.5)
+			draw_line(end-Vector2(27 + 5 * amount,0), end, tint, 1.4, true)
+			draw_polyline(PackedVector2Array([end-Vector2(6,6),end,end-Vector2(6,-6)]),tint,1.6,true)
+			draw_circle(end-Vector2(33 + 5 * amount,0),2.0,palette.leaf,true,-1,true)
+			return
+		if button.get_draw_mode() in [Button.DRAW_PRESSED, Button.DRAW_HOVER_PRESSED]: tint = Color(palette.face,1.0)
+		var center := Vector2(24,12)
+		draw_set_transform(center, (amount * 0.22 if role == 0 else 0.0), Vector2.ONE * (1.0 + 0.09 * amount))
+		match role:
+			0:
+				draw_circle(Vector2.ZERO,3.15,tint,false,1.35,true)
+				for i in 8:
+					var ray := Vector2.from_angle(i*PI/4)
+					draw_line(ray*4.7,ray*6.5,tint,1.25,true)
+			1:
+				draw_arc(Vector2.ZERO,5.0,-1.48,-6.36,24,tint,1.4,true)
+				draw_arc(Vector2(2.6,-2.6),4.7,1.2,3.52,20,tint,1.6,true)
+				draw_circle(Vector2(3.5,-3.5),1.25,tint,true,-1,true)
+			2:
+				draw_arc(Vector2.ZERO,5.4,-0.3,4.78,24,tint,1.6,true)
+				draw_polyline(PackedVector2Array([Vector2(-1,-7),Vector2(3,-5),Vector2(-1,-2)]),tint,1.5,true)
+			3:
+				draw_set_transform(center, -0.35 - 0.14 * amount)
+				draw_rect(Rect2(-4.5,-4.5,9,9),tint,false,1.5,true)
+				draw_set_transform(center)
+				draw_line(Vector2(-7,7),Vector2(7,7),tint,1,true)
+
+func _mark(button: Button, role: int, colors: Dictionary) -> void:
+	var mark := button.get_node_or_null("PreviewMark") as PreviewMark
+	if not mark:
+		mark = PreviewMark.new(button,role)
+		button.add_child(mark)
+		mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mark.configure(colors,_reduced_motion)
+
 func _style_toolbar(colors: Dictionary) -> void:
+	for row in get_tree().get_nodes_in_group(MenuRow.FLOATING_SHORTCUT):
+		if get_parent().is_ancestor_of(row): _mark(row,4,colors)
 	# Keep selection inside the circle and keyboard focus outside it. A pointer
 	# over a selected world must not fall back to the theme's rectangular hover.
 	var normal := _disc(colors.face,colors.seam)
@@ -454,9 +535,12 @@ func _style_toolbar(colors: Dictionary) -> void:
 	focus.set_corner_radius_all(28)
 	for button in _toolbar.get_children():
 		button.disabled = not _toolbar.visible
+		button.add_theme_font_override("font",Tokens.font(false,550))
+		button.add_theme_font_size_override("font_size",19)
+		_mark(button,button.get_index(),colors)
 		if not button.toggle_mode:
 			button.tooltip_text = "已减少动态效果" if _reduced_motion else ("轻轻转身" if button.get_index() == 2 else "轻轻侧倾")
-			button.modulate.a = 0.68 if _reduced_motion and not _contrast else 1.0
+			button.modulate.a = 0.84 if _reduced_motion and not _contrast else 1.0
 		if button.toggle_mode:
 			button.set_pressed_no_signal(button == world_buttons[_world_layer])
 		button.add_theme_stylebox_override("normal",normal)
@@ -469,6 +553,7 @@ func _style_toolbar(colors: Dictionary) -> void:
 
 func _disc(fill: Color, rim: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
+	style.content_margin_top = 15.0
 	style.bg_color = fill
 	style.border_color = rim
 	style.set_border_width_all(1)

@@ -34,6 +34,7 @@ var _completed := false
 var _epoch := 0
 var _last_commit := 0
 var _pending_goal: Dictionary = {}
+var _edge_notice_left := 0.0
 var _options := {"reduced_motion":false,"hint_strength":1,"contrast":false,"input_hints":true}
 
 func _ready() -> void:
@@ -50,6 +51,7 @@ func _ready() -> void:
 	host.status.hide()
 	host.menu_requested.connect(_on_menu_requested)
 	host.runtime.committed.connect(_on_committed)
+	host.runtime.game_feel_event.connect(_on_feedback_event)
 	_last_commit = host.runtime.get_commit_count()
 	for module in [RoadFinish, LandingEcho, NumberedActor, ChapterFraming, MarkerLayout, Atmosphere, Accents]:
 		var visual: Node = module.new()
@@ -64,7 +66,18 @@ func _ready() -> void:
 	add_child(hud)
 	hud.bind(self)
 
-func _process(_delta: float) -> void:
+func _on_feedback_event(event: Dictionary) -> void:
+	if event.get("semantic") != "MOVE_REJECTED_EDGE":
+		_edge_notice_left = 0.0
+		return
+	if not _options.reduced_motion or _closed or _paused or _resetting or _completed: return
+	# Host consumes the event first. Only its admitted attempt owns a notice.
+	var motion: Dictionary = host.presenter.snapshot()
+	if motion.phase == "EDGE" and motion.presentation_identity == event.presentation_identity:
+		_edge_notice_left = 1.2
+
+func _process(delta: float) -> void:
+	_edge_notice_left = maxf(0.0, _edge_notice_left - delta)
 	if not _closed and is_instance_valid(hud): hud.sync()
 	if not _pending_goal.is_empty(): _complete_if_current()
 
@@ -109,6 +122,7 @@ func _complete_if_current() -> void:
 func reset_level() -> void:
 	if _closed or not is_instance_valid(host): return
 	_resetting = true
+	_edge_notice_left = 0.0
 	_epoch += 1
 	_completed = false
 	_pending_goal = {}
@@ -122,6 +136,7 @@ func reset_level() -> void:
 
 func set_level_paused(value: bool) -> void:
 	_paused = value
+	if value: _edge_notice_left = 0.0
 	# The Shell owns foreground UI while paused or showing level completion.
 	if is_instance_valid(hud): hud.set_active(not value)
 	if _closed or not is_instance_valid(host): return
@@ -163,6 +178,7 @@ func apply_settings(values: Dictionary) -> void:
 
 func set_reduced_motion(value: bool) -> void:
 	_options.reduced_motion = value
+	if not value: _edge_notice_left = 0.0
 	if not _closed and is_instance_valid(host): host.set_reduced_motion(value)
 
 func apply_accessibility(options: Dictionary) -> void:
@@ -213,10 +229,13 @@ func get_hint_presentation() -> Dictionary:
 	var description: Dictionary = Maps.describe(map_id)
 	var state: Dictionary = host.runtime.get_state() if is_instance_valid(host) and host.runtime.is_loaded() else {}
 	var lines: PackedStringArray = host.status.text.split("\n") if is_instance_valid(host) else PackedStringArray()
+	var feedback := lines[3] if lines.size() > 3 else ""
+	if feedback.is_empty() and _edge_notice_left > 0.0:
+		feedback = "前方无路。"
 	return {"title":description.get("title", ""),"objective":_guide.get("objective",description.get("objective", "")),
 		"hint":_guide.get("hint",description.get("hint", "")),"hint_visible":is_instance_valid(host) and host._hint_visible and _can_toggle_hint(),
 		"camera_quadrant":state.get("camera_quadrant", 0),"contact_face":_contact_face,
-		"feedback":lines[3] if lines.size() > 3 else "",
+		"feedback":feedback,
 		"controls":controls,
 		"hint_strength":_options.hint_strength,"input_hints":_options.input_hints,"contrast":_options.contrast}
 
@@ -228,6 +247,7 @@ func _exit_tree() -> void:
 		host.set_process_input(false)
 		host.set_process_unhandled_key_input(false)
 		if host.runtime.committed.is_connected(_on_committed): host.runtime.committed.disconnect(_on_committed)
+		if host.runtime.game_feel_event.is_connected(_on_feedback_event): host.runtime.game_feel_event.disconnect(_on_feedback_event)
 		host._close("UNLOAD")
 
 # Read-only UI facade, separate from the game-feel Runtime/Presenter contract.
