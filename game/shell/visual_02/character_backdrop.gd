@@ -19,6 +19,7 @@ var _angles := Vector2.ZERO
 var _velocity := Vector2.ZERO
 var _target := Vector2.ZERO
 var _hold := 0.0
+var _prepare := 0.0
 var _outlines := [PackedVector2Array(), PackedVector2Array()]
 var _bounds := AABB()
 
@@ -255,12 +256,20 @@ func request_motion(kind: String) -> void:
  elif kind == "lean":
   _target = Vector2(0, deg_to_rad(8.0))
   _hold = 0.46
+ else:
+  return
+ # A second tap redirects the current gesture without rewinding its wind-up.
+ if _prepare == 0.0 and _angles.is_zero_approx() and _velocity.is_zero_approx():
+  _prepare = 0.08
+ elif _angles.length() >= 0.001:
+  _prepare = 0.0
 
 func _reset_motion() -> void:
  _angles = Vector2.ZERO
  _velocity = Vector2.ZERO
  _target = Vector2.ZERO
  _hold = 0.0
+ _prepare = 0.0
 
 func _load_model() -> void:
  for child in _character.get_children():
@@ -325,6 +334,10 @@ func _can_render() -> bool:
 
 func _sync_activity() -> void:
  if not is_instance_valid(_viewport): return
+ # Leaving the menu cancels the gesture. Losing window focus just pauses it.
+ if (not _active or not is_visible_in_tree()) and is_instance_valid(_character):
+  _reset_motion()
+  _pose()
  var rendering := _can_render()
  _viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if rendering else SubViewport.UPDATE_DISABLED
  set_process(rendering and not _reduced)
@@ -340,16 +353,40 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
  var dt := minf(delta, 0.05)
  _phase += dt
- _hold = maxf(0.0, _hold - dt)
- if _hold == 0.0: _target = Vector2.ZERO
- # Analytic critical damping. Lean leads quickly, both settle more slowly.
- var rate := 9.0 if _hold == 0.0 else (14.0 if _target.y != 0.0 else 10.0)
- var offset := _angles - _target
+ if _hold > 0.0:
+  # Split at phase boundaries so a slow frame cannot skip anticipation.
+  var active := minf(dt, _hold)
+  var lead := minf(active, _prepare)
+  if lead > 0.0:
+   _approach(-0.14 * _target, 20.0, lead)
+   _prepare -= lead
+  _approach(_target, 14.0 if _target.y != 0.0 else 10.0, active - lead)
+  _hold -= active
+  dt -= active
+  if _hold == 0.0: _target = Vector2.ZERO
+ if dt > 0.0 and (_angles != Vector2.ZERO or _velocity != Vector2.ZERO):
+  _settle(dt)
+ _pose()
+
+func _approach(goal: Vector2, rate: float, dt: float) -> void:
+ var offset := _angles - goal
  var slope := _velocity + rate * offset
  var decay := exp(-rate * dt)
- _angles = _target + (offset + dt * slope) * decay
+ _angles = goal + (offset + dt * slope) * decay
  _velocity = (_velocity - rate * dt * slope) * decay
- _pose()
+
+func _settle(dt: float) -> void:
+ # Analytic damped spring. One small follow-through, then rest.
+ const DRAG := 8.0
+ const FREQUENCY := 6.7
+ var decay := exp(-DRAG * dt)
+ var c := cos(FREQUENCY * dt) * decay
+ var s := sin(FREQUENCY * dt) * decay / FREQUENCY
+ var acceleration := (DRAG * DRAG + FREQUENCY * FREQUENCY) * _angles + DRAG * _velocity
+ _angles = c * _angles + s * (_velocity + DRAG * _angles)
+ _velocity = c * _velocity - s * acceleration
+ if _angles.length() < 0.0001 and _velocity.length() < 0.001:
+  _reset_motion()
 
 func _pose() -> void:
  if not is_instance_valid(_character): return
