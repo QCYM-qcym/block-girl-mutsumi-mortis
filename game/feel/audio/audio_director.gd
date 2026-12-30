@@ -27,6 +27,8 @@ const ENTRY_SECONDS := 0.60
 const CROSSFADE_SECONDS := 0.60
 const SHIFT_SECONDS := 0.65
 const RESULT_RELEASE_SECONDS := 0.26
+const REPLAY_FADE_SECONDS := 0.45
+var _replay_remaining := 0.0
 var _bed := 0.0
 var _exploration_mix := 0.0
 var _epoch := 0
@@ -102,6 +104,13 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _paused: return
 	_clock += delta
+	if _replay_remaining > 0.0:
+		var result: AudioStreamPlayer = _players["music:complete"]
+		if delta >= _replay_remaining or not result.playing:
+			_stop("music:complete")
+		else:
+			_replay_remaining -= delta
+			_gain("music:complete", smoothstep(0.0, REPLAY_FADE_SECONDS, _replay_remaining))
 	# A loading stall should not consume an entire transition in one gain update.
 	var step := minf(delta, 0.05)
 	if _context == "none":
@@ -205,7 +214,19 @@ func cancel(identity: Dictionary) -> void:
 	_stop_identity(identity)
 	_drop_queued(identity)
 
+# Only for an explicit classic result -> replay, immediately before the
+# host routes exploration. Never restart an expired cue or extend a fade.
+func clear_for_classic_replay() -> void:
+	var result: AudioStreamPlayer = _players.get("music:complete")
+	var keep := not _paused and result != null and result.playing
+	if keep and _replay_remaining == 0.0:
+		_replay_remaining = REPLAY_FADE_SECONDS
+	_clear_players(keep)
+
 func clear() -> void:
+	_clear_players(false)
+
+func _clear_players(keep_result: bool) -> void:
 	_epoch += 1
 	_policy.clear()
 	# A pause and a level unload can arrive in one frame. Serialize the stop
@@ -213,7 +234,9 @@ func clear() -> void:
 	# Never resume a paused voice or dispatch any cues while holding the lock.
 	var paused_teardown := _paused and is_inside_tree()
 	if paused_teardown: AudioServer.lock()
-	for key in _players: _stop(key)
+	for key in _players:
+		if keep_result and key == "music:complete": continue
+		_stop(key)
 	if paused_teardown: AudioServer.unlock()
 	_tags.clear()
 	_queued.clear()
@@ -229,6 +252,8 @@ func set_music(context: String, world_id: int = 0) -> void:
 	if not context in ["none", "menu", "exploration"] or not world_id in [0, 1]:
 		_note("invalid music context/world")
 		return
+	if context != "exploration" and _replay_remaining > 0.0:
+		_stop("music:complete")
 	if _context == context:
 		_world = world_id
 		return
@@ -281,6 +306,8 @@ func _play(key: String, identity: Variant) -> void:
 	if player == null or player.stream == null:
 		_note("unavailable cue: " + key)
 		return
+	if key == "music:complete" and _replay_remaining > 0.0:
+		_stop(key)
 	_tags[key] = identity.duplicate(true) if identity is Dictionary else identity
 	player.play()
 	player.stream_paused = _paused
@@ -291,6 +318,9 @@ func _play(key: String, identity: Variant) -> void:
 func _stop(key: String) -> void:
 	var player: AudioStreamPlayer = _players.get(key)
 	if player != null: player.stop()
+	if key == "music:complete" and _replay_remaining > 0.0:
+		_replay_remaining = 0.0
+		player.volume_db = _trims[key]
 	_tags.erase(key)
 
 func _stop_identity(identity: Dictionary) -> void:
