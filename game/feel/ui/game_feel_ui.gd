@@ -30,8 +30,8 @@ var _scroll_hint: Label
 var _heading: Label
 var _help: Label
 var _grips: Dictionary = {}
-var _checkmarks: Dictionary = {}
-var _action_plates: Dictionary = {}
+var _switch_icons: Dictionary = {}
+var _sound_status: Label
 var _presentation_world := 0
 var _presentation_contrast := false
 var _root: Control
@@ -91,6 +91,16 @@ func _build_settings() -> void:
 	_heading.autowrap_mode = TextServer.AUTOWRAP_OFF
 	column.add_child(_heading)
 	_heading.draw.connect(_draw_heading)
+	_sound_status = Tokens.label("",16)
+	_sound_status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_sound_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sound_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_heading.add_child(_sound_status)
+	_sound_status.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_sound_status.offset_right = -44
+	_sound_status.offset_top = -13
+	_sound_status.offset_bottom = 13
+	_sound_status.draw.connect(_draw_speaker)
 	settings_scroll = ScrollContainer.new()
 	settings_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -115,6 +125,8 @@ func _build_settings() -> void:
 		buttons[pair[0]] = control
 		focus_order.append(control)
 		control.toggled.connect(_controls_changed)
+	buttons.muted.toggled.connect(_refresh_sound_status.unbind(1))
+	sliders.master.value_changed.connect(_refresh_sound_status.unbind(1))
 	var error_scroll := ScrollContainer.new()
 	error_scroll.custom_minimum_size.y = 56
 	error_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -122,6 +134,9 @@ func _build_settings() -> void:
 	error_label = Tokens.label("",16)
 	error_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	error_scroll.add_child(error_label)
+	error_label.visibility_changed.connect(_refresh_sound_status)
+	settings_panel.visibility_changed.connect(_refresh_sound_status)
+	_refresh_sound_status()
 	# Keep the save/error slot reserved. It can offer a scroll cue while idle.
 	_scroll_hint = Tokens.label("",16)
 	_scroll_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -142,22 +157,14 @@ func _build_settings() -> void:
 	footer.add_theme_constant_override("separation",12)
 	column.add_child(footer)
 	for pair in [["apply","应用"],["cancel","取消"]]:
-		var row := Row.new()
+		var row := SettingsAction.new()
+		row.primary = pair[0]=="apply"
 		row.display_text = pair[1]
 		row.glyph = Tokens.icon("check" if pair[0] == "apply" else "return")
 		row.custom_minimum_size = Vector2(0,44)
 		row.configure(0.7)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		footer.add_child(row)
-		# A passive backing beneath the original MenuRow, including its focus ink.
-		var plate := Panel.new()
-		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(plate)
-		plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		row.move_child(plate,0)
-		_action_plates[row] = plate
-		row.focus_entered.connect(_style_action.bind(row))
-		row.focus_exited.connect(_style_action.bind(row))
 		buttons[pair[0]] = row
 		focus_order.append(row)
 	buttons.apply.pressed.connect(_request_apply)
@@ -176,12 +183,33 @@ func _draw_heading() -> void:
 	var colors := Palette.colors(_presentation_world,_presentation_contrast)
 	var at := Vector2(_heading.size.x-14,_heading.size.y*0.5)
 	var start := Vector2(60,at.y)
-	_heading.draw_line(start,at-Vector2(18,0),colors.seam,1.0,true)
+	var end := _sound_status.position.x-35 if _sound_status.visible else at.x-18
+	_heading.draw_line(start,Vector2(end,at.y),colors.seam,1.0,true)
 	_heading.draw_circle(start,2.0,colors.accent,true,-1,true)
 	_heading.draw_arc(at,11,0.12*PI,1.72*PI,36,colors.accent,1.2,true)
 	_heading.draw_arc(at,8,1.42*PI,2.46*PI,24,colors.seam,1.2,true)
 	_heading.draw_circle(at+Vector2(9,-6),2.0,colors.leaf,true,-1,true)
 	_heading.draw_texture_rect(Palette.white_icon(Tokens.icon("settings")),Rect2(at-Vector2(8,8),Vector2(16,16)),false,colors.ink)
+
+func _refresh_sound_status() -> void:
+	# Reflect the draft, including when the switch is scrolled offscreen.
+	# Zero volume and an explicit mute have different recovery actions.
+	var muted: bool = buttons.muted.button_pressed
+	# On save failure the host restores the mix while retaining the draft.
+	_sound_status.visible = not error_label.visible and (muted or sliders.master.value==0)
+	_sound_status.text = "已静音" if muted else "总音量 0%"
+	_sound_status.offset_left = _sound_status.offset_right-(56 if muted else 84)
+	_heading.queue_redraw()
+
+func _draw_speaker() -> void:
+	var ink := _sound_status.get_theme_color("font_color")
+	var at := Vector2(-13,_sound_status.size.y*0.5)
+	var cone := PackedVector2Array([Vector2(-8,-3),Vector2(-5,-3),Vector2(0,-7),Vector2(0,7),
+		Vector2(-5,3),Vector2(-8,3),Vector2(-8,-3)])
+	for i in cone.size(): cone[i] += at
+	_sound_status.draw_polyline(cone,ink,1.5,true)
+	for sign_x in [-1,1]:
+		_sound_status.draw_line(at+Vector2(6-3*sign_x,-3),at+Vector2(6+3*sign_x,3),ink,1.6,true)
 
 func _update_scroll_hint() -> void:
 	var bar := settings_scroll.get_v_scroll_bar()
@@ -204,16 +232,41 @@ func _draw_scroll_rule() -> void:
 		_scroll_hint.draw_line(mid+dx*span,mid+dx*(mid.x-6),colors.seam,1,true)
 		_scroll_hint.draw_circle(mid+dx*span,1.8,colors.accent,true,-1,true)
 
-func _style_action(row: Button) -> void:
-	var colors := Palette.colors(_presentation_world,_presentation_contrast)
-	var focus := row.has_focus() and not row.disabled
-	var opacity := 0.12 if row==buttons.apply else 0.035
-	var frame := Tokens.flat(Color(colors.accent,0.18 if focus else opacity))
-	frame.set_corner_radius_all(8)
-	var highlight: Color = colors.ink if _presentation_contrast else colors.accent
-	frame.border_color = highlight if focus else colors.seam
-	frame.set_border_width_all(2 if focus else 1)
-	_action_plates[row].add_theme_stylebox_override("panel",frame)
+# Same native row, focus and reduced-motion lifecycle as the pause menu.
+class SettingsAction extends Row:
+	var primary := false
+
+	func _animate_press(value: float, seconds: float) -> void:
+		super._animate_press(value,seconds)
+		_canvas.queue_redraw()
+
+	func _draw_row() -> void:
+		var colors := presentation_colors
+		var accent: Color = colors.accent
+		var focused := has_focus() and not disabled
+		var hovered := is_hovered() and not disabled
+		var held := get_draw_mode() in [Button.DRAW_PRESSED,Button.DRAW_HOVER_PRESSED]
+		var focus := maxf(_focus_amount,0.4 if focused else 0.0)
+		var center := Vector2(25,size.y*0.5+_press_amount)
+		var opacity := 0.10 if primary else 0.03
+		if hovered: opacity += 0.07
+		var band := Tokens.flat(Color(accent,0.26 if held else opacity+focus*0.05))
+		band.set_corner_radius_all(10)
+		band.set_border_width_all(2 if focused or held else 1)
+		band.border_color = accent if focused else colors.seam
+		if held or (focused and colors.ink==Color.WHITE): band.border_color = colors.ink
+		_canvas.draw_style_box(band,Rect2(Vector2.ZERO,size))
+		if focus > 0.001:
+			_draw_wash(0.8,0.55*focus)
+			_draw_orbit(center,0.78,accent,focus)
+		var solid := focused or held
+		var fill: Color = accent if solid else colors.edge
+		if held: fill = colors.ink
+		_canvas.draw_circle(center,14.5,fill,true,-1,true)
+		_canvas.draw_arc(center,14.5,0,TAU,40,accent if focused or hovered else colors.seam,1.1,true)
+		var ink: Color = Color(colors.face,1) if solid else colors.ink
+		_canvas.draw_texture_rect(Palette.white_icon(glyph),Rect2(center-Vector2(11,11),Vector2(22,22)),false,ink)
+		if focused: _draw_glint(Vector2(size.x-17,size.y*0.5),0.8*focus,accent)
 
 func _add_slider(fields: VBoxContainer, key: String, title: String) -> void:
 	var inset := MarginContainer.new()
@@ -312,23 +365,46 @@ func _bind_check(control: Node) -> void:
 	control.clip_contents = true
 	control.focus_entered.connect(_style_check.bind(control))
 	control.focus_exited.connect(_style_check.bind(control))
+	control.button_down.connect(_style_check.bind(control,true))
+	control.button_up.connect(_style_check.bind(control))
+	control.mouse_exited.connect(_style_check.bind(control))
 
-func _style_check(control: CheckButton) -> void:
+func _style_check(control: CheckButton, held := false) -> void:
 	# Native focus decoration may be suppressed after a mouse click or mode change.
 	var colors := Palette.colors(_presentation_world,_presentation_contrast)
 	var focused := control.has_focus() and not control.disabled
-	var plain := Tokens.flat(Color(colors.ink,0.035))
-	var active := Tokens.flat(Color(colors.accent,0.13))
-	for box in [plain,active]:
+	for state in ["normal","pressed","hover","hover_pressed","disabled"]:
+		var active: bool = state.ends_with("pressed")
+		var fill := 0.09 if active else 0.035
+		if state.begins_with("hover"): fill += 0.045
+		if focused: fill += 0.055
+		var box := Tokens.flat(Color(colors.accent,0.25 if held else fill))
 		box.content_margin_left = 12
 		box.content_margin_right = 10
 		box.set_corner_radius_all(9)
-	if focused:
-		active.border_color = colors.ink if _presentation_contrast else colors.accent
-		active.set_border_width_all(2)
-	for state in ["normal","pressed","hover","hover_pressed"]:
-		control.add_theme_stylebox_override(state,active if focused or state.begins_with("hover") else plain)
-	control.add_theme_stylebox_override("disabled",plain)
+		if focused and state!="disabled":
+			box.border_color = colors.ink if held or _presentation_contrast else colors.accent
+			box.set_border_width_all(2)
+		control.add_theme_stylebox_override(state,box)
+
+func _switch_icon(colors: Dictionary, enabled: bool) -> Texture2D:
+	# A fixed track and a checked thumb convey state without relying on hue.
+	var tint: Color = colors.accent if enabled else colors.secondary
+	if _presentation_contrast: tint = colors.ink
+	var face := Color(colors.face,1.0)
+	var key := tint.to_html(false)+face.to_html(false)+str(enabled)
+	if not _switch_icons.has(key):
+		var svg := """<svg xmlns="http://www.w3.org/2000/svg" width="46" height="32" viewBox="0 0 46 32">
+			<rect x="1" y="4" width="44" height="24" rx="12" stroke="#%s" stroke-width="1.5" fill="#%s"/>
+			<circle cx="%d" cy="16" r="9" fill="#%s"/>
+			<path d="%s" stroke="#%s" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+		</svg>""" % [tint.to_html(false),face.lerp(tint,0.24 if enabled else 0.0).to_html(false),
+			33 if enabled else 13,tint.to_html(false),"M29 16l3 3 5-6" if enabled else "M10 16h6",face.to_html(false)]
+		var image := Image.new()
+		if image.load_svg_from_string(svg)!=OK:
+			return Tokens.icon("checked" if enabled else "unchecked")
+		_switch_icons[key] = ImageTexture.create_from_image(image)
+	return _switch_icons[key]
 
 func _fit_fields() -> void:
 	# Tighten the gaps on short windows without shrinking any hit target.
@@ -410,7 +486,14 @@ func set_presentation(world_layer: int, contrast: bool = false) -> void:
 		thumb.content_margin_left = 4
 		thumb.content_margin_right = 4
 		bar.add_theme_stylebox_override(state,thumb)
-	for row in _action_plates: _style_action(row)
+	var chip := Tokens.flat(Color(colors.accent,0.14))
+	# Give the speaker its own strip outside the centered text bounds.
+	chip.expand_margin_left = 27
+	chip.expand_margin_right = 8
+	chip.set_corner_radius_all(13)
+	_sound_status.add_theme_stylebox_override("normal",chip)
+	_sound_status.add_theme_color_override("font_color",colors.ink if contrast else colors.accent)
+	_sound_status.queue_redraw()
 	for key in _slider_rows: _style_slider(key)
 
 func _style_settings(node: Node, colors: Dictionary) -> void:
@@ -420,15 +503,19 @@ func _style_settings(node: Node, colors: Dictionary) -> void:
 			node.add_theme_color_override(role,colors.ink)
 		node.add_theme_color_override("font_disabled_color",colors.disabled)
 		if node is Label: node.add_theme_font_size_override("font_size",clampi(node.get_theme_font_size("font_size"),16,22))
-		if node.has_method("set_palette"): node.set_palette(colors)
+		if node is Check:
+			# The frozen check's bottom rule would cut across the rounded frame.
+			var local := colors.duplicate()
+			local.seam = Color.TRANSPARENT
+			node.set_palette(local)
+		elif node.has_method("set_palette"): node.set_palette(colors)
 		if node is CheckButton:
 			node.add_theme_font_size_override("font_size",20)
-			var fill: Color = colors.ink if _presentation_contrast else colors.accent
-			var key: String = fill.to_html(false)+colors.face.to_html(false)
-			if not _checkmarks.has(key):
-				var mark := {"edge":fill,"ink":Color(colors.face,1.0)}
-				_checkmarks[key] = Palette.control_icon(Tokens.icon("checked"),mark)
-			node.add_theme_icon_override("checked",_checkmarks[key])
+			node.add_theme_color_override("font_hover_pressed_color",colors.ink)
+			for role in ["checked","unchecked"]:
+				var icon := _switch_icon(colors,role=="checked")
+				node.add_theme_icon_override(role,icon)
+				node.add_theme_icon_override(role+"_disabled",icon)
 			_style_check(node)
 	for child in node.get_children(): _style_settings(child,colors)
 
