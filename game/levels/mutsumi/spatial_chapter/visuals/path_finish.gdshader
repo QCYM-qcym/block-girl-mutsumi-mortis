@@ -18,8 +18,15 @@ void fragment() {
     vec3 wall = inner_world ? vec3(0.39,0.37,0.45) : vec3(0.43,0.51,0.49);
     vec3 trim = inner_world ? vec3(0.47,0.44,0.52) : vec3(0.53,0.59,0.55);
     // Quiet inset on the tread; the bright outer lip keeps the landing silhouette clear.
-    vec3 tread = mix(stone,trim,inset*0.48);
-    tread = mix(tread,stone*1.09,rim*0.65);
+    // Linear albedo budget for the authored lights on both renderers.
+    // The old near-white albedo clipped before its fine tooling could be seen.
+    // Compatibility lights this shader in its sRGB output path; use its
+    // measured pastel budget rather than darkening it by the linear factor.
+    vec3 tread_stone = OUTPUT_IS_SRGB
+        ? (inner_world ? vec3(0.58,0.58,0.66) : vec3(0.65,0.68,0.64))
+        : stone * 0.38;
+    vec3 tread = mix(tread_stone,tread_stone*0.64,inset*0.68);
+    tread = mix(tread,tread_stone*1.12,rim*0.55);
     // A dressed cap, narrow shadow joint, and darker foot give the wall real visual weight.
     float height = clamp(local_position.y+0.5,0.0,1.0);
     float cap = smoothstep(0.315-aa,0.345+aa,local_position.y);
@@ -30,6 +37,7 @@ void fragment() {
     facade *= 1.0-joint*0.18;
     facade = mix(facade,wall*1.15,corner*0.28);
     ALBEDO = (top ? tread : facade) + grain*grain_fade*(top ? 0.006 : 0.009);
+    SPECULAR = top ? 0.12 : 0.5;
     ROUGHNESS = top ? mix(0.92,0.8,rim) : 0.94;
     ALPHA = 1.0;
 }
