@@ -8,6 +8,8 @@ const Chapters = preload("res://game/shell/visual_02/chapter_catalog.gd")
 const ChapterProgress = preload("res://game/shell/visual_02/chapter_progress.gd")
 const JourneySeal = preload("res://game/shell/visual_02/journey_seal.gd")
 const SETTINGS_RETURN_GUARDS := {"main": ["quit"], "pause": ["main", "select", "reset"]}
+const RETRY_INK := Color("ffda98")
+var _sheet_bottom := 0.0
 var _journey_seal: Control
 var backdrop
 var world_buttons: Array[Button] = []
@@ -17,6 +19,7 @@ var _preview_caption_line := Label.new()
 var _world_layer := 0
 var _contrast := false
 var _reduced_motion := false
+var _input_hints := true
 var _settings_overlay := false
 var _press_screen := ""
 var _release_point := Vector2.ZERO
@@ -112,7 +115,7 @@ func _present_completion(data: Dictionary) -> void:
 		if data.get("saved",false):
 			_journey_seal = JourneySeal.new()
 			heading.add_child(_journey_seal)
-			_journey_seal.position = Vector2(126,-2)
+			_journey_seal.position = Vector2(138,0)
 		_add_chapter_progress(data,true)
 		buttons.select.display_text = "回看关卡进度"
 		buttons.select.detail = "选择任意关卡重玩"
@@ -151,6 +154,7 @@ func _reveal_level(item: Control) -> void:
 
 func _ready() -> void:
 	super._ready()
+	_panel.draw.connect(_draw_runtime_sheet)
 	get_viewport().size_changed.connect(_keep_review_focus)
 	# Keep the approved pause action/hit target contract, but carry light ink
 	# on a local dark glass surface without modifying the frozen legacy Row.
@@ -260,6 +264,7 @@ func set_world_layer(value: int) -> void:
 func set_accessibility(value: Dictionary) -> void:
 	_contrast = bool(value.get("contrast", false))
 	_reduced_motion = bool(value.get("reduced_motion", false))
+	_input_hints = bool(value.get("input_hints", true))
 	if root: root.theme = Palette.theme(_world_layer, _contrast)
 	if backdrop: backdrop.set_reduced_motion(_reduced_motion)
 	pause_button.set_reduced_motion(_reduced_motion)
@@ -323,7 +328,8 @@ func _layout() -> void:
 			navigation.get_parent().remove_child(navigation)
 			navigation.queue_free()
 	panel_rect = Rect2(0, 0, width, area.y)
-	context_is_runtime = screen in ["pause", "complete"] or (_current_level() != null and (screen == "settings" or _settings_overlay))
+	var runtime_sheet := screen in ["pause", "complete"]
+	context_is_runtime = runtime_sheet or (_current_level() != null and (screen == "settings" or _settings_overlay))
 	var show_character := not context_is_runtime and (screen in ["main", "select", "confirm_new", "settings"] or _settings_overlay)
 	_background.visible = false
 	_world_field.visible = false
@@ -345,7 +351,7 @@ func _layout() -> void:
 	_shade.visible = context_is_runtime and screen != "playing"
 	_panel.position = Vector2.ZERO
 	_panel.size = Vector2(width, area.y)
-	_panel.color = colors.face
+	_panel.color = Color.TRANSPARENT if runtime_sheet else colors.face
 	_panel.visible = screen != "main"
 	if _menu_veil: _menu_veil.visible = show_character
 	_content.visible = not _settings_overlay
@@ -355,6 +361,10 @@ func _layout() -> void:
 	_subtitle.position = Vector2(28, 180 if screen == "main" else 110)
 	_subtitle.size = Vector2(width - 56, 80)
 	_subtitle.add_theme_font_size_override("font_size", 16)
+	if not runtime_sheet and _subtitle.has_theme_constant_override("line_spacing"):
+		heading.add_theme_font_override("font", Tokens.font(true))
+		_subtitle.add_theme_font_override("font", Tokens.font())
+		_subtitle.remove_theme_constant_override("line_spacing")
 	# A short logical viewport still needs 320 px of actions and a 16 px gap
 	# above the toolbar anchored 72 px from the bottom.
 	# Repeated clicks at Start must land on Keep Progress or empty space.
@@ -418,6 +428,8 @@ func _layout() -> void:
 	status.size.y = status.get_combined_minimum_size().y
 	status.position = Vector2(24,area.y - (84 if show_character else 24) - status.size.y)
 	status.visible = not status.text.is_empty() and not _settings_overlay
+	if runtime_sheet:
+		_layout_runtime_sheet(available,colors)
 	pause_button.position = Vector2(area.x - 164, 20)
 	pause_button.size = Vector2(144, 44)
 	pause_button.configure(0.7)
@@ -440,6 +452,82 @@ func _layout() -> void:
 		_preview_caption_line.size = Vector2(144,48)
 		_preview_caption_line.add_theme_color_override("font_color",colors.ink)
 		_describe_preview()
+
+func _layout_runtime_sheet(available: Rect2, colors: Dictionary) -> void:
+	# Keep the input shield and original row coordinates. Only the painted
+	# surface ends after the last visible action and optional store message.
+	heading.add_theme_font_override("font",Tokens.font(true,650))
+	heading.add_theme_font_size_override("font_size",32)
+	heading.position = Vector2(86,32)
+	heading.size = Vector2(available.size.x-62,54)
+	_subtitle.add_theme_font_override("font",Tokens.font(false,520))
+	_subtitle.add_theme_constant_override("line_spacing",7)
+	var three_lines := _subtitle.text.count("\n")==2
+	_subtitle.position = Vector2(58,104 if three_lines else 114)
+	_subtitle.size = Vector2(available.size.x-42,80 if three_lines else 58)
+	if screen=="pause":
+		_subtitle.add_theme_font_size_override("font_size",19)
+		_subtitle.size.y = 30
+		if not _input_hints: _subtitle.position.y = 130
+		_footnote.visible = _input_hints
+		_footnote.text = "↑ ↓  选择　Enter  确认　Esc  继续"
+		_footnote.position = Vector2(30,154)
+		_footnote.size = Vector2(available.size.x-12,30)
+		_footnote.add_theme_font_size_override("font_size",16)
+		_footnote.add_theme_color_override("font_color",colors.secondary)
+	var gap := body.get_theme_constant("separation")
+	var end := available.position.y-gap
+	for row in body.get_children():
+		if row.visible: end += ceilf(row.custom_minimum_size.y)+gap
+	end = minf(end,available.end.y)
+	if status.visible:
+		status.position.y = minf(status.position.y,end+18)
+		if screen=="complete" and not _data.get("saved",false):
+			status.add_theme_color_override("font_color",colors.ink if _contrast else RETRY_INK)
+		end = status.position.y+status.size.y
+	_sheet_bottom = minf(_panel.size.y-10,end+18)
+	_panel.queue_redraw()
+
+func _draw_runtime_sheet() -> void:
+	if screen not in ["pause","complete"]: return
+	var colors := Palette.colors(_world_layer,_contrast)
+	var width := _panel.size.x
+	var sheet := Tokens.flat(colors.face)
+	sheet.set_corner_radius_all(16)
+	sheet.set_border_width_all(1)
+	sheet.border_color = Color(colors.seam,0.42)
+	sheet.shadow_color = Color(colors.face.darkened(0.75),0.32)
+	sheet.shadow_size = 9
+	_panel.draw_style_box(sheet,Rect2(10,14,width-20,_sheet_bottom-14))
+	# The crest identifies the page. Only the existing JourneySeal awards
+	# the saved finale, and it retains its own playback and motion settings.
+	var at := Vector2(49,56)
+	_panel.draw_circle(at,21,Color(colors.accent,0.10),true,-1,true)
+	_panel.draw_arc(at,22,0.15*PI,1.8*PI,60,colors.accent,1.5,true)
+	_panel.draw_arc(at,18,1.48*PI,2.45*PI,36,colors.seam,1.0,true)
+	_panel.draw_circle(at+Vector2(21,-6),2.4,colors.leaf,true,-1,true)
+	var icon := "pause" if screen=="pause" else "arch"
+	_panel.draw_texture_rect(Palette.white_icon(Tokens.icon(icon)),Rect2(at-Vector2.ONE*14,Vector2.ONE*28),false,colors.ink)
+	var mid := Vector2(width*0.5,91)
+	_panel.draw_line(Vector2(28,91),mid-Vector2(8,0),colors.seam,1,true)
+	_panel.draw_line(mid+Vector2(8,0),Vector2(width-28,91),colors.seam,1,true)
+	_panel.draw_colored_polygon(PackedVector2Array([mid+Vector2.LEFT*4,mid+Vector2.UP*3,
+		mid+Vector2.RIGHT*4,mid+Vector2.DOWN*3]),colors.accent)
+	# Use the inherited multiline label so the complete announcement and
+	# screen-reader order are unchanged. The last line is the save result.
+	var line := _subtitle.get_line_height()
+	var y := _subtitle.position.y+line*0.5
+	_panel.draw_texture_rect(Palette.white_icon(Tokens.icon("steps")),Rect2(29,y-10,20,20),false,colors.accent)
+	if screen!="complete": return
+	var saved: bool = _data.get("saved",false)
+	var tint: Color = colors.accent if saved else RETRY_INK
+	if _contrast: tint = colors.ink
+	y += (_subtitle.get_line_count()-1)*(line+_subtitle.get_theme_constant("line_spacing"))
+	var band := Tokens.flat(Color(tint,0.10 if saved else 0.16))
+	band.set_corner_radius_all(7)
+	_panel.draw_style_box(band,Rect2(24,y-15,width-48,30))
+	var sign := Palette.white_icon(Tokens.icon("check" if saved else "reset"))
+	_panel.draw_texture_rect(sign,Rect2(28,y-11,22,22),false,tint)
 
 # A passive overlay keeps native button text, press handlers and focus geometry.
 class PreviewMark extends Control:
