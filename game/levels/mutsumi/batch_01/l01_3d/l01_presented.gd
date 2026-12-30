@@ -5,6 +5,7 @@ const ApprovedHUD = preload("res://game/shell/visual_02/play_hud.gd")
 const UITokens = preload("res://game/shell/visual_01/tokens.gd")
 const Atmosphere = preload("res://game/levels/mutsumi/spatial_chapter/visuals/world_atmosphere.gd")
 const StoneDetail = preload("res://game/levels/mutsumi/batch_01/levels_3d/stone_detail/stone_detail.gd")
+const GateLight = preload("res://game/levels/mutsumi/batch_01/levels_3d/gate_light/gate_light.gd")
 var _scenery: Node
 var presenter: Node3D
 var approved_hud: CanvasLayer
@@ -42,6 +43,9 @@ func _ready() -> void:
 	var stone_detail := StoneDetail.new()
 	add_child(stone_detail)
 	stone_detail.bind(self)
+	var gate_light := GateLight.new()
+	add_child(gate_light)
+	gate_light.bind(self)
 	_scenery = Atmosphere.new()
 	presenter.add_child(_scenery)
 	_scenery.bind_classic(presenter)
