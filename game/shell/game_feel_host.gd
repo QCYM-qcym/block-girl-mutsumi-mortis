@@ -311,11 +311,11 @@ func _legacy_cue(cue: String, level: Node, captured_epoch: int) -> void:
 	# Route one voice for these cues; other accepted local mechanism sounds stay intact.
 	_legacy_audio.players[cue].stop()
 
-func prepare_reset() -> void:
+func prepare_reset(keep_result_music: bool = false) -> void:
 	if runtime!=null:
 		_cancel_runtime_audio()
 		audio.set_music("exploration",runtime.get_state().player.location.layer)
-	else: audio.clear()
+	elif not keep_result_music: audio.clear()
 	_goal_scope={}
 
 func _cancel_runtime_audio() -> void:

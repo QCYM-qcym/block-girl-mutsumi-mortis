@@ -1,6 +1,7 @@
 extends "res://game/shell/game_shell.gd"
 ## 00 wiring only; approved Shell remains the lifecycle/progress owner.
 const FeelHost = preload("res://game/shell/game_feel_host.gd")
+const SpatialLevel = preload("res://game/levels/mutsumi/spatial_chapter/spatial_level.gd")
 const ResultFraming = preload("res://game/levels/mutsumi/batch_01/levels_3d/result_framing.gd")
 var result_framing := ResultFraming.new()
 var game_feel
@@ -29,7 +30,8 @@ func cancel_settings() -> void:
 	else: super.cancel_settings()
 func reset_current() -> void:
 	if state not in [State.PAUSED,State.LEVEL_COMPLETE]: return
-	if game_feel: game_feel.prepare_reset()
+	# Spatial replay rebuilds its own music director. Retire the cue in _set_state.
+	if game_feel: game_feel.prepare_reset(state == State.LEVEL_COMPLETE and adapter.level is SpatialLevel)
 	super.reset_current()
 func request_quit() -> void:
 	if _quit_requested: return

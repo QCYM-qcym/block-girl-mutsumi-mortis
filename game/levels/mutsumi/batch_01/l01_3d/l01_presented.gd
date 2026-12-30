@@ -47,6 +47,10 @@ func _ready() -> void:
 	var gate_light := GateLight.new()
 	add_child(gate_light)
 	gate_light.bind(self)
+	if content.gate_enabled:
+		var plate_detail := preload("res://game/levels/mutsumi/batch_01/levels_3d/plate_detail/plate_detail.gd").new()
+		add_child(plate_detail)
+		plate_detail.bind(self)
 	_scenery = Atmosphere.new()
 	presenter.add_child(_scenery)
 	_scenery.bind_classic(presenter)
