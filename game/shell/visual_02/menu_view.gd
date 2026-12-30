@@ -6,6 +6,8 @@ const MenuRow = preload("res://game/shell/visual_02/menu_row.gd")
 const Backdrop = preload("res://game/shell/visual_02/character_backdrop.gd")
 const Chapters = preload("res://game/shell/visual_02/chapter_catalog.gd")
 const ChapterProgress = preload("res://game/shell/visual_02/chapter_progress.gd")
+const JourneySeal = preload("res://game/shell/visual_02/journey_seal.gd")
+var _journey_seal: Control
 var backdrop
 var world_buttons: Array[Button] = []
 var _menu_veil: TextureRect
@@ -47,6 +49,10 @@ func _input(event: InputEvent) -> void:
 			_swallow_release = false
 
 func show_screen(name: String, data: Dictionary = {}) -> void:
+	if is_instance_valid(_journey_seal):
+		_journey_seal.get_parent().remove_child(_journey_seal)
+		_journey_seal.queue_free()
+		_journey_seal = null
 	super.show_screen(name,data)
 	if name == "select":
 		_add_chapter_progress(data,false)
@@ -101,6 +107,10 @@ func _present_completion(data: Dictionary) -> void:
 	_subtitle.text = str(data.get("title",""))+"\n"+progress+"\n"+saved
 	if Chapters.is_final(data) and buttons.next.disabled:
 		heading.text = "旅程完成"
+		if data.get("saved",false):
+			_journey_seal = JourneySeal.new()
+			heading.add_child(_journey_seal)
+			_journey_seal.position = Vector2(126,-2)
 		_add_chapter_progress(data,true)
 		buttons.select.display_text = "回看关卡进度"
 		buttons.select.detail = "选择任意关卡重玩"
@@ -397,6 +407,8 @@ func _layout() -> void:
 		_note.add_theme_color_override("font_color", colors.secondary)
 	for label in [heading, _subtitle, status]:
 		label.add_theme_color_override("font_color", colors.ink)
+	if is_instance_valid(_journey_seal):
+		_journey_seal.configure(colors,_reduced_motion)
 	status.add_theme_font_size_override("font_size", 16)
 	status.size = Vector2(width - 48, 0)
 	# Wrap first. The preview controls occupy the bottom 72 px, including

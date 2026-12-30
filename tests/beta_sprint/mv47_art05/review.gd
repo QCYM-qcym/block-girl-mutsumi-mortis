@@ -29,11 +29,13 @@ func run():
 		var focus = root.gui_get_focus_owner()
 		var settled
 		for reduced in [false,true]:
-			var seal = Seal.new()
-			view.heading.add_child(seal)
-			seal.position = Vector2(126,-2)
+			view.set_accessibility({"reduced_motion":reduced})
+			view.show_screen("complete",data)
+			await process_frame
+			var seal = view._journey_seal
+			assert(seal is Seal and seal.get_parent() == view.heading)
+			focus = root.gui_get_focus_owner()
 			var colors = Palette.colors(layer)
-			seal.configure(colors,reduced)
 			await RenderingServer.frame_post_draw
 			assert(seal.is_visible_in_tree() and seal.size == Vector2(48,48))
 			assert(seal.mouse_filter == Control.MOUSE_FILTER_IGNORE and seal.focus_mode == Control.FOCUS_NONE)
@@ -57,7 +59,9 @@ func run():
 			for frame in 5:
 				await RenderingServer.frame_post_draw
 			assert(not seal.is_processing() and root.get_texture().get_image().get_region(rect).get_data() == settled)
-			seal.free()
+			view.show_screen("main",{})
+			await process_frame
+			assert(not is_instance_valid(view._journey_seal) and not is_instance_valid(seal))
 			print(root.size, " layer=", layer, " reduced=", reduced, " rect=", rect)
 	print("SEAL_OK")
 	quit()

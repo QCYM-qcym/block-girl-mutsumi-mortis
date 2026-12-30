@@ -115,6 +115,7 @@ func inspect_result(stage: String,index: int,prior: Dictionary,digest: String) -
 	check(status.is_empty() if saved else "存档替换失败" in status,label+" status")
 	check(("10 / 10" in text) == (trial > 1) and ("首次" not in text),label+" counts")
 	check((view.heading.text == "旅程完成") == (index == 9),label+" final heading")
+	check(is_instance_valid(view._journey_seal) == (index == 9 and saved),label+" seal only for saved finale")
 	check(view.buttons.next.visible == (index == 8) and view.buttons.next.disabled == (index == 9),label+" Next availability")
 	if trial == 4: check(view.buttons.next.display_text == "重玩下一关",label+" next replay")
 	check(disk.last_error.is_empty() and not disk.read_only,label+" valid primary")

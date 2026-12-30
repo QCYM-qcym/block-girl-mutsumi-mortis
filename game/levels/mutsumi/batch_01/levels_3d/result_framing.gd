@@ -83,7 +83,10 @@ func _process(_delta: float) -> void:
 
 func _sync_backdrop() -> void:
 	var level = _level.get_ref() if _level != null else null
-	if not is_instance_valid(level): return
+	# The outgoing L03 may already be detached while its nodes await queue_free.
+	if not is_instance_valid(level) or not level.is_inside_tree(): return
+	var camera = _camera.get_ref() if _camera != null else null
+	if not is_instance_valid(camera) or not camera.is_inside_tree() or not is_instance_valid(camera.get_viewport()): return
 	var scenery = level.get("_scenery")
 	# Completion suspends the level, including this procedural background.
 	# Reuse its existing camera attachment only: no palette or phase advance.
