@@ -109,6 +109,18 @@ void fragment() {
 	// Moon and broad halo stay in the upper margin, away from the puzzle.
 	vec2 moon = p - vec2(aspect_ratio * 0.81, 0.30);
 	float radius = length(moon);
+
+	// Wide atmospheric washes, broken softly around the disc.
+	if (uv.y < 0.55) {
+		float band = noise(vec2(p.x*3.5+4.2, uv.y*9.0+p.x*0.8));
+		float drift = noise(vec2(p.x*6.8+1.9, uv.y*24.0+band*2.1));
+		float veil = smoothstep(0.30,0.82,band*0.71+drift*0.29);
+		float light = exp(-dot(moon,moon)*7.0);
+		float edge = 1.0-smoothstep(0.30,0.55,uv.y);
+		vec3 warmth = mix(vec3(0.98,0.80,0.51),vec3(0.61,0.64,1.0),night);
+		color += edge*(warmth*(0.095*light*veil+0.038*(veil-0.5))-top*0.11*(1.0-light));
+	}
+
 	float halo = exp(-radius * radius * 48.0) * mix(0.045, 0.10, night);
 	color += vec3(0.48, 0.55, 0.62) * halo;
 	float disc = 1.0 - smoothstep(0.027, 0.030, radius);
@@ -148,6 +160,15 @@ void fragment() {
 		float wave = noise(vec2(p.x*16.0 + 0.52*sin(row*0.86 + phase*0.19),row));
 		float flash = smoothstep(0.60,0.93,wave);
 		vec3 silver = mix(vec3(0.96,0.86,0.63),vec3(0.60,0.72,1.0),night);
+
+		// Broad reflected sky and a few soft crests in the existing glint field.
+		float bend = noise(vec2(p.x*4.7+wave*0.08, row*0.15+2.6));
+		float detail = noise(vec2(p.x*23.7+bend*2.8, row*1.91+wave*1.5));
+		float crest = smoothstep(0.69,0.92,detail)*smoothstep(0.27,0.74,bend);
+		float pool = smoothstep(0.08,0.39,abs(uv.x-0.5));
+		color += depth*pool*(silver*((0.047+0.093*column)*crest+0.036*column)
+			+ (bend-0.54)*0.050);
+
 		color += depth * (silver * (0.019+0.128*flash)*column
 			+ (wave-0.5)*(0.008+0.043*side));
 	}
