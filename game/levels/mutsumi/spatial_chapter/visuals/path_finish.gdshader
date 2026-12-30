@@ -39,6 +39,19 @@ void fragment() {
     vec3 facade = wall * mix(0.72,1.0,smoothstep(0.0,1.0,height));
     facade = mix(facade,mix(wall,stone,0.55),cap);
     facade *= 1.0 - reveal*0.23 - corner*0.105 + grain*detail*0.012;
+    // Quiet dressed-stone courses continue the tread divisions down the wall.
+    // Fade below pixel scale; no glyphs, emissive marks or silhouette changes.
+    vec2 courses = vec2((p.x+0.5)*(inner_world ? 3.0 : 2.0), height*2.0);
+    if (inner_world) { courses.x += 0.5*mod(floor(courses.y),2.0); }
+    float seam_x = abs(fract(courses.x+0.5)-0.5);
+    float vertical_joint = 1.0-smoothstep(0.0,0.014+aa*2.0,seam_x);
+    float bed_joint = 1.0-smoothstep(0.0,0.012+aa,abs(height-0.5));
+    float body = smoothstep(0.12,0.18,height)*(1.0-smoothstep(0.80,0.85,height));
+    float block_tone = mod(dot(floor(courses),vec2(1.0,3.0)),3.0)-1.0;
+    facade *= 1.0 + detail*body*(block_tone*0.014-max(vertical_joint,bed_joint)*0.11);
+    // A restrained foot and a light shoulder read as stonework, not another frame.
+    facade *= mix(0.91,1.0,smoothstep(0.03,0.14,height));
+    facade *= 1.0+detail*0.035*(1.0-smoothstep(0.0,0.015+aa,abs(height-0.16)));
     ALBEDO = top ? tread : facade;
     SPECULAR = 0.12;
     ROUGHNESS = top ? mix(0.92,0.8,rim) : 0.94;
