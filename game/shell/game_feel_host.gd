@@ -133,7 +133,10 @@ func _build_extra_controls() -> void:
 	lab_entry.theme=Tokens.theme()
 	lab_entry.custom_minimum_size=Vector2(220,56)
 	ui.add_child(lab_entry)
-	lab_entry.pressed.connect(launch_lab.bind("a"))
+	lab_entry.pressed.connect(func():
+		if shell.settings_open or shell.state != Shell.State.MAIN_MENU: return
+		launch_lab("a")
+		_ui_cue("select"))
 	get_viewport().size_changed.connect(_layout_entry)
 	_layout_entry()
 
@@ -215,6 +218,8 @@ func _cancel() -> void:
 	shell.settings_open=false
 	ui._root.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	shell._render_state();shell_state_changed()
+	if not shell._closing_settings_for_quit and shell.state in [Shell.State.MAIN_MENU, Shell.State.LEVEL_SELECT]:
+		_ui_cue("back")
 	_restore_settings_focus.call_deferred()
 
 func _route_options(value: Dictionary) -> void:

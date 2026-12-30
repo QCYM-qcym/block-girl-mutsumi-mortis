@@ -60,9 +60,10 @@ void fragment(){
 	float ray=1.0-smoothstep(0.0,0.024,abs(bend+0.063));
 	float drop=abs(p.x)+0.55*abs(p.y-1.57);
 	float gem=1.0-smoothstep(0.006,0.034,abs(drop-0.133));
+	float bezel=1.0-smoothstep(0.037,0.063,abs(drop-0.133));
 	float crest=max(max(border,gem),ray*0.55);
-	ALBEDO=mix(tide,thread,crest);
-	ALPHA=soft*(0.19+0.16*silk+0.16*smoothstep(0.0,1.85,p.y)+0.41*crest);
+	ALBEDO=mix(mix(tide,tide*0.53,bezel),thread,crest);
+	ALPHA=soft*(0.19+0.16*silk+0.16*smoothstep(0.0,1.85,p.y)+0.41*max(crest,0.87*bezel));
 }
 """
 var _presenter: Node

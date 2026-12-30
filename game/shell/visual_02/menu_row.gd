@@ -45,6 +45,13 @@ func _animate_press(value: float, seconds: float) -> void:
  # With travel disabled, the pressed colour still needs both redraws.
  if catalog_row and reduced_motion: _canvas.queue_redraw()
 
+func _fit_text(label: Label, preferred: int, available: float) -> void:
+ var font := label.get_theme_font("font")
+ var points := preferred
+ while points > 16 and font.get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,points).x > available - 2:
+  points -= 1
+ label.add_theme_font_size_override("font_size",points)
+
 func _layout() -> void:
  if not is_instance_valid(_title): return
  var unit: float = clampf(scale_unit,0.8,1.3)
@@ -63,8 +70,6 @@ func _layout() -> void:
    label.add_theme_color_override("font_shadow_color",Color(presentation_colors.face.darkened(0.72),0.84))
    label.add_theme_constant_override("shadow_offset_x",0)
    label.add_theme_constant_override("shadow_offset_y",1)
- _title.add_theme_font_size_override("font_size",maxi(16,roundi(22*unit)))
- _detail.add_theme_font_size_override("font_size",maxi(16,roundi(16*unit)))
  _number.add_theme_font_size_override("font_size",maxi(13,roundi(14*unit)))
  var left: float = 66*unit
  if catalog_row:
@@ -81,6 +86,8 @@ func _layout() -> void:
    else:
     _number.add_theme_color_override("font_color",Color(presentation_colors.face,1))
     _detail.add_theme_color_override("font_color",presentation_colors.accent)
+ _fit_text(_title,maxi(16,roundi(22*unit)),size.x-left-8)
+ _fit_text(_detail,maxi(16,roundi(16*unit)),size.x-left-8)
  _title.position = Vector2(left,_press_amount)
  _title.size = Vector2(maxf(1,size.x-left-8),size.y if detail.is_empty() else size.y*.59)
  _title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

@@ -52,6 +52,12 @@ void fragment() {
  vec3 dye = mix(shade, vec3(0.86,0.91,0.85), fade);
  ALBEDO = original * dye * (0.94 + (1.0 - smoothstep(0.83, 0.96, h)) *
      (0.054 * lock + 0.042 * fibers + sheen * (0.16 + 0.10 * fibers)));
+ // Balance the cool ends and shadow strands in Compatibility's sRGB lighting.
+ if (OUTPUT_IS_SRGB) {
+     ALBEDO = mix(12.92 * ALBEDO, 1.055 * pow(ALBEDO, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), ALBEDO));
+     ALBEDO *= mix(1.17, 0.96, smoothstep(0.23, 0.96, h));
+     ALBEDO *= mix(1.19, 1.0, step(0.8, base.r));
+ }
  ROUGHNESS = 0.83;
  SPECULAR = 0.14;
 }

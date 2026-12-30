@@ -5,6 +5,7 @@ const SpatialLevel = preload("res://game/levels/mutsumi/spatial_chapter/spatial_
 const ResultFraming = preload("res://game/levels/mutsumi/batch_01/levels_3d/result_framing.gd")
 var result_framing := ResultFraming.new()
 var game_feel
+var _closing_settings_for_quit := false
 var _quit_requested := false
 var _classic_replay := false
 func _ready() -> void:
@@ -38,7 +39,10 @@ func reset_current() -> void:
 	_classic_replay = false
 func request_quit() -> void:
 	if _quit_requested: return
-	if settings_open: cancel_settings()
+	if settings_open:
+		_closing_settings_for_quit=true
+		cancel_settings()
+		_closing_settings_for_quit=false
 	if dirty and not _save_progress(): return
 	_quit_requested=true
 	# Run the same scene-unload boundary before quitting, including native interruption/audio cleanup.
