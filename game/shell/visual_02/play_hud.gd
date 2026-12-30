@@ -5,6 +5,7 @@ const ExtraHint = preload("res://game/shell/visual_02/extra_hint.gd")
 const Glyphs = preload("res://game/shell/visual_02/lucide/glyphs.gd")
 const DIRECTIONS := ["北", "东", "南", "西"]
 var world_layer := -1
+var _quadrant := 0
 var _contrast := false
 var _options := {"hint_strength":1, "input_hints":true, "contrast":false}
 var _palette: Dictionary
@@ -67,6 +68,7 @@ func sync() -> void:
 	if _last == signature: return
 	_last = signature
 	world_layer = layer_id
+	_quadrant = camera
 	_contrast = page.contrast
 	_palette = Palette.colors(world_layer, _contrast)
 	title_label.text = title
@@ -153,9 +155,26 @@ func _draw_panels() -> void:
 	if _palette.is_empty(): return
 	_decor.draw_style_box(_box(_palette.face,roundi(19*_unit),_palette.seam),_header)
 	var center := _header.position + Vector2(36,35)*_unit
-	_decor.draw_circle(center,22*_unit,_palette.edge)
-	_decor.draw_arc(center,22*_unit,0,TAU,64,_palette.seam,1.4,true)
-	_decor.draw_arc(center,22*_unit,-PI*0.86,-PI*0.18,32,_palette.accent,2.0,true)
+	_draw_compass(center)
 	var key := "moon" if world_layer == 1 else "sun"
 	if _icons.has(key):
 		_decor.draw_texture_rect(_icons[key],Rect2(center-Vector2.ONE*12*_unit,Vector2.ONE*24*_unit),false,_palette.accent)
+
+func _draw_compass(center: Vector2) -> void:
+	# Same fixed N/E/S/W order as the caption, with a shaped pointer
+	# so the active quarter is readable without hue discrimination.
+	_decor.draw_circle(center, 24*_unit, _palette.edge)
+	_decor.draw_arc(center, 18*_unit, 0, TAU, 64, _palette.seam, _unit, true)
+	for i in range(16):
+		var angle := -PI/2 + i*TAU/16
+		var outward := Vector2.from_angle(angle)*_unit
+		if i == _quadrant*4:
+			var tangent := outward.orthogonal()
+			_decor.draw_arc(center, 24*_unit, angle-0.51, angle+0.51, 24, _palette.accent, 2*_unit, true)
+			_decor.draw_colored_polygon(PackedVector2Array([
+				center + outward*29, center + outward*21 + tangent*4,
+				center + outward*21 - tangent*4]), _palette.ink)
+		else:
+			var cardinal := i%4 == 0
+			_decor.draw_line(center + outward*21, center + outward*(26 if cardinal else 23),
+				_palette.secondary if cardinal else _palette.seam, _unit*(2 if cardinal else 1), true)
