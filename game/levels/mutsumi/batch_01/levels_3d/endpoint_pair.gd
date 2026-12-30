@@ -2,8 +2,9 @@ extends Node2D
 ## Add directly under the presenter in its presentation SubViewport.
 ## Label ownership, anchors and link authority stay with the presenter.
 const RIM := Color("203944")
-const A := Color("a4e0ce")
-const B := Color("efe3b9")
+const A := Color("86e2ee")
+const B := Color("ffda98")
+const JOINED := Color("94f1c5")
 var _source: WeakRef
 var _saved: Array[Dictionary] = []
 var _marks: Array[Dictionary] = []
@@ -16,7 +17,8 @@ func bind(presenter: Node) -> void:
 	if _source != null:
 		for row in presenter.get("link_markers"):
 			var label: Label3D = row.node
-			_saved.append({"node":weakref(label),"offset":label.offset,"pixel":label.pixel_size})
+			_saved.append({"node":weakref(label),"offset":label.offset,"pixel":label.pixel_size,
+				"color":label.modulate,"outline":label.outline_size,"ink":label.outline_modulate})
 	_process(0.0)
 
 func set_active(value: bool) -> void:
@@ -24,12 +26,18 @@ func set_active(value: bool) -> void:
 	visible = value
 	if value: _process(0.0)
 
+func _restore_label(label: Label3D, item: Dictionary) -> void:
+	label.offset = item.offset
+	label.pixel_size = item.pixel
+	label.modulate = item.color
+	label.outline_size = item.outline
+	label.outline_modulate = item.ink
+
 func _restore() -> void:
 	for item in _saved:
 		var label = item.node.get_ref()
 		if is_instance_valid(label):
-			label.offset = item.offset
-			label.pixel_size = item.pixel
+			_restore_label(label,item)
 	_saved.clear()
 	_marks.clear()
 	queue_redraw()
@@ -61,8 +69,7 @@ func _process(_delta: float) -> void:
 	if labels.size() != 2 or labels[0].text != labels[1].text:
 		for item in _saved:
 			var original: Label3D = item.node.get_ref()
-			original.offset = item.offset
-			original.pixel_size = item.pixel
+			_restore_label(original,item)
 		return
 	var pixels := area.size.y / cam.size
 	var em := clampf(area.size.y * 0.026,18.0,30.0)
@@ -100,6 +107,9 @@ func _process(_delta: float) -> void:
 	var center := Vector2.ZERO
 	for i in 2:
 		var label := labels[i]
+		label.modulate = JOINED if joined else (A if i == 0 else B)
+		label.outline_modulate = Color("162835")
+		label.outline_size = 10
 		var factor := em / label.font_size
 		label.pixel_size = factor / pixels
 		var edge := edges[i]
@@ -114,9 +124,9 @@ func _process(_delta: float) -> void:
 				var hit: Variant = Geometry2D.segment_intersects_segment(line_start,edge,hull[n-1],hull[n])
 				if hit != null and line_start.distance_squared_to(hit) < line_start.distance_squared_to(tip):
 					tip = hit
-			if tip != edge: tip = tip.move_toward(line_start,7.0)
+			if tip != edge: tip = tip.move_toward(line_start,clampf(em*0.49,9.0,14.0))
 			if tip.distance_to(line_start) > 7.0:
-				_marks.append({"start":line_start,"tip":tip,"side":i,"joined":joined})
+				_marks.append({"start":line_start,"tip":tip,"side":i,"joined":joined,"radius":clampf(em*0.44,8.0,12.5)})
 		var delta_px := center - cam.unproject_position(label.global_position)
 		label.offset = Vector2(delta_px.x,-delta_px.y) / factor
 
@@ -141,11 +151,22 @@ func _place(edge: Vector2, half: Vector2, occupied: Array[Rect2], roads: Array[R
 func _draw() -> void:
 	for mark in _marks:
 		var tip: Vector2 = mark.tip
-		var tint := A if mark.side == 0 else B
+		var tint := JOINED if mark.joined else (A if mark.side == 0 else B)
+		var r: float = mark.radius
+		# Use the same open halves on both banks. A closed lozenge belongs
+		# only to a committed link, never to mere screen-space proximity.
 		draw_line(mark.start,tip,RIM,3.6,true)
-		draw_line(mark.start,tip,tint,1.6,true)
-		draw_circle(tip,6.5,RIM,true,-1.0,true)
+		draw_line(mark.start,tip,tint,1.45,true)
+		draw_circle(tip,r,RIM,true,-1.0,true)
+		var h := r * 0.65
+		var gap := 0.0 if mark.joined else h * 0.32
 		for i in 2:
-			if not mark.joined and i != mark.side: continue
-			var angle := PI*0.5 + PI*i
-			draw_arc(tip,4.1,angle+0.12,angle+PI-0.12,16,A if i==0 else B,2.4,true)
+			var side := -1.0 if i == 0 else 1.0
+			var half := PackedVector2Array([
+				tip + Vector2(gap * side,-h),
+				tip + Vector2(h * side,0),
+				tip + Vector2(gap * side,h)])
+			var stroke := tint if mark.joined or mark.side == i else Color("71838c")
+			draw_polyline(half,stroke,r * 0.22,true)
+		if mark.joined:
+			draw_circle(tip,r*0.21,JOINED,true,-1.0,true)
