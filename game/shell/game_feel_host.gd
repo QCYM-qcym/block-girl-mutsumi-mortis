@@ -237,6 +237,9 @@ func launch_lab(letter: String) -> void:
 	shell._set_state(Shell.State.PLAYING);shell._render_state();shell_state_changed()
 
 func leave_level() -> void:
+	var level: Node = shell.adapter.level
+	if is_instance_valid(level) and level.has_signal("presentation_committed") and level.is_connected("presentation_committed", _sync_presentation):
+		level.disconnect("presentation_committed", _sync_presentation)
 	if ui and ui.settings_open: ui.cancel_settings()
 	_bind_runtime(null)
 	_bind_legacy(null)
@@ -246,6 +249,9 @@ func leave_level() -> void:
 func shell_state_changed() -> void:
 	if _closing: return
 	var level: Node=shell.adapter.level
+	# Spatial tweens may commit after this node's frame poll. Match the HUD before draw.
+	if level != null and level.has_signal("presentation_committed") and not level.is_connected("presentation_committed", _sync_presentation):
+		level.connect("presentation_committed", _sync_presentation)
 	var source: Object=level.get_game_feel_runtime() if level!=null and level.has_method("get_game_feel_runtime") else null
 	if level != null and level.has_method("apply_settings"):
 		level.apply_settings(shell.progress.settings)

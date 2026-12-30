@@ -25,6 +25,7 @@ var _base_guide: Dictionary = {}
 var _guide: Dictionary = {}
 signal completed
 signal pause_requested
+signal presentation_committed
 @export var map_id: StringName = &"orientation_loop_lab"
 var host: Node3D
 var hud: CanvasLayer
@@ -94,6 +95,7 @@ func _on_committed(state: Dictionary) -> void:
 	# Native Tweens can commit after Node processing. Fit the rebuilt board
 	# before the atmosphere's committed listener sizes the backdrop.
 	hud.sync()
+	presentation_committed.emit()
 	get_node("chapter_framing").fit_board()
 	get_node("marker_layout").layout_markers()
 	var scope: Dictionary = host.runtime.get_presentation_scope()
