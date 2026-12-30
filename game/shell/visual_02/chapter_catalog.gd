@@ -51,10 +51,32 @@ static func selection_hint(data: Dictionary) -> String:
 		return status+"\n选择关卡，从起点重玩"
 	var recent := recent_entry(data)
 	var first_line := "选择已解锁的关卡开始游戏"
-	if not recent.is_empty() and data.get("can_continue",true):
+	var can_resume: bool = not recent.is_empty() and data.get("can_continue",true)
+	if can_resume:
 		var state := row_state(recent,data)
-		if not state.locked and not state.unavailable:
-			first_line = "「继续游戏」将从最近关卡起点出发"
+		can_resume = not state.locked and not state.unavailable
+		if can_resume:
+			first_line = "「继续游戏」从最近关卡起点开始"
+
+	# Replaying an older level changes recent, not the first unfinished level.
+	# Never skip a locked or missing scene to recommend a later level.
+	var previous: Dictionary = {}
+	for entry in data.get("entries", []):
+		if entry.id in data.get("completed", []):
+			previous = entry
+			continue
+		if entry.id not in data.get("unlocked", []) or not entry.get("available", false):
+			break
+		var title := str(entry.get("title", "")).replace("  /  ", " · ")
+		if title.is_empty(): break
+		if can_resume and entry.id == recent.id:
+			return first_line+"\n当前关卡  "+title
+		if previous.is_empty():
+			return "从 "+title+" 开始\n完成一关，解锁下一关"
+		var prefix := "下一关  "
+		if chapter_key(previous) != chapter_key(entry) and chapter_key(entry) == "spatial_01":
+			prefix = "第二章入口  "
+		return first_line+"\n"+prefix+title
 	return first_line+"\n已完成的关卡可随时重玩"
 
 static func summary(data: Dictionary) -> String:
