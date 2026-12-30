@@ -1,6 +1,10 @@
 extends RefCounted
 ## Read-only presentation of the controller payload; never grants play permission.
 
+# A shortened QA catalog can also have a last entry. Only the two complete
+# five-level chapters can establish the ending of this campaign.
+const CHAPTER_SIZES := {"world_01":5, "spatial_01":5}
+
 static func chapter_key(entry: Dictionary) -> String:
 	return str(entry.get("chapter", "world_01"))
 
@@ -26,6 +30,32 @@ static func recent_entry(data: Dictionary) -> Dictionary:
 	for entry in data.get("entries", []):
 		if entry.id == recent: return entry
 	return {}
+
+static func completion_status(data: Dictionary) -> String:
+	var remaining := CHAPTER_SIZES.duplicate()
+	var seen := {}
+	var completed: Array = data.get("completed", [])
+	for entry in data.get("entries", []):
+		var key := chapter_key(entry)
+		var id := str(entry.get("id",""))
+		if id.is_empty() or id in seen or id not in completed or not remaining.has(key): return ""
+		seen[id] = true
+		remaining[key] -= 1
+	for count in remaining.values():
+		if count != 0: return ""
+	return "全部章节已完成  ·  %d / %d" % [seen.size(),data.entries.size()]
+
+static func selection_hint(data: Dictionary) -> String:
+	var status := completion_status(data)
+	if not status.is_empty():
+		return status+"\n选择关卡，从起点重玩"
+	var recent := recent_entry(data)
+	var first_line := "选择已解锁的关卡开始游戏"
+	if not recent.is_empty() and data.get("can_continue",true):
+		var state := row_state(recent,data)
+		if not state.locked and not state.unavailable:
+			first_line = "「继续游戏」将从最近关卡起点出发"
+	return first_line+"\n已完成的关卡可随时重玩"
 
 static func summary(data: Dictionary) -> String:
 	var parts: Array[String] = []

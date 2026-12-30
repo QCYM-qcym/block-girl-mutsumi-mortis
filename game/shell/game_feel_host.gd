@@ -116,7 +116,7 @@ func _valid_options(value: Dictionary) -> bool:
 
 func _build_extra_controls() -> void:
 	var fields: Node=ui.settings_scroll.get_child(0)
-	for pair in [["contrast","增强文字对比"],["input_hints","键盘 / 鼠标操作提示"]]:
+	for pair in [["contrast","增强文字对比"],["input_hints","操作提示（保留教程）"]]:
 		var control=Check.new();control.text=pair[1];control.custom_minimum_size=Vector2(0,44)
 		fields.add_child(control);extra_controls[pair[0]]=control
 		ui.focus_order.insert(ui.focus_order.size()-2,control)
@@ -126,7 +126,7 @@ func _build_extra_controls() -> void:
 		control.focus_next=control.get_path_to(ui.focus_order[(index+1)%ui.focus_order.size()])
 		control.focus_previous=control.get_path_to(ui.focus_order[posmod(index-1,ui.focus_order.size())])
 		control.focus_neighbor_bottom=control.focus_next;control.focus_neighbor_top=control.focus_previous
-	var notice:=Tokens.label("减少动态用于界面、坠落与边缘反馈。\n连接准备提示暂不可用。",16)
+	var notice:=Tokens.label("第一章随操作提示显示，第二章按 H。\n最少关闭提示，加强补充关键线索。",16)
 	ui.settings_panel.get_child(0).get_child(0).add_child(notice)
 	lab_entry=Row.new();lab_entry.display_text="错视实验";lab_entry.configure(0.5)
 	lab_entry.set_floating_surface(true)

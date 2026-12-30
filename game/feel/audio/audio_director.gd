@@ -53,18 +53,38 @@ func _ready() -> void:
 				_note("missing manifest entry: " + key)
 				continue
 			var path = entry.get("path", "")
-			if not path is String or not FileAccess.file_exists(path):
+			if not path is String or path.is_empty():
 				_note("missing audio resource: " + str(path))
 				continue
-			# Raw PCM loader keeps this local service independent of import registry edits.
-			var stream := AudioStreamWAV.load_from_file(path)
+			# Source projects ship PCM. Exported packs expose only the imported WAV.
+			var stream: AudioStreamWAV
+			var raw := FileAccess.file_exists(path)
+			if raw:
+				stream = AudioStreamWAV.load_from_file(path)
+			elif ResourceLoader.exists(path):
+				stream = ResourceLoader.load(path) as AudioStreamWAV
+			else:
+				_note("missing audio resource: " + path)
+				continue
 			if stream == null:
 				_note("unreadable WAV: " + path)
 				continue
+			var frames := roundi(stream.get_length() * stream.mix_rate)
+			if frames <= 0 or frames != int(entry.get("frame_count", 0)) or stream.mix_rate != int(manifest.get("sample_rate", 0)):
+				_note("WAV frame count or sample rate mismatch: " + path)
+				continue
 			if entry.get("loop", false):
+				var first := int(entry.get("loop_start_frame", 0))
+				var end := int(entry.get("loop_end_frame", frames))
+				if first < 0 or first >= end or end > frames:
+					_note("invalid WAV loop: " + path)
+					continue
+				if not raw:
+					# Keep ResourceLoader's cached stream immutable for other players.
+					stream = stream.duplicate() as AudioStreamWAV
 				stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-				stream.loop_begin = int(entry.get("loop_start_frame", 0))
-				stream.loop_end = int(entry.get("loop_end_frame", entry.get("frame_count", 0)))
+				stream.loop_begin = first
+				stream.loop_end = end
 			player.stream = stream
 			_trims[key] = float(entry.get("gain_db", -6.0))
 			player.volume_db = _trims[key]

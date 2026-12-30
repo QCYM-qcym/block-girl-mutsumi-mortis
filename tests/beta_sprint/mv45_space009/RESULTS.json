@@ -1,0 +1,583 @@
+{
+  "task": "MV45 Owner009",
+  "base": "f38fc81d7a37ecd06be7ae462f0f038a951c1c7a",
+  "evidence": "E:/godot/qa/mv45-space009-real02",
+  "actual_production_hud": true,
+  "mock_hud_writes": false,
+  "engine": "Godot 4.7.2 / D3D12 / Forward+",
+  "checks": 6674,
+  "failures": [],
+  "route_inputs": 166,
+  "settings_and_h_key_events": 810,
+  "layouts": 33,
+  "frames": 107,
+  "transition_traces": 156,
+  "trace_frames": 4008,
+  "report_sha256": "a13757e8165fff1ce61976dac958a927cf5d8b88992cb5b04482029a4f200d96",
+  "source_drift": [],
+  "runner_passed": true,
+  "human_qa": "NOT_RUN",
+  "camera_polish": "OPEN_FOR_00: first enhanced H shows one-frame 6.01% scale reduction; repeat H stable",
+  "per_level": {
+    "L01": {
+      "samples": 3,
+      "extra": "切换时，脚下的位置不变。",
+      "line_count_range": [
+        2,
+        2
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_header_overlap_samples": 0,
+      "actor_risk_samples": 0,
+      "support_risk_samples": 0,
+      "minimum_actor_height": 89.3048858642578,
+      "minimum_support_gap": 11.9999389648438,
+      "max_scene_scale_reduction_percent": 5.122952001647596,
+      "max_revert_residual_scale_difference_percent": 0.0,
+      "h_cycles": 0,
+      "first_h_samples": 0,
+      "first_h_max_scene_scale_change_percent": 0,
+      "h_max_hide_scale_change_percent": 0,
+      "h_max_restore_scale_change_percent": 0
+    },
+    "L02": {
+      "samples": 3,
+      "extra": "两边都有地面，邻格却未必相通。",
+      "line_count_range": [
+        2,
+        2
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_header_overlap_samples": 0,
+      "actor_risk_samples": 0,
+      "support_risk_samples": 0,
+      "minimum_actor_height": 166.598876953125,
+      "minimum_support_gap": 36.0882568359375,
+      "max_scene_scale_reduction_percent": 5.122947845787662,
+      "max_revert_residual_scale_difference_percent": 0.0,
+      "h_cycles": 0,
+      "first_h_samples": 0,
+      "first_h_max_scene_scale_change_percent": 0,
+      "h_max_hide_scale_change_percent": 0,
+      "h_max_restore_scale_change_percent": 0
+    },
+    "L03": {
+      "samples": 3,
+      "extra": "两端看似重合，还要看连接标记。",
+      "line_count_range": [
+        2,
+        2
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_header_overlap_samples": 0,
+      "actor_risk_samples": 0,
+      "support_risk_samples": 0,
+      "minimum_actor_height": 108.907211303711,
+      "minimum_support_gap": 11.9999389648438,
+      "max_scene_scale_reduction_percent": 5.3418823340205535,
+      "max_revert_residual_scale_difference_percent": 0.0,
+      "h_cycles": 0,
+      "first_h_samples": 0,
+      "first_h_max_scene_scale_change_percent": 0,
+      "h_max_hide_scale_change_percent": 0,
+      "h_max_restore_scale_change_percent": 0
+    },
+    "L04": {
+      "samples": 3,
+      "extra": "连接成立时，两个半环会合成一圈。",
+      "line_count_range": [
+        2,
+        2
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_header_overlap_samples": 0,
+      "actor_risk_samples": 0,
+      "support_risk_samples": 0,
+      "minimum_actor_height": 103.784866333008,
+      "minimum_support_gap": 38.033935546875,
+      "max_scene_scale_reduction_percent": 5.122950192799591,
+      "max_revert_residual_scale_difference_percent": 0.0,
+      "h_cycles": 0,
+      "first_h_samples": 0,
+      "first_h_max_scene_scale_change_percent": 0,
+      "h_max_hide_scale_change_percent": 0,
+      "h_max_restore_scale_change_percent": 0
+    },
+    "L05": {
+      "samples": 3,
+      "extra": "视角相同，换个世界也会影响连接。",
+      "line_count_range": [
+        2,
+        2
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_header_overlap_samples": 0,
+      "actor_risk_samples": 0,
+      "support_risk_samples": 0,
+      "minimum_actor_height": 89.8561401367188,
+      "minimum_support_gap": 11.9999389648438,
+      "max_scene_scale_reduction_percent": 5.1229469515894355,
+      "max_revert_residual_scale_difference_percent": 0.0,
+      "h_cycles": 0,
+      "first_h_samples": 0,
+      "first_h_max_scene_scale_change_percent": 0,
+      "h_max_hide_scale_change_percent": 0,
+      "h_max_restore_scale_change_percent": 0
+    },
+    "S01": {
+      "samples": 3,
+      "extra": "转换标记只管脚下这一格。",
+      "line_count_range": [
+        2,
+        2
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_header_overlap_samples": 0,
+      "actor_risk_samples": 0,
+      "support_risk_samples": 0,
+      "minimum_actor_height": 121.627105712891,
+      "minimum_support_gap": 63.9999389648438,
+      "max_scene_scale_reduction_percent": 6.009613147025005,
+      "max_revert_residual_scale_difference_percent": 6.009613147025005,
+      "h_cycles": 2,
+      "first_h_samples": 1,
+      "first_h_max_scene_scale_change_percent": 6.009613147025005,
+      "h_max_hide_scale_change_percent": 0.0,
+      "h_max_restore_scale_change_percent": 0.0
+    },
+    "S02": {
+      "samples": 6,
+      "extra": "翻滚的顺序会影响哪一面朝下。",
+      "line_count_range": [
+        2,
+        2
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_header_overlap_samples": 0,
+      "actor_risk_samples": 0,
+      "support_risk_samples": 0,
+      "minimum_actor_height": 68.880859375,
+      "minimum_support_gap": 63.9999389648438,
+      "max_scene_scale_reduction_percent": 6.00961324690722,
+      "max_revert_residual_scale_difference_percent": 6.00961324690722,
+      "h_cycles": 4,
+      "first_h_samples": 2,
+      "first_h_max_scene_scale_change_percent": 6.00961324690722,
+      "h_max_hide_scale_change_percent": 0.0,
+      "h_max_restore_scale_change_percent": 0.0
+    },
+    "S03": {
+      "samples": 3,
+      "extra": "沿原路往返，朝下的面也会复原。",
+      "line_count_range": [
+        2,
+        2
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_header_overlap_samples": 0,
+      "actor_risk_samples": 0,
+      "support_risk_samples": 0,
+      "minimum_actor_height": 121.663482666016,
+      "minimum_support_gap": 63.9998779296875,
+      "max_scene_scale_reduction_percent": 6.009613775561473,
+      "max_revert_residual_scale_difference_percent": 6.009613775561473,
+      "h_cycles": 2,
+      "first_h_samples": 1,
+      "first_h_max_scene_scale_change_percent": 6.009613775561473,
+      "h_max_hide_scale_change_percent": 0.0,
+      "h_max_restore_scale_change_percent": 0.0
+    },
+    "S04": {
+      "samples": 3,
+      "extra": "从同一岔口出发，视角会影响落点。",
+      "line_count_range": [
+        2,
+        2
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_header_overlap_samples": 0,
+      "actor_risk_samples": 0,
+      "support_risk_samples": 0,
+      "minimum_actor_height": 73.6211242675781,
+      "minimum_support_gap": 64.0,
+      "max_scene_scale_reduction_percent": 6.009615885277153,
+      "max_revert_residual_scale_difference_percent": 6.009615885277153,
+      "h_cycles": 2,
+      "first_h_samples": 1,
+      "first_h_max_scene_scale_change_percent": 6.009615885277153,
+      "h_max_hide_scale_change_percent": 0.0,
+      "h_max_restore_scale_change_percent": 0.0
+    },
+    "S05": {
+      "samples": 3,
+      "extra": "激活时的面号可以和现在的不同。",
+      "line_count_range": [
+        2,
+        2
+      ],
+      "all_text_and_viewport_fit": true,
+      "footer_header_overlap_samples": 0,
+      "actor_risk_samples": 0,
+      "support_risk_samples": 0,
+      "minimum_actor_height": 120.574737548828,
+      "minimum_support_gap": 63.9998779296875,
+      "max_scene_scale_reduction_percent": 6.009613775561473,
+      "max_revert_residual_scale_difference_percent": 6.009613775561473,
+      "h_cycles": 2,
+      "first_h_samples": 1,
+      "first_h_max_scene_scale_change_percent": 6.009613775561473,
+      "h_max_hide_scale_change_percent": 0.0,
+      "h_max_restore_scale_change_percent": 0.0
+    }
+  },
+  "first_h_jump_evidence": [
+    {
+      "level": "S01",
+      "context": "gate_900x700",
+      "draw_before": 4890,
+      "draw_after": 4891,
+      "scene_scale_reduction_percent": 6.009613147025005,
+      "actor_center_shift_px": 14.999823332383304,
+      "before": {
+        "actor": [
+          424.375610351563,
+          307.158752441406,
+          110.032165527344,
+          129.403869628906
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 0.0,
+        "camera_position": "(-12.46929, 20.98951, 12.96929)",
+        "camera_size": 8.5703706741333,
+        "cue": [
+          254.0,
+          604.0,
+          392.0,
+          38.0
+        ],
+        "draw": 4890,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "上方悬空的方块用来遮光，无需登上去。"
+      },
+      "after": {
+        "actor": [
+          425.91552734375,
+          296.151672363281,
+          103.419677734375,
+          121.627105712891
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 1.0,
+        "camera_position": "(-12.55511, 20.86078, 13.05511)",
+        "camera_size": 9.11834812164307,
+        "cue": [
+          254.0,
+          579.0,
+          392.0,
+          63.0
+        ],
+        "draw": 4891,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "上方悬空的方块用来遮光，无需登上去。\n转换标记只管脚下这一格。"
+      }
+    },
+    {
+      "level": "S02",
+      "context": "arrive_111_900x700",
+      "draw_before": 5430,
+      "draw_after": 5431,
+      "scene_scale_reduction_percent": 6.00961324690722,
+      "actor_center_shift_px": 6.972167972507512,
+      "before": {
+        "actor": [
+          418.898590087891,
+          203.374633789063,
+          62.210693359375,
+          73.2849731445313
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 0.0,
+        "camera_position": "(15.20561, 18.71004, 15.20561)",
+        "camera_size": 15.0185527801514,
+        "cue": [
+          200.0,
+          604.0,
+          500.0,
+          38.0
+        ],
+        "draw": 5430,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "转动视角，观察哪条边与终点相接，再向那条边翻滚。"
+      },
+      "after": {
+        "actor": [
+          420.767700195313,
+          198.604522705078,
+          58.4720153808594,
+          68.880859375
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 1.0,
+        "camera_position": "(15.35599, 18.48446, 15.35599)",
+        "camera_size": 15.9788179397583,
+        "cue": [
+          200.0,
+          579.0,
+          500.0,
+          63.0
+        ],
+        "draw": 5431,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "转动视角，观察哪条边与终点相接，再向那条边翻滚。\n翻滚的顺序会影响哪一面朝下。"
+      }
+    },
+    {
+      "level": "S02",
+      "context": "arrive_114_900x700",
+      "draw_before": 5885,
+      "draw_after": 5886,
+      "scene_scale_reduction_percent": 6.00961324690722,
+      "actor_center_shift_px": 6.972167972507512,
+      "before": {
+        "actor": [
+          418.898590087891,
+          203.374633789063,
+          62.210693359375,
+          73.2849731445313
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 0.0,
+        "camera_position": "(15.20561, 18.71004, 15.20561)",
+        "camera_size": 15.0185527801514,
+        "cue": [
+          200.0,
+          604.0,
+          500.0,
+          38.0
+        ],
+        "draw": 5885,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "转动视角，观察哪条边与终点相接，再向那条边翻滚。"
+      },
+      "after": {
+        "actor": [
+          420.767700195313,
+          198.604522705078,
+          58.4720153808594,
+          68.880859375
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 1.0,
+        "camera_position": "(15.35599, 18.48446, 15.35599)",
+        "camera_size": 15.9788179397583,
+        "cue": [
+          200.0,
+          579.0,
+          500.0,
+          63.0
+        ],
+        "draw": 5886,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "转动视角，观察哪条边与终点相接，再向那条边翻滚。\n翻滚的顺序会影响哪一面朝下。"
+      }
+    },
+    {
+      "level": "S03",
+      "context": "wrong_contact_900x700",
+      "draw_before": 6462,
+      "draw_after": 6463,
+      "scene_scale_reduction_percent": 6.009613775561473,
+      "actor_center_shift_px": 15.293450385009363,
+      "before": {
+        "actor": [
+          453.252746582031,
+          307.120208740234,
+          109.016723632813,
+          129.442504882813
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 0.0,
+        "camera_position": "(-12.58694, 20.81304, 13.58694)",
+        "camera_size": 8.57036972045898,
+        "cue": [
+          191.0,
+          604.0,
+          518.0,
+          38.0
+        ],
+        "draw": 6462,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "比对脚下的面号和台上的要求。换条路线翻滚回来试试。"
+      },
+      "after": {
+        "actor": [
+          453.057250976563,
+          296.115417480469,
+          102.465270996094,
+          121.663482666016
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 1.0,
+        "camera_position": "(-12.67276, 20.68431, 13.67276)",
+        "camera_size": 9.11834716796875,
+        "cue": [
+          191.0,
+          579.0,
+          518.0,
+          63.0
+        ],
+        "draw": 6463,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "比对脚下的面号和台上的要求。换条路线翻滚回来试试。\n沿原路往返，朝下的面也会复原。"
+      }
+    },
+    {
+      "level": "S04",
+      "context": "back_again_900x700",
+      "draw_before": 7155,
+      "draw_after": 7156,
+      "scene_scale_reduction_percent": 6.009615885277153,
+      "actor_center_shift_px": 10.479772985057558,
+      "before": {
+        "actor": [
+          574.4609375,
+          160.367050170898,
+          65.431884765625,
+          78.3283996582031
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 0.0,
+        "camera_position": "(11.06307, 18.54884, 12.56307)",
+        "camera_size": 14.2023267745972,
+        "cue": [
+          236.0,
+          604.0,
+          428.0,
+          38.0
+        ],
+        "draw": 7155,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "观察与脚下相连的平台，寻找能折返的地方。"
+      },
+      "after": {
+        "actor": [
+          566.981262207031,
+          158.181564331055,
+          61.499755859375,
+          73.6211242675781
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 1.0,
+        "camera_position": "(11.20529, 18.33552, 12.70529)",
+        "camera_size": 15.1104040145874,
+        "cue": [
+          236.0,
+          579.0,
+          428.0,
+          63.0
+        ],
+        "draw": 7156,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "观察与脚下相连的平台，寻找能折返的地方。\n从同一岔口出发，视角会影响落点。"
+      }
+    },
+    {
+      "level": "S05",
+      "context": "unlocked_900x700",
+      "draw_before": 7817,
+      "draw_after": 7818,
+      "scene_scale_reduction_percent": 6.009613775561473,
+      "actor_center_shift_px": 15.233509350454542,
+      "before": {
+        "actor": [
+          337.730529785156,
+          306.675537109375,
+          109.016723632813,
+          128.284301757813
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 0.0,
+        "camera_position": "(-12.58694, 20.81304, 13.58694)",
+        "camera_size": 8.57036972045898,
+        "cue": [
+          253.5,
+          604.0,
+          393.0,
+          38.0
+        ],
+        "draw": 7817,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "面 4 已激活感应台。现在可以切换世界。"
+      },
+      "after": {
+        "actor": [
+          344.477478027344,
+          295.697570800781,
+          102.465270996094,
+          120.574737548828
+        ],
+        "actor_aabb_risk": false,
+        "alpha": 1.0,
+        "camera_position": "(-12.67276, 20.68431, 13.67276)",
+        "camera_size": 9.11834716796875,
+        "cue": [
+          253.5,
+          579.0,
+          393.0,
+          63.0
+        ],
+        "draw": 7818,
+        "hud_visible": true,
+        "settings_open": false,
+        "shell_state": 3,
+        "strength": 2,
+        "support_risks": 0,
+        "text": "面 4 已激活感应台。现在可以切换世界。\n激活时的面号可以和现在的不同。"
+      }
+    }
+  ]
+}

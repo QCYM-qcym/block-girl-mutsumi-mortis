@@ -7,13 +7,10 @@ const Geometry = preload("res://foundation/spatial/surface_geometry.gd")
 const Goal = preload("res://foundation/rules/goal_evaluator.gd")
 # The unchanged Host's round action mark ends at +0.0425 above its anchor.
 const SURFACE_LIFT := 0.048
-const OUTLINE_WIDTH := 0.052
-const INK_WIDTH := 0.025
 const COLORS := {
-	"outline": Color("192a39"), "teal": Color("81b8b7"),
-	"indigo": Color("a4abc9"), "matched": Color("a2d0ba"),
-	"goal": Color("b7cfc5"), "quiet": Color("596a7b"),
-	"paper": Color("dae4df")
+	"outline": Color("182e40"), "teal": Color("96dfd6"),
+	"indigo": Color("c0c9f2"), "matched": Color("97e2bc"),
+	"goal": Color("cef0d6"), "paper": Color("f5f2dd")
 }
 
 var _host: Node
@@ -141,6 +138,9 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 	_host.add_child(_root)
 	var goal_face: StringName = level.goal.face_id
 	var gate_faces: Dictionary = {}
+	var edge_faces: Dictionary = {}
+	for connection in level.get("perspective_falls", []):
+		edge_faces[connection.source_face_id] = int(connection.source_edge)
 	for value in level.get("shift_gates", []):
 		var gate: Dictionary = value
 		var face: StringName = gate.source_face_id
@@ -148,10 +148,18 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 		if not anchors.has(face): continue
 		var record := {"kind": "SHIFT_GATE", "face_id": face, "gate_id": gate.gate_id, "display_state": "AUTHORED"}
 		var marker: Node3D = _marker(anchors[face], record)
+		var ink := "teal" if active_layer == 0 else "indigo"
 		if face == goal_face:
-			marker.position += marker.basis * Vector3(-0.255, 0.0, 0.255)
-			marker.scale = Vector3.ONE * 0.53
-		_symbol(marker, "gate", _gate_paths(), "teal" if active_layer == 0 else "indigo")
+			marker.position += marker.basis * Vector3(-0.29, 0.0, 0.22)
+			marker.scale = Vector3.ONE * 0.42
+		elif edge_faces.has(face):
+			# S05 Inner shares a single face. Keep the ring opposite the edge.
+			var angle := float(edge_faces[face]) * PI * 0.5
+			marker.position -= marker.basis * Vector3(cos(angle), 0.0, -sin(angle)) * 0.30
+			marker.scale = Vector3.ONE * 0.42
+		else:
+			_fascia(anchors[face], record, "gate", ink)
+		_symbol(marker, "gate", ink)
 	var mechanisms: Dictionary = {}
 	for value in level.get("mechanisms", []):
 		var mechanism: Dictionary = value
@@ -166,9 +174,9 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 		var record := {"kind": "FACE_LOCK", "face_id": mechanism.face_id, "mechanism_id": lock.mechanism_id,
 			"target_local_face": target, "target_number": target + 1, "display_state": "MATCHED" if matched else "READY", "fascia_panel_count": 4}
 		var marker: Node3D = _marker(anchors[mechanism.face_id], record)
-		_symbol(marker, "lock_matched" if matched else "lock_ready", _lock_paths(matched), "matched" if matched else "indigo")
+		_symbol(marker, "lock_matched" if matched else "lock_ready", "matched" if matched else "indigo")
 		_target_number(marker, target + 1)
-		_fascia(anchors[mechanism.face_id], record, "lock_matched" if matched else "lock_ready", _lock_paths(matched), "matched" if matched else "indigo", target + 1)
+		_fascia(anchors[mechanism.face_id], record, "lock_matched" if matched else "lock_ready", "matched" if matched else "indigo", target + 1)
 	var edges: Dictionary = {}
 	for value in level.get("perspective_falls", []):
 		var connection: Dictionary = value
@@ -199,18 +207,22 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 			"target_count": entry.targets.size(), "branching": split}
 		var marker: Node3D = _marker(anchors[entry.face_id], record)
 		var angle: float = float(entry.source_edge) * PI * 0.5
-		marker.position += marker.basis * Vector3(cos(angle) * 0.285, 0.0, -sin(angle) * 0.285)
+		marker.position += marker.basis * Vector3(cos(angle), 0.0, -sin(angle)) * 0.19
 		marker.rotate_object_local(Vector3.UP, angle)
-		_symbol(marker, "fork" if split else "forward_edge", _fork_paths() if split else _forward_paths(), "indigo" if active_layer == 0 else "teal")
-		_quadrant_notches(marker, quadrants, quadrant)
+		var ink := "indigo" if active_layer == 0 else "teal"
+		var key_name := "fork" if split else "forward"
+		_symbol(marker, key_name, ink, quadrants, quadrant)
+		# Side Y identifies a branching support under the actor. Never point
+		# along four false travel directions or advertise a particular landing.
+		if split: _fascia(anchors[entry.face_id], record, "branch", ink)
 	if anchors.has(goal_face):
 		var record := {"kind": "GOAL", "face_id": goal_face, "display_state": "COMPLETED" if completed else "AUTHORED", "completed": completed, "fascia_panel_count": 4}
 		var marker: Node3D = _marker(anchors[goal_face], record)
 		if gate_faces.has(goal_face):
-			marker.position += marker.basis * Vector3(0.13, 0.0, -0.13)
-			marker.scale = Vector3.ONE * 0.73
-		_symbol(marker, "goal_completed" if completed else "goal", _goal_paths(completed), "matched" if completed else "goal")
-		_fascia(anchors[goal_face], record, "goal_completed" if completed else "goal", _goal_paths(completed), "matched" if completed else "goal")
+			marker.position += marker.basis * Vector3(0.215, 0.0, -0.15)
+			marker.scale = Vector3.ONE * 0.56
+		_symbol(marker, "goal_completed" if completed else "goal", "matched" if completed else "goal")
+		_fascia(anchors[goal_face], record, "goal_completed" if completed else "goal", "matched" if completed else "goal")
 	_render_revision += 1
 
 
@@ -227,12 +239,68 @@ func _marker(anchor: Dictionary, record: Dictionary) -> Node3D:
 	return marker
 
 
-func _symbol(parent: Node3D, key: String, paths: Array, ink: String) -> void:
-	_strokes(parent, "Recess", key + "_outline", paths, OUTLINE_WIDTH, "outline", 0.0)
-	_strokes(parent, "Inlay", key + "_ink", paths, INK_WIDTH, ink, 0.003)
+# One prefiltered enamel decal per face. Mipmaps keep the rim and inset
+# together at grazing angles without relying on project MSAA or depth bias.
+func _symbol(parent: Node3D, key: String, ink: String, quadrants: Array = [], current: int = -1) -> void:
+	var cache_key := "%s/%s/%s/%d" % [key, ink, str(quadrants), current]
+	if not _materials.has(cache_key):
+		var image := Image.new()
+		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="-50 -50 100 100">'
+		svg += _artwork(key, "#" + COLORS[ink].to_html(false), quadrants, current) + '</svg>'
+		if image.load_svg_from_string(svg) != OK:
+			_last_failure = "INVALID_INLAY"
+			return
+		image.fix_alpha_edges()
+		image.generate_mipmaps()
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = ImageTexture.create_from_image(image)
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		# The road's transparent stone pass and the offset arrow swap depth
+		# order on rotation. Draw this inlay after stone, still depth-tested
+		# against the actor and opaque geometry, below the label layer.
+		if key == "forward": material.render_priority = 1
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_materials[cache_key] = material
+	if not _meshes.has("stamp"):
+		var plane := PlaneMesh.new()
+		plane.size = Vector2.ONE
+		_meshes["stamp"] = plane
+	var stamp := MeshInstance3D.new()
+	stamp.name = "Inlay"
+	stamp.mesh = _meshes.stamp
+	stamp.material_override = _materials[cache_key]
+	stamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(stamp)
 
 
-func _fascia(anchor: Dictionary, record: Dictionary, key: String, paths: Array, ink: String, number: int = -1) -> void:
+func _artwork(key: String, ink: String, quadrants: Array, current: int) -> String:
+	var rim := '<g fill="#192e41" stroke="%s" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' % ink
+	var enamel := '<g fill="none" stroke="%s" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">' % ink
+	match key:
+		"gate":
+			return rim + '<circle r="44"/></g>' + enamel + '<path d="M-31 -12 A33 33 0 0 1 31 -12 M-31 12 A33 33 0 0 0 31 12 M-17 -11 L-6 0 -17 11 M3 -11 L14 0 3 11"/></g>'
+		"lock_ready", "lock_matched":
+			var end := "V-6" if key == "lock_matched" else "V-23"
+			return rim + '<path d="M-24 -6 V-21 A24 24 0 0 1 24 -21 %s H10 V-21 A10 10 0 0 0 -10 -21 V-6Z"/>' % end + '<rect x="-33" y="-10" width="66" height="51" rx="9"/></g>' + enamel + '<path stroke-width="5" d="M-17 -6 V-21 A17 17 0 0 1 17 -21 %s"/></g>' % end
+		"goal", "goal_completed":
+			var core := '<path fill="%s" d="M0 -13 L13 0 0 13 -13 0Z"/>' % ink if key == "goal_completed" else ""
+			var border := "M-39 -39 H39 V39 H-39Z" if key == "goal_completed" else "M-40 -19 V-40 H-19 M19 -40 H40 V-19 M40 19 V40 H19 M-19 40 H-40 V19"
+			return rim + '<rect x="-46" y="-46" width="92" height="92" rx="12"/></g>' + enamel + '<path d="M0 -27 L27 0 0 27 -27 0Z"/><path stroke-width="5" d="%s"/></g>' % border + core
+		"branch":
+			return rim + '<path d="M0 -43 L43 0 0 43 -43 0Z"/></g>' + enamel + '<path stroke-width="10" d="M0 22 V0 L-16 -15 M0 0 L16 -15"/></g>'
+		_:
+			var mark := "M-12 0 H1 L22 -22 M1 0 L22 22" if key == "fork" else "M-12 -22 L16 0 -12 22"
+			var art := rim + '<rect x="-27" y="-43" width="55" height="86" rx="12"/></g>' + enamel + '<path stroke-width="9" d="%s"/></g>' % mark
+			# These describe authored quadrants, never action eligibility.
+			for q in 4:
+				var color := ink if quadrants.has(q) else "#607284"
+				art += '<circle cx="-19" cy="%d" r="4" fill="%s" stroke="%s" stroke-width="2"/>' % [q*18-27,color,"#fff3cd" if q == current else color]
+			return art
+
+
+func _fascia(anchor: Dictionary, record: Dictionary, key: String, ink: String, number: int = -1) -> void:
 	# Independent full-size anchor, deliberately outside the top stamp's layout.
 	# These are thin side engravings of the existing unit support, not new blocks.
 	var holder := Node3D.new()
@@ -248,10 +316,10 @@ func _fascia(anchor: Dictionary, record: Dictionary, key: String, paths: Array, 
 		var outward: Vector3 = outward_normals[index]
 		var panel := Node3D.new()
 		panel.name = "Fascia%d" % index
-		panel.transform = Transform3D(Basis(Vector3.UP.cross(outward), outward, Vector3.DOWN), outward * 0.504 + Vector3.DOWN * 0.26)
-		panel.scale = Vector3.ONE * 0.6
+		panel.transform = Transform3D(Basis(Vector3.UP.cross(outward), outward, Vector3.DOWN), outward * 0.504 + Vector3.DOWN * 0.50)
+		panel.scale = Vector3.ONE * 0.89
 		holder.add_child(panel)
-		_symbol(panel, key, paths, ink)
+		_symbol(panel, key, ink)
 		if number > 0: _target_number(panel, number)
 
 
@@ -260,143 +328,16 @@ func _target_number(parent: Node3D, number: int) -> void:
 	label.name = "TargetNumber"
 	label.text = str(number)
 	label.font_size = 72
-	label.pixel_size = 0.0038
+	label.pixel_size = 0.0056
 	label.rotation.x = -PI * 0.5
-	label.position = Vector3(0.0, 0.009, 0.075)
+	label.position = Vector3(0.0, 0.009, 0.15)
 	label.modulate = COLORS.paper
 	label.outline_modulate = COLORS.outline
 	label.outline_size = 5
+	label.render_priority = 2
 	label.shaded = false
 	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	parent.add_child(label)
-
-
-func _quadrant_notches(parent: Node3D, quadrants: Array, current: int) -> void:
-	# Four fixed slots are camera identities. The dot follows the current camera
-	# even when its slot has no authored connection; no color means "can move".
-	for quadrant in 4:
-		var y: float = (float(quadrant) - 1.5) * 0.102
-		var path: Array = [PackedVector2Array([Vector2(-0.205, y), Vector2(-0.155, y)])]
-		_strokes(parent, "ViewNotch%d" % quadrant, "notch_%d" % quadrant, path, 0.021, "indigo" if quadrants.has(quadrant) else "quiet", 0.004)
-	if current in range(4):
-		var y: float = (float(current) - 1.5) * 0.102
-		var path: Array = [PackedVector2Array([Vector2(-0.248, y - 0.019), Vector2(-0.229, y), Vector2(-0.248, y + 0.019)])]
-		_strokes(parent, "CurrentView", "current_view_%d" % current, path, 0.012, "paper", 0.006)
-
-
-func _gate_paths() -> Array:
-	return [_arc(0.335, 0.24, PI - 0.24, 24), _arc(0.335, PI + 0.24, TAU - 0.24, 24),
-		PackedVector2Array([Vector2(-0.155, 0.105), Vector2(-0.04, 0.0), Vector2(-0.155, -0.105)]),
-		PackedVector2Array([Vector2(0.005, 0.105), Vector2(0.12, 0.0), Vector2(0.005, -0.105)])]
-
-
-func _lock_paths(matched: bool) -> Array:
-	var shackle := PackedVector2Array([Vector2(-0.14, 0.10), Vector2(-0.14, 0.235)])
-	var arch: PackedVector2Array = _arc(0.14, PI, 0.0, 16)
-	for point in arch: shackle.append(point + Vector2(0.0, 0.235))
-	if matched: shackle.append(Vector2(0.14, 0.10))
-	return [_rounded_rect(Vector2(-0.245, -0.27), Vector2(0.245, 0.115), 0.045), shackle]
-
-
-func _fork_paths() -> Array:
-	return [PackedVector2Array([Vector2(-0.125, 0.0), Vector2(-0.035, 0.0), Vector2(0.085, 0.105)]),
-		PackedVector2Array([Vector2(-0.035, 0.0), Vector2(0.085, -0.105)]),
-		PackedVector2Array([Vector2(0.038, 0.105), Vector2(0.085, 0.105), Vector2(0.085, 0.058)]),
-		PackedVector2Array([Vector2(0.038, -0.105), Vector2(0.085, -0.105), Vector2(0.085, -0.058)])]
-
-
-func _forward_paths() -> Array:
-	return [PackedVector2Array([Vector2(-0.125, 0.0), Vector2(0.085, 0.0)]),
-		PackedVector2Array([Vector2(0.015, 0.075), Vector2(0.09, 0.0), Vector2(0.015, -0.075)])]
-
-
-func _goal_paths(completed: bool) -> Array:
-	var paths: Array = [_diamond(0.265), _diamond(0.14)]
-	for x in [-1.0, 1.0]:
-		for y in [-1.0, 1.0]:
-			var corner := PackedVector2Array([Vector2(x * 0.22, y * 0.355), Vector2(x * 0.355, y * 0.355), Vector2(x * 0.355, y * 0.22)])
-			if completed: corner.append(Vector2(x * 0.22, y * 0.355))
-			paths.append(corner)
-	if completed: paths.append(_diamond(0.044))
-	return paths
-
-
-func _diamond(radius: float) -> PackedVector2Array:
-	return PackedVector2Array([Vector2(0.0, radius), Vector2(radius, 0.0), Vector2(0.0, -radius), Vector2(-radius, 0.0), Vector2(0.0, radius)])
-
-
-func _arc(radius: float, start: float, finish: float, steps: int) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	for index in steps + 1:
-		var angle: float = lerpf(start, finish, float(index) / float(steps))
-		points.append(Vector2(cos(angle), sin(angle)) * radius)
-	return points
-
-
-func _rounded_rect(low: Vector2, high: Vector2, radius: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	var centers: Array[Vector2] = [Vector2(high.x - radius, high.y - radius), Vector2(low.x + radius, high.y - radius), Vector2(low.x + radius, low.y + radius), Vector2(high.x - radius, low.y + radius)]
-	for corner in 4:
-		var arc: PackedVector2Array = _arc(radius, float(corner) * PI * 0.5, float(corner + 1) * PI * 0.5, 5)
-		for point in arc: points.append(point + centers[corner])
-	points.append(points[0])
-	return points
-
-
-func _strokes(parent: Node3D, node_name: String, key: String, paths: Array, width: float, color: String, height: float) -> void:
-	var instance := MeshInstance3D.new()
-	instance.name = node_name
-	if not _meshes.has(key): _meshes[key] = _make_stroke_mesh(paths, width)
-	instance.mesh = _meshes[key]
-	instance.material_override = _material(color)
-	instance.position.y = height
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(instance)
-
-
-func _material(key: String) -> StandardMaterial3D:
-	if _materials.has(key): return _materials[key]
-	var material := StandardMaterial3D.new()
-	material.albedo_color = COLORS[key]
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.roughness = 1.0
-	_materials[key] = material
-	return material
-
-
-func _make_stroke_mesh(paths: Array, width: float) -> ArrayMesh:
-	var vertices := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var radius: float = width * 0.5
-	for path in paths:
-		for index in path.size() - 1:
-			var first: Vector2 = path[index]
-			var second: Vector2 = path[index + 1]
-			var delta: Vector2 = second - first
-			if delta.length_squared() < 0.0000001: continue
-			var side := Vector2(-delta.y, delta.x).normalized() * radius
-			_triangle(vertices, normals, first + side, first - side, second + side)
-			_triangle(vertices, normals, second + side, first - side, second - side)
-		# Round joins and ends are actual triangles, independent of renderer line width.
-		for point in path:
-			for step in 8:
-				var a: float = float(step) * TAU / 8.0
-				var b: float = float(step + 1) * TAU / 8.0
-				_triangle(vertices, normals, point, point + Vector2(cos(a), sin(a)) * radius, point + Vector2(cos(b), sin(b)) * radius)
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	var mesh := ArrayMesh.new()
-	if not vertices.is_empty(): mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
-
-
-func _triangle(vertices: PackedVector3Array, normals: PackedVector3Array, a: Vector2, b: Vector2, c: Vector2) -> void:
-	for point in [a, b, c]:
-		vertices.append(Vector3(point.x, 0.0, -point.y))
-		normals.append(Vector3.UP)
 
 
 func _binding_is_current() -> bool:

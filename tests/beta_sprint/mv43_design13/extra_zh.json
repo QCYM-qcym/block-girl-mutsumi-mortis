@@ -1,0 +1,12 @@
+{
+  "mutsumi_l01": {"when":{"cue":"Space","world":0},"text":"切换时，脚下的位置不变。"},
+  "mutsumi_l02": {"when":{"cue":"Space","world":1},"text":"两边都有地面，邻格却未必相通。"},
+  "mutsumi_l03": {"when":{"entrance":true,"active":false,"world":0},"text":"两端看似重合，还要看连接标记。"},
+  "mutsumi_l04": {"when":{"entrance":true,"active":false,"world":1},"text":"连接成立时，两个半环会合成一圈。"},
+  "mutsumi_l05": {"when":{"entrance":true,"world":0,"cue":"Space"},"text":"视角相同，换个世界也会影响连接。"},
+  "world_shift_gate_lab": {"when":{"cube":"gate","world":0},"text":"转换标记只管脚下这一格。"},
+  "orientation_loop_lab": {"when":{"cube":"corner"},"text":"翻滚的顺序会影响哪一面朝下。"},
+  "face_lock_lab": {"when":{"cube":"corner","world":0,"lock":"idle"},"text":"沿原路往返，朝下的面也会复原。"},
+  "perspective_fork_lab": {"when":{"cube":"target_b"},"text":"从同一岔口出发，视角会影响落点。"},
+  "rubik_spatial_puzzle_01": {"when":{"cube":"source","world":0,"lock":"latched"},"text":"激活时的面号可以和现在的不同。"}
+}

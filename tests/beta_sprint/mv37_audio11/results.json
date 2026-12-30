@@ -1,0 +1,706 @@
+{
+  "source": "4d0eaf6f09fbd6b23e994a2201b80b3352d28842",
+  "inputs": {
+    "Mutsumi.exe": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+    "Mutsumi.pck": "1a4902617cf32c371bb57e22e9951c00b491e002db38c9cb484c811ffb7caa45",
+    "Godot_v4.7.2-stable_win64.exe": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424",
+    "exit_probe.gd": "d97d1f954518a22e579b6d69a31315cdfd3cc51b9c0adda7e23de7e6c8d136fb"
+  },
+  "runner": "e8c674acd482dd9ea3759c16f5e4fbdaa583f801d5c10b14262b42adf09fde85",
+  "rows": [
+    {
+      "name": "cold",
+      "leaks": [],
+      "loops": [],
+      "stderr": 0,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "1dce629bec00607d8ec085891ae4e5be3638bb8df22664e02693d858942b2e45",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "cold90",
+      "leaks": [],
+      "loops": [],
+      "stderr": 0,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "1dce629bec00607d8ec085891ae4e5be3638bb8df22664e02693d858942b2e45",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit": 0,
+      "pid": 30004
+    },
+    {
+      "name": "menu",
+      "leaks": [],
+      "loops": [],
+      "stderr": 0,
+      "same_ids": false,
+      "markers": [
+        "COLD_MENU {\"bus_gains\":{\"Ambience\":-12.0,\"Master\":0.0,\"SFX\":-6.0},\"context\":\"menu\",\"cue_counts\":{},\"issues\":[\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/bgm_menu.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/bgm_surface.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/bgm_inner.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/bgm_discovery.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/bgm_complete.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_cube_roll.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_cube_contact.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_edge_lean.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_edge_recoil.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_fall_start.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_fall_whoosh.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_landing_impact.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_perspective_connect.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_perspective_disconnect.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_world_shift.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_goal.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_ui_select.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_ui_back.wav\"],\"master_muted\":false,\"paused\":false,\"playing\":[],\"positions\":{\"complete\":0.0,\"discovery\":0.0,\"inner\":0.0,\"menu\":0.0,\"surface\":0.0},\"target_world\":0,\"voice_count\":18,\"world_blend\":0.0}",
+        "COLD_MENU_LOADED",
+        "IMPORT_CHECK 18",
+        "REQUEST_QUIT",
+        "REQUEST_RETURNED"
+      ],
+      "hashes": {
+        "stdout": "53467b1c390fd613bd5c5ef32e812892f42210a54800964e7f37619e2eaa16ce",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit": 0,
+      "pid": 3976
+    },
+    {
+      "name": "shell_l01",
+      "leaks": [],
+      "loops": [],
+      "stderr": 0,
+      "same_ids": false,
+      "markers": [
+        "COLD_MENU {\"bus_gains\":{\"Ambience\":-12.0,\"Master\":0.0,\"SFX\":-6.0},\"context\":\"menu\",\"cue_counts\":{},\"issues\":[\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/bgm_menu.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/bgm_surface.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/bgm_inner.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/bgm_discovery.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/bgm_complete.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_cube_roll.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_cube_contact.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_edge_lean.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_edge_recoil.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_fall_start.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_fall_whoosh.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_landing_impact.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_perspective_connect.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_perspective_disconnect.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_world_shift.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_goal.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_ui_select.wav\",\"missing audio resource: res://production/experimental/game_feel_01/audio/exports/sfx_ui_back.wav\"],\"master_muted\":false,\"paused\":false,\"playing\":[],\"positions\":{\"complete\":0.0,\"discovery\":0.0,\"inner\":0.0,\"menu\":0.0,\"surface\":0.0},\"target_world\":0,\"voice_count\":18,\"world_blend\":0.0}",
+        "COLD_MENU_LOADED",
+        "IMPORT_CHECK 18",
+        "SHELL_LEVEL mutsumi_l01 []",
+        "REQUEST_QUIT",
+        "REQUEST_RETURNED"
+      ],
+      "hashes": {
+        "stdout": "aa8713d48b40514b31e8f70e76f49cab8822ca669f7185278323ed89048fd358",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit": 0,
+      "pid": 6416
+    },
+    {
+      "name": "scene-mutsumi_l01",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372085559035543"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372085810693786"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372085844248220"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372085827471006"
+        ]
+      ],
+      "loops": [],
+      "stderr": 133,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "647fe5311b59126e09a1bc8bffc8995eeea9528ea9d8b7eed45f9c1b6bfa368d",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      }
+    },
+    {
+      "name": "scene-mutsumi_l01",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372085559035543"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372085810693786"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372085844248220"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372085827471006"
+        ]
+      ],
+      "loops": [],
+      "stderr": 133,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "647fe5311b59126e09a1bc8bffc8995eeea9528ea9d8b7eed45f9c1b6bfa368d",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      },
+      "exit": 0,
+      "pid": 33368
+    },
+    {
+      "name": "immediate1",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372085911357081"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372086163015324"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372086196569758"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372086179792544"
+        ]
+      ],
+      "loops": [
+        [
+          "-9223371987798194535",
+          "-9223371987529759072"
+        ],
+        [
+          "-9223371987546536292",
+          "-9223371987512981858"
+        ]
+      ],
+      "stderr": 133,
+      "same_ids": true,
+      "markers": [],
+      "hashes": {
+        "stdout": "6a0ddd896eedb2de59da5fdae1c9f25b6d57540f1b585a5683ebba366ed29217",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      },
+      "exit": 0,
+      "pid": 29972
+    },
+    {
+      "name": "drain1",
+      "leaks": [],
+      "loops": [
+        [
+          "-9223371987798194535",
+          "-9223371987529759072"
+        ],
+        [
+          "-9223371987546536292",
+          "-9223371987512981858"
+        ]
+      ],
+      "stderr": 0,
+      "same_ids": false,
+      "markers": [
+        "RELEASED_ALL frames=12 ms=81"
+      ],
+      "hashes": {
+        "stdout": "6f5688cdca4c27ba4d0eb2c6e9142bc86391afc17fcf7125b2f374f8480a5a72",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit": 0,
+      "pid": 19920
+    },
+    {
+      "name": "scene-mutsumi_l02",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372086733440661"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372086985098904"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372087018653338"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372087001876124"
+        ]
+      ],
+      "loops": [],
+      "stderr": 133,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "14b4db455b2ba729314a58ea48c8873a7a41a760a76176b13ef934fb49bae5f9",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      }
+    },
+    {
+      "name": "scene-mutsumi_l02",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372086733440661"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372086985098904"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372087018653338"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372087001876124"
+        ]
+      ],
+      "loops": [],
+      "stderr": 133,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "14b4db455b2ba729314a58ea48c8873a7a41a760a76176b13ef934fb49bae5f9",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      },
+      "exit": 0,
+      "pid": 4628
+    },
+    {
+      "name": "immediate2",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372087085762199"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372087337420442"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372087370974876"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372087354197662"
+        ]
+      ],
+      "loops": [
+        [
+          "-9223371986623789417",
+          "-9223371986355353954"
+        ],
+        [
+          "-9223371986372131174",
+          "-9223371986338576740"
+        ]
+      ],
+      "stderr": 133,
+      "same_ids": true,
+      "markers": [],
+      "hashes": {
+        "stdout": "7a3322edf77eec7c276ae8c53c15e846763693f44bc31b18819c516cf53f9e1b",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      },
+      "exit": 0,
+      "pid": 32964
+    },
+    {
+      "name": "drain2",
+      "leaks": [],
+      "loops": [
+        [
+          "-9223371986623789417",
+          "-9223371986355353954"
+        ],
+        [
+          "-9223371986372131174",
+          "-9223371986338576740"
+        ]
+      ],
+      "stderr": 0,
+      "same_ids": false,
+      "markers": [
+        "RELEASED_ALL frames=15 ms=101"
+      ],
+      "hashes": {
+        "stdout": "2b9ce7c48c278b3ed1e1a58c527e6c4361dfa1f21b25d397c509e2dc3d54ef98",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit": 0,
+      "pid": 28888
+    },
+    {
+      "name": "scene-mutsumi_l03",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372086699886227"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372086951544470"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372086985098904"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372086968321690"
+        ]
+      ],
+      "loops": [],
+      "stderr": 133,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "7b40ab10ac41b935a164b23bee051e8c7954f9ac4fb9f42a9ae08d211673450c",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      }
+    },
+    {
+      "name": "scene-mutsumi_l03",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372086699886227"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372086951544470"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372086985098904"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372086968321690"
+        ]
+      ],
+      "loops": [],
+      "stderr": 133,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "7b40ab10ac41b935a164b23bee051e8c7954f9ac4fb9f42a9ae08d211673450c",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      },
+      "exit": 0,
+      "pid": 28056
+    },
+    {
+      "name": "immediate3",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372087052207765"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372087303866008"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372087337420442"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372087320643228"
+        ]
+      ],
+      "loops": [
+        [
+          "-9223371986657343851",
+          "-9223371986388908388"
+        ],
+        [
+          "-9223371986405685608",
+          "-9223371986372131174"
+        ]
+      ],
+      "stderr": 133,
+      "same_ids": true,
+      "markers": [],
+      "hashes": {
+        "stdout": "71edd5e06de188c15fc3b1c4251816339ab52692383d6003c86e3c4fb0e93242",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      },
+      "exit": 0,
+      "pid": 25996
+    },
+    {
+      "name": "drain3",
+      "leaks": [],
+      "loops": [
+        [
+          "-9223371986657343851",
+          "-9223371986388908388"
+        ],
+        [
+          "-9223371986405685608",
+          "-9223371986372131174"
+        ]
+      ],
+      "stderr": 0,
+      "same_ids": false,
+      "markers": [
+        "RELEASED_ALL frames=13 ms=88"
+      ],
+      "hashes": {
+        "stdout": "35f7f57f355d4d777881a5e69013520e654aa17d41b1f4bb6346129425524ed4",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit": 0,
+      "pid": 33772
+    },
+    {
+      "name": "scene-mutsumi_l04",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372088025286300"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372088276944543"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088310498977"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088293721763"
+        ]
+      ],
+      "loops": [],
+      "stderr": 133,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "e7ef54edf97a4a813ac66e927e29b5febb837c03e5b009545b9c2c77219808ef",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      }
+    },
+    {
+      "name": "scene-mutsumi_l04",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372088025286300"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372088276944543"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088310498977"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088293721763"
+        ]
+      ],
+      "loops": [],
+      "stderr": 133,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "e7ef54edf97a4a813ac66e927e29b5febb837c03e5b009545b9c2c77219808ef",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      },
+      "exit": 0,
+      "pid": 26616
+    },
+    {
+      "name": "immediate4",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372088377607838"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372088629266081"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088662820515"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088646043301"
+        ]
+      ],
+      "loops": [
+        [
+          "-9223371985331943778",
+          "-9223371985063508315"
+        ],
+        [
+          "-9223371985080285535",
+          "-9223371985046731101"
+        ]
+      ],
+      "stderr": 133,
+      "same_ids": true,
+      "markers": [],
+      "hashes": {
+        "stdout": "6b38249912e35079464e5f410d11fbcc23af496468a65abd879edc62f533b3d8",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      },
+      "exit": 0,
+      "pid": 26692
+    },
+    {
+      "name": "drain4",
+      "leaks": [],
+      "loops": [
+        [
+          "-9223371985331943778",
+          "-9223371985063508315"
+        ],
+        [
+          "-9223371985080285535",
+          "-9223371985046731101"
+        ]
+      ],
+      "stderr": 0,
+      "same_ids": false,
+      "markers": [
+        "RELEASED_ALL frames=7 ms=47"
+      ],
+      "hashes": {
+        "stdout": "3427ea18297df72ca793279dbb101fbbdedc08078a22660d45d13332fa3ef4f8",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit": 0,
+      "pid": 7556
+    },
+    {
+      "name": "scene-mutsumi_l05",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372088042063517"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372088293721760"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088327276194"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088310498980"
+        ]
+      ],
+      "loops": [],
+      "stderr": 133,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "f837b934e1e1e22b723b78a5294a396d16b75024e4c551719504b767b9674113",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      }
+    },
+    {
+      "name": "scene-mutsumi_l05",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372088042063517"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372088293721760"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088327276194"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088310498980"
+        ]
+      ],
+      "loops": [],
+      "stderr": 133,
+      "same_ids": false,
+      "markers": [],
+      "hashes": {
+        "stdout": "f837b934e1e1e22b723b78a5294a396d16b75024e4c551719504b767b9674113",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      },
+      "exit": 0,
+      "pid": 7244
+    },
+    {
+      "name": "immediate5",
+      "leaks": [
+        [
+          "AudioStreamWAV",
+          "9223372088394385055"
+        ],
+        [
+          "AudioStreamWAV",
+          "9223372088646043298"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088679597732"
+        ],
+        [
+          "AudioStreamPlaybackWAV",
+          "9223372088662820518"
+        ]
+      ],
+      "loops": [
+        [
+          "-9223371985315166561",
+          "-9223371985046731098"
+        ],
+        [
+          "-9223371985063508318",
+          "-9223371985029953884"
+        ]
+      ],
+      "stderr": 133,
+      "same_ids": true,
+      "markers": [],
+      "hashes": {
+        "stdout": "2ea777cf482f695a05983ceabe35dd08d1ea5136062c5c505f105da5215bde46",
+        "stderr": "bf8149e7a4c220bbef9c5eac13cd97f17ae895e5fff5a7befa152e30319f4d9d"
+      },
+      "exit": 0,
+      "pid": 11164
+    },
+    {
+      "name": "drain5",
+      "leaks": [],
+      "loops": [
+        [
+          "-9223371985315166561",
+          "-9223371985046731098"
+        ],
+        [
+          "-9223371985063508318",
+          "-9223371985029953884"
+        ]
+      ],
+      "stderr": 0,
+      "same_ids": false,
+      "markers": [
+        "RELEASED_ALL frames=14 ms=94"
+      ],
+      "hashes": {
+        "stdout": "d72a191f6b21753f42fd040b1a547a377347b279c702426cbfad659591eab685",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit": 0,
+      "pid": 16848
+    }
+  ],
+  "evidence": "E:\\godot\\qa\\mv37-audio11-03\\results.json",
+  "raw_sha256": "dbb1018127bb551ddb356fa3e33a6d39d3519e807b77caa195d0ada4ec17f7fb"
+}

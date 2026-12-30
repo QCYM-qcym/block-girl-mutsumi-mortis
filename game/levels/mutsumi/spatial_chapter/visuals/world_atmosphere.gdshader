@@ -69,5 +69,13 @@ void fragment() {
 	color = mix(color, mix(vec3(0.43, 0.55, 0.53), vec3(0.43, 0.46, 0.56), night), lower_haze * 0.86);
 	// Subtle fixed grain avoids bands, without temporal noise.
 	color += (hash21(floor(uv * vec2(1920.0, 1080.0))) - 0.5) / 700.0;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// The palette and all blends above are linear. Compatibility expects
+	// display-space albedo here. Encode only the final unshaded backdrop.
+	vec3 c = clamp(color, vec3(0.0), vec3(1.0));
+	ALBEDO = mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055,
+			step(vec3(0.0031308), c));
+#else
 	ALBEDO = color;
+#endif
 }

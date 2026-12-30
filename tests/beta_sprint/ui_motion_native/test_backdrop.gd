@@ -85,7 +85,12 @@ func has_physics(node: Node) -> bool:
 func lowest_mesh(node: Node) -> float:
  var lowest := INF
  if node is MeshInstance3D:
-  lowest = (node.global_transform * node.get_aabb()).position.y
+  # The rotated AABB includes empty corners below the actual leaning mesh.
+  var pose := node.global_transform as Transform3D
+  for surface in node.mesh.get_surface_count():
+   var points: PackedVector3Array = node.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+   for point in points:
+    lowest = minf(lowest, (pose * point).y)
  for child in node.get_children():
   lowest = minf(lowest, lowest_mesh(child))
  return lowest

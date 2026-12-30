@@ -111,6 +111,45 @@ func run() -> void:
 	shell.show_main_menu()
 	await frames()
 	check(shell.view.backdrop.debug_state().active, "return menu restores avatar")
+	var progress_before: Dictionary = shell.progress.duplicate(true)
+	await click(shell.game_feel.lab_entry)
+	check(shell.game_feel.lab_active, "shortcut enters actual lab")
+	var lab = shell.adapter.level
+	var row: HBoxContainer = lab.status.get_parent().find_children("*","HBoxContainer",false,false)[0]
+	check(row.is_visible_in_tree() and row.get_child_count()==3, "lab controls available")
+	shell.pause_game()
+	await frames()
+	check(not row.is_visible_in_tree(), "lab controls hidden on pause")
+	await shot("lab_pause")
+	shell.open_settings()
+	await frames()
+	check(not row.is_visible_in_tree(), "lab controls hidden under settings")
+	shell.cancel_settings()
+	shell.resume_game()
+	await frames()
+	check(row.is_visible_in_tree(), "lab controls return on resume")
+	await click(row.get_child(1))
+	check(lab.map_letter == "b" and lab.runtime.is_loaded() and lab.host_issues.is_empty(), "map B accepted")
+	await shot("lab_b")
+	var guide: Label = lab.status.get_parent().get_node_or_null("LabGuide")
+	check(is_instance_valid(guide) and guide.is_visible_in_tree() and guide.text.contains("F"), "lab shows edge control on entry")
+	if is_instance_valid(guide):
+		var start_text := guide.text
+		await tap(KEY_F)
+		var deadline := Time.get_ticks_msec()+3000
+		while guide.text == start_text and Time.get_ticks_msec()<deadline: await process_frame
+		check(guide.text.contains("翻滚"), "landing switches to roll objective")
+		await shot("lab_landed")
+		await tap(KEY_D)
+		deadline = Time.get_ticks_msec()+3000
+		while not guide.text.contains("已抵达") and Time.get_ticks_msec()<deadline: await process_frame
+		check(guide.text.contains("已抵达") and lab.runtime.get_commit_count()==2, "real fall and roll finish lab once")
+		await shot("lab_goal")
+		await click(row.get_child(2))
+		check(guide.text == start_text, "reset restores lab edge objective")
+	shell.show_main_menu()
+	await frames()
+	check(shell.progress == progress_before, "lab visit preserves actual chapter progress")
 	var report := {"checks":checks,"failures":failures,"captures":captures,"display":DisplayServer.get_name(),"human_qa":"NOT_RUN","input_scope":"engine-local synthetic UI events, no OS keyboard/mouse","progression_scope":"fresh ten-level catalog and L01 entry/pause/reset, no new full-playthrough claim"}
 	FileAccess.open(evidence.path_join("native_graphical_report.json"),FileAccess.WRITE).store_string(JSON.stringify(report,"\t"))
 	print(JSON.stringify(report))

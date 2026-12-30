@@ -9,12 +9,18 @@ const RoadFinish = preload("res://game/levels/mutsumi/spatial_chapter/visuals/pa
 const LandingEcho = preload("res://game/levels/mutsumi/spatial_chapter/visuals/landing_echo.gd")
 const NumberedActor = preload("res://game/levels/mutsumi/spatial_chapter/visuals/numbered_actor.gd")
 const MarkerLayout = preload("res://game/levels/mutsumi/spatial_chapter/visuals/marker_layout.gd")
+const ChapterFraming = preload("res://game/levels/mutsumi/spatial_chapter/visuals/chapter_framing.gd")
 const Atmosphere = preload("res://game/levels/mutsumi/spatial_chapter/visuals/world_atmosphere.gd")
 const Accents = preload("res://game/levels/mutsumi/spatial_chapter/visuals/mechanism_accents.gd")
 const Orientation = preload("res://foundation/orientation/discrete_orientation.gd")
 const Geometry = preload("res://foundation/spatial/surface_geometry.gd")
 var _contact_face := 0
 const GUIDE := "res://game/levels/mutsumi/spatial_chapter/guidance/guide_zh.json"
+const ContextGuide = preload("res://game/levels/mutsumi/spatial_chapter/guidance/contextual_guide.gd")
+const FallPermission = preload("res://foundation/game_feel/fall_permission.gd")
+const RuleTypes = preload("res://foundation/rules/rule_types.gd")
+var _offer_edge_key := false
+var _base_guide: Dictionary = {}
 var _guide: Dictionary = {}
 signal completed
 signal pause_requested
@@ -34,6 +40,8 @@ func _ready() -> void:
 	# Cold Continue must use the same approved backdrop as entry after L05.
 	RenderingServer.set_default_clear_color(UITokens.COLORS.water)
 	host = SpatialHost.new()
+	host.goal_caption = "终点"
+	host.contextual_keys = true
 	host.lab_id = map_id
 	add_child(host)
 	# The wrapper owns input routing; the Shell alone handles Escape.
@@ -43,14 +51,15 @@ func _ready() -> void:
 	host.menu_requested.connect(_on_menu_requested)
 	host.runtime.committed.connect(_on_committed)
 	_last_commit = host.runtime.get_commit_count()
-	for module in [RoadFinish, LandingEcho, NumberedActor, MarkerLayout, Atmosphere, Accents]:
+	for module in [RoadFinish, LandingEcho, NumberedActor, ChapterFraming, MarkerLayout, Atmosphere, Accents]:
 		var visual: Node = module.new()
 		visual.name = module.resource_path.get_file().get_basename()
+		if module == MarkerLayout: visual.enforce_readability = true
 		add_child(visual)
 		visual.bind(host)
 	var book: Variant = JSON.parse_string(FileAccess.get_file_as_string(GUIDE))
-	if book is Dictionary: _guide = book.get(String(map_id), {})
-	_refresh_contact(host.runtime.get_state())
+	if book is Dictionary: _base_guide = book.get(String(map_id), {})
+	_refresh_guidance(host.runtime.get_state())
 	hud = Hud.new()
 	add_child(hud)
 	hud.bind(self)
@@ -65,7 +74,14 @@ func _on_committed(state: Dictionary) -> void:
 	var count: int = host.runtime.get_commit_count()
 	if count <= _last_commit: return
 	_last_commit = count
-	_refresh_contact(state)
+	# A Tween may rebuild the platform meshes after the normal finish pass.
+	get_node("path_finish")._refresh()
+	_refresh_guidance(state)
+	# Native Tweens can commit after Node processing. Fit the rebuilt board
+	# before the atmosphere's committed listener sizes the backdrop.
+	hud.sync()
+	get_node("chapter_framing").fit_board()
+	get_node("marker_layout").layout_markers()
 	var scope: Dictionary = host.runtime.get_presentation_scope()
 	var result: Dictionary = Goal.is_goal(host.runtime.get_level(), state)
 	if result.ok and result.is_goal:
@@ -98,7 +114,7 @@ func reset_level() -> void:
 	_pending_goal = {}
 	host.presenter.release_edge_intent()
 	host.reset_lab()
-	_refresh_contact(host.runtime.get_state())
+	_refresh_guidance(host.runtime.get_state())
 	_last_commit = host.runtime.get_commit_count()
 	_resetting = false
 	set_level_paused(false)
@@ -111,6 +127,10 @@ func set_level_paused(value: bool) -> void:
 	if _closed or not is_instance_valid(host): return
 	if value: host.presenter.release_edge_intent()
 	host.set_lab_paused(value)
+	# Keep platform art in the scene, but retire floating help behind the Shell.
+	var marks := host.geometry_root.get_node_or_null("ActionMarkers") as Node3D
+	if marks != null: marks.visible = not value
+	if value: get_node("marker_layout").suspend_guides()
 	if not value and not _pending_goal.is_empty(): _complete_if_current.call_deferred()
 
 func _on_menu_requested() -> void:
@@ -128,6 +148,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not _pending_goal.is_empty(): return
+	if key == KEY_H and not _can_toggle_hint():
+		get_viewport().set_input_as_handled()
+		return
 	host._unhandled_key_input(event)
 
 func _input(event: InputEvent) -> void:
@@ -148,7 +171,19 @@ func apply_accessibility(options: Dictionary) -> void:
 	set_reduced_motion(_options.reduced_motion)
 	if is_instance_valid(hud): hud.sync()
 
-func _refresh_contact(state: Dictionary) -> void:
+func _refresh_guidance(state: Dictionary) -> void:
+	var level: Dictionary = host.runtime.get_level()
+	_guide = ContextGuide.describe(map_id,level,state)
+	if _guide.is_empty(): _guide = _base_guide
+	# Ask the existing rule once per committed snapshot. The marker names
+	# the edge, while the footer suggests only actions available from here.
+	_offer_edge_key = false
+	if host.show_edge_key:
+		var result := FallPermission.evaluate(level,state,{"kind":0,"face_axis":2})
+		_offer_edge_key = result.status == RuleTypes.TransitionStatus.APPLIED
+		if not _offer_edge_key:
+			_guide = _guide.duplicate()
+			_guide.hint = "按 Q/E 转动视角，观察岔路与远处平台的位置。"
 	# Use the committed pose and formal support normal. Never infer a lock
 	# state from a number, or sample the moving mesh during a roll.
 	_contact_face = 0
@@ -165,15 +200,24 @@ func get_world_label() -> String:
 	if not is_instance_valid(host) or not host.runtime.is_loaded(): return ""
 	return "表世界" if host.runtime.get_state().player.location.layer == 0 else "里世界"
 
+func _can_toggle_hint() -> bool:
+	return _options.hint_strength > 0 and not _guide.get("hint","").is_empty()
+
 func get_hint_presentation() -> Dictionary:
+	var controls := "WASD / 方向键：翻滚"
+	if _offer_edge_key: controls += "   F：尝试前进"
+	controls += "   Q/E：视角"
+	if is_instance_valid(host) and host.show_shift_key: controls += "   Space：转换"
+	controls += "   R：重置   Esc：暂停"
+	if _can_toggle_hint(): controls += "   H：提示"
 	var description: Dictionary = Maps.describe(map_id)
 	var state: Dictionary = host.runtime.get_state() if is_instance_valid(host) and host.runtime.is_loaded() else {}
 	var lines: PackedStringArray = host.status.text.split("\n") if is_instance_valid(host) else PackedStringArray()
 	return {"title":description.get("title", ""),"objective":_guide.get("objective",description.get("objective", "")),
-		"hint":_guide.get("hint",description.get("hint", "")),"hint_visible":is_instance_valid(host) and host._hint_visible and _options.hint_strength > 0,
+		"hint":_guide.get("hint",description.get("hint", "")),"hint_visible":is_instance_valid(host) and host._hint_visible and _can_toggle_hint(),
 		"camera_quadrant":state.get("camera_quadrant", 0),"contact_face":_contact_face,
 		"feedback":lines[3] if lines.size() > 3 else "",
-		"controls":"WASD / 方向键：翻滚   F：向标记边缘前进   Q/E：视角   Space：转换   R：重置   Esc：暂停   H：提示",
+		"controls":controls,
 		"hint_strength":_options.hint_strength,"input_hints":_options.input_hints,"contrast":_options.contrast}
 
 func _exit_tree() -> void:

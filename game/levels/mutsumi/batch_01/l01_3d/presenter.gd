@@ -21,6 +21,7 @@ var environment: Environment
 var key_light: DirectionalLight3D
 var transition_progress := 1.0
 var shift_active := false
+var _reduced_motion := false
 var shift_committed := false
 var source_world := 0
 var target_world := 1
@@ -274,21 +275,50 @@ func _update_camera() -> void:
 					first = false
 				else:
 					bounds = bounds.expand(projected)
-	# One fixed cube envelope keeps framing steady during rolls.
+	# All eight corners are needed after rotation. Reserve every route cell so
+	# rolling the actor does not make the camera chase or resize around it.
+	var envelope := AABB(Vector3(-0.75, 0, -0.75), Vector3(1.5, 1.5, 1.5))
 	for cell in graph.nodes:
-		for offset in [Vector3(-0.75, 0, -0.75), Vector3(0.75, 1.5, 0.75)]:
-			var point: Vector3 = camera.global_basis.inverse() * (displayed_position(Vector2(cell), graph.nodes[cell]) + offset)
+		for corner in 8:
+			var point: Vector3 = camera.global_basis.inverse() * (displayed_position(Vector2(cell), graph.nodes[cell]) + envelope.get_endpoint(corner))
 			bounds = bounds.expand(Vector2(point.x, point.y))
 	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
-	var aspect := viewport_size.x / maxf(1.0, viewport_size.y)
-	# Keep the board between the chapter heading and hint rail. The background
-	# fills the full viewport even when the route is long in the depth axis.
-	var play_height := clampf(1.0 - 248.0 / maxf(viewport_size.y, 1.0), 0.62, 0.78)
-	camera.size = maxf((bounds.size.y + 0.5) / play_height, (bounds.size.x + 1.1) / aspect)
+	var safe := _camera_safe_rect(viewport_size)
+	# Fit the actual asymmetric HUD opening, then shift its center. Orthographic
+	# KEEP_HEIGHT converts both screen axes using viewport height / camera size.
+	# The safe rect already has pixel padding; extra world-unit margins would
+	# unnecessarily shrink short maps as the viewport grows.
+	camera.size = maxf(bounds.size.y * viewport_size.y / safe.size.y,
+		bounds.size.x * viewport_size.y / safe.size.x)
 	var middle := bounds.get_center()
+	var screen_offset := safe.get_center() - viewport_size * 0.5
+	middle += Vector2(-screen_offset.x, screen_offset.y) * camera.size / maxf(viewport_size.y, 1.0)
 	target = camera.global_basis.x * middle.x + camera.global_basis.y * middle.y
 	camera.position = target + Vector3(sin(camera_angle), 0.8 / sqrt(2.0), cos(camera_angle)) * 20
 	camera.look_at(target)
+
+func _camera_safe_rect(viewport_size: Vector2) -> Rect2:
+	var top := 12.0
+	var bottom := viewport_size.y - 12.0
+	# The existing Host owns layout. Read its HUD only; bind() can run before
+	# the HUD exists. Its full-window SubViewport shares the HUD coordinate area.
+	var host := get_parent()
+	while host != null and not host.has_method("display_3d"):
+		host = host.get_parent()
+	if host != null:
+		var hud = host.get("approved_hud")
+		if is_instance_valid(hud) and hud.is_node_ready():
+			var hud_size: Vector2 = hud.get_viewport().get_visible_rect().size
+			var scale_y := viewport_size.y / maxf(hud_size.y, 1.0)
+			var header: Rect2 = hud.get("_header")
+			top = maxf(top, header.end.y * scale_y + 12.0)
+			# Keep reserved cue space even when its alpha fades to zero, preventing
+			# zoom pulses. Feedback and footer are measured without changing them.
+			for key in ["_strip", "footer", "feedback_label"]:
+				var control: Control = hud.get(key)
+				if is_instance_valid(control) and control.size.y > 0.0:
+					bottom = minf(bottom, control.get_global_rect().position.y * scale_y - 12.0)
+	return Rect2(12.0, top, maxf(1.0, viewport_size.x - 24.0), maxf(1.0, bottom - top))
 
 func _world_mesh_bounds(root: Node3D) -> AABB:
 	var result := AABB()
@@ -321,8 +351,14 @@ func _update_occlusion(delta: float) -> void:
 				if _occlusion_age[key] >= 0.10 or not node.is_visible_in_tree():
 					occlusion[key] = false
 
+func set_reduced_motion(value: bool) -> void:
+	if _reduced_motion == value: return
+	_reduced_motion = value
+	if shift_active: _apply_materials()
+
 func _apply_materials() -> void:
 	var wave := smoothstep(0.08, 0.96, transition_progress)
+	var intensity := sin(transition_progress * PI) if shift_active else 0.0
 	for row in materials:
 		var kind := "gate" if "_GATE_" in row.slot else "exit" if "_EXIT_" in row.slot else ""
 		var obscured: bool = not kind.is_empty() and occlusion.get("%s:%s" % [row.world, kind], false)
@@ -337,7 +373,7 @@ func _apply_materials() -> void:
 		var material: ShaderMaterial = row.fade if obscured else row.shader
 		material.set_shader_parameter("incoming", 1.0 if incoming else 0.0)
 		material.set_shader_parameter("progress", reveal if shift_active else 1.0)
-		material.set_shader_parameter("intensity", sin(transition_progress * PI) if shift_active else 0.0)
+		material.set_shader_parameter("intensity", 0.0 if _reduced_motion and row.slot != "character" else intensity)
 		material.set_shader_parameter("conceal", 0.84 if obscured else 0.0)
 		row.mesh.set_surface_override_material(row.surface, material)
 

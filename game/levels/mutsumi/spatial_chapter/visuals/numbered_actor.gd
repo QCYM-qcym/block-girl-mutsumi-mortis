@@ -4,6 +4,8 @@ const MODELS := [
 	preload("res://production/art_3d/BG_CH_WAKABA_CUBE_001/export/BG_CH_WAKABA_CUBE_001.glb"),
 	preload("res://production/art_3d/BG_CH_MORTIS_CUBE_001/export/BG_CH_MORTIS_CUBE_001.glb")
 ]
+const ENAMEL = preload("res://game/levels/mutsumi/spatial_chapter/visuals/numbered_actor_enamel.gdshader")
+const FACE_COLORS = ["e6ada6", "a8c9e2", "e3c587", "c4b2da", "f2eee0", "9bcebc"]
 var _host: Node
 var _skin: Node3D
 var _originals: Array[Dictionary] = []
@@ -32,17 +34,20 @@ func bind(host: Node) -> void:
 	for mark in marks.get_children():
 		var label: Label3D = mark.get_child(0)
 		_originals.append({"node":mark,"transform":mark.transform,"material_override":mark.material_override})
-		_originals.append({"node":label,"pixel_size":label.pixel_size,"outline_size":label.outline_size})
-		var badge: StandardMaterial3D = mark.material_override.duplicate()
-		badge.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_originals.append({"node":label,"pixel_size":label.pixel_size,"outline_size":label.outline_size,"outline_modulate":label.outline_modulate,"double_sided":label.double_sided})
+		var badge := ShaderMaterial.new()
+		badge.shader = ENAMEL
+		badge.set_shader_parameter("enamel", Color(FACE_COLORS[mark.get_meta("local_face")]))
 		mark.material_override = badge
 		var front: bool = mark.get_meta("local_face") == 0
-		var extent := 0.67 if front else 0.89
+		var extent := 0.64 if front else 0.89
 		mark.scale = Vector3(extent, extent, 1)
 		if front:
-			mark.position += Vector3(-0.265, 0.268, 0)
-		label.pixel_size = 0.008
-		label.outline_size = 0
+			mark.position += Vector3(-0.205, 0.266, 0)
+		label.pixel_size = 0.0088 if front else 0.008
+		label.double_sided = false
+		label.outline_modulate = label.modulate
+		label.outline_size = 2
 	host.runtime.committed.connect(_sync)
 	_sync(host.runtime.get_state())
 

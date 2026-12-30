@@ -6,6 +6,11 @@ signal goal_reached(level_id: StringName)
 signal native_motion_completed(identity: Dictionary, evidence: Dictionary)
 signal native_motion_cancelled(identity: Dictionary, reason: String)
 var lab_id: StringName = &"orientation_loop_lab"
+var goal_caption := "GOAL"
+var contextual_keys := false
+var show_edge_key := false
+var show_shift_key := false
+const GateRules = preload("res://foundation/rules/spatial_puzzle_rules.gd")
 var _description: Dictionary = {}
 var _hint_visible := false
 var _goal_announced := false
@@ -13,6 +18,7 @@ var _reduced_motion := false
 var _shift_tween: Tween
 var _shift_identity: Dictionary = {}
 var _shift_target := Transform3D.IDENTITY
+var shift_progress := 0.0
 var _shift_completed_count := 0
 var audio_bridge: Node
 
@@ -123,8 +129,11 @@ func _build_geometry() -> void:
 	_build_action_markers(level,state)
 
 func _build_action_markers(level:Dictionary,state:Dictionary) -> void:
+	show_edge_key = false
+	show_shift_key = false
 	var resolved:Dictionary=Geometry.snapshot(level,state)
 	if not resolved.ok: return
+	var current_face := Geometry.face_id(state.player.location.cube_id, state.player.location.face)
 	var marks:=Node3D.new()
 	marks.name="ActionMarkers"
 	geometry_root.add_child(marks)
@@ -132,11 +141,14 @@ func _build_action_markers(level:Dictionary,state:Dictionary) -> void:
 		if anchor.layer!=state.player.location.layer: continue
 		var position:Vector3=Vector3(anchor.position2)*0.5
 		if anchor.face_id==level.goal.face_id:
-			_marker(marks,position,"GOAL",Color("72e7a8"),"GOAL",anchor.face_id)
+			_marker(marks,position,goal_caption,Color("72e7a8"),"GOAL",anchor.face_id)
 		for gate in level.get("shift_gates",[]):
 			if gate.source_face_id==anchor.face_id:
 				# Gate presence is authored. Color does not claim current eligibility.
-				_marker(marks,position,"转换点 · Space",Color("71d5ee"),"SHIFT_GATE",anchor.face_id)
+				if contextual_keys and anchor.face_id == current_face:
+					show_shift_key = GateRules.gate_rejection(level, state) == 0
+				var caption := "转换点 · Space" if not contextual_keys or (anchor.face_id == current_face and show_shift_key) else "转换点"
+				_marker(marks,position,caption,Color("71d5ee"),"SHIFT_GATE",anchor.face_id)
 		for lock in level.get("face_locks",[]):
 			for mechanism in level.mechanisms:
 				if mechanism.mechanism_id==lock.mechanism_id and mechanism.face_id==anchor.face_id:
@@ -148,7 +160,15 @@ func _build_action_markers(level:Dictionary,state:Dictionary) -> void:
 			seen_edges.append(connection.source_edge)
 			var directions:Array=[anchor.frame.u,anchor.frame.v,-anchor.frame.u,-anchor.frame.v]
 			var offset:Vector3=Vector3(directions[connection.source_edge])*0.62
-			_marker(marks,position+offset,"F 边缘" if connection.source_edge==2 else "前进边缘",Color("efe3b0"),"MOVE_EDGE",anchor.face_id)
+			# F submits local axis 2. This is a key legend, never a fall eligibility prediction.
+			var edge_caption := "前进边缘"
+			if connection.source_edge == 2:
+				if contextual_keys and anchor.face_id != current_face:
+					edge_caption = "岔路"
+				else:
+					edge_caption = "F 边缘"
+					show_edge_key = true
+			_marker(marks,position+offset,edge_caption,Color("efe3b0"),"MOVE_EDGE",anchor.face_id)
 
 func _marker(parent:Node3D,position:Vector3,text:String,color:Color,kind:String,face:StringName) -> void:
 	var marker:=Node3D.new()
@@ -185,6 +205,7 @@ func _on_native_started(result: Dictionary, transaction_id: int, generation: int
 	presenter.clear("WORLD_SHIFT")
 	_shift_identity=identity.duplicate(true)
 	_shift_target=projected.transform
+	shift_progress=0.0
 	var source:=actor.transform
 	_shift_tween=create_tween()
 	_shift_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -202,6 +223,7 @@ func _identity_is_current(identity:Dictionary) -> bool:
 func _sample_shift(progress:float,source:Transform3D,target:Transform3D) -> void:
 	if _shift_identity.is_empty() or not _identity_is_current(_shift_identity): return
 	actor.transform=source.interpolate_with(target,progress)
+	shift_progress=progress
 	# Visual-only pulse remains within the single native Shift lifecycle.
 	if not _reduced_motion: actor.scale*=1.0-0.08*sin(progress*PI)
 

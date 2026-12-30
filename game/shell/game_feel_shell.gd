@@ -1,11 +1,15 @@
 extends "res://game/shell/game_shell.gd"
 ## 00 wiring only; approved Shell remains the lifecycle/progress owner.
 const FeelHost = preload("res://game/shell/game_feel_host.gd")
+const ResultFraming = preload("res://game/levels/mutsumi/batch_01/levels_3d/result_framing.gd")
+var result_framing := ResultFraming.new()
 var game_feel
 var _quit_requested := false
 func _ready() -> void:
 	super._ready()
 	game_feel=FeelHost.new();add_child(game_feel);game_feel.bind_shell(self)
+	add_child(result_framing)
+	result_framing.bind(self)
 func start_level(id: String) -> void:
 	# Legacy standalone levels resize their Window in _ready; shared Host owns its viewport.
 	var window:=get_window()
@@ -48,6 +52,10 @@ func _leave_level() -> void:
 	if game_feel: game_feel.leave_level()
 	super._leave_level()
 func _set_state(value: State) -> void:
+	# Next has successfully entered its level. Retire the Shell's result
+	# music before routing playback, leaving the new spatial director alone.
+	if game_feel and state == State.LEVEL_COMPLETE and value == State.PLAYING:
+		game_feel.audio.clear()
 	super._set_state(value)
 	if game_feel: game_feel.shell_state_changed()
 func _render_state() -> void:

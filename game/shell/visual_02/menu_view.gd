@@ -6,31 +6,58 @@ const MenuRow = preload("res://game/shell/visual_02/menu_row.gd")
 const Backdrop = preload("res://game/shell/visual_02/character_backdrop.gd")
 const Chapters = preload("res://game/shell/visual_02/chapter_catalog.gd")
 const ChapterProgress = preload("res://game/shell/visual_02/chapter_progress.gd")
+const JourneySeal = preload("res://game/shell/visual_02/journey_seal.gd")
+const SETTINGS_RETURN_GUARDS := {"main": ["quit"], "pause": ["main", "select", "reset"]}
+var _journey_seal: Control
 var backdrop
 var world_buttons: Array[Button] = []
 var _menu_veil: TextureRect
 var _toolbar: HBoxContainer
+var _preview_caption_line := Label.new()
 var _world_layer := 0
 var _contrast := false
 var _reduced_motion := false
 var _settings_overlay := false
+var _press_screen := ""
+var _release_point := Vector2.ZERO
+var _release_ms := -1000
+var _swallow_release := false
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	# The second click belongs to the first page, even if a new button
+	# (including destructive confirmation) is now under the pointer.
+	if event.pressed:
+		var page: String = "settings" if _settings_overlay else screen
+		_swallow_release = event.double_click and not _press_screen.is_empty() and _press_screen != page
+		# Ordinary repeat clicks can hit Quit or discard the current level's progress.
+		if _press_screen == "settings" and page in SETTINGS_RETURN_GUARDS:
+			if Time.get_ticks_msec() - _release_ms <= 500 and _release_point.distance_to(event.position) <= 8.0:
+				for id in SETTINGS_RETURN_GUARDS[page]:
+					if buttons.has(id) and buttons[id].get_global_rect().has_point(event.position):
+						_swallow_release = true
+						break
+		if not _swallow_release:
+			_press_screen = page
+	elif not _swallow_release and _press_screen == "settings" and _settings_overlay:
+		# Apply and Cancel activate on release. Holding either button must
+		# not use up the guard before the menu is even visible.
+		_release_point = event.position
+		_release_ms = Time.get_ticks_msec()
+	if _swallow_release:
+		get_viewport().set_input_as_handled()
+		if not event.pressed:
+			_swallow_release = false
 
 func show_screen(name: String, data: Dictionary = {}) -> void:
+	if is_instance_valid(_journey_seal):
+		_journey_seal.get_parent().remove_child(_journey_seal)
+		_journey_seal.queue_free()
+		_journey_seal = null
 	super.show_screen(name,data)
 	if name == "select":
-		var index := 0
-		for group in Chapters.groups(data):
-			var header := ChapterProgress.new()
-			header.title = group.title
-			header.completed = group.completed
-			header.total = group.total
-			header.set_meta("chapter_header",true)
-			header.set_meta("completed",group.completed)
-			header.set_meta("total",group.total)
-			body.add_child(header)
-			body.move_child(header,index)
-			_rows.append({"node":header,"height":74.0})
-			index += group.entries.size()+1
+		_add_chapter_progress(data,false)
 		for entry in data.get("entries",[]):
 			var item = buttons["level:"+str(entry.id)]
 			var state := Chapters.row_state(entry,data)
@@ -39,40 +66,92 @@ func show_screen(name: String, data: Dictionary = {}) -> void:
 			item.recent = state.recent
 			item.unavailable = state.unavailable
 			item.tooltip_text = str(entry.title)+"\n"+str(state.detail)
-		_subtitle.text = "已完成关卡可重访 · 从上次位置接续旅程"
+		_subtitle.text = Chapters.selection_hint(data)
 	elif name == "main":
 		var recent := Chapters.recent_entry(data)
-		if not recent.is_empty():
-			buttons.continue.detail = "上次 · "+str(recent.title)
-			buttons.continue.tooltip_text = buttons.continue.text+"\n从「"+str(recent.title)+"」起点继续"
+		if not recent.is_empty() and not buttons.continue.disabled:
+			buttons.continue.detail = str(recent.title)+" · 起点"
+			buttons.continue.tooltip_text = buttons.continue.text+"\n从「"+str(recent.title)+"」的起点开始"
 	elif name == "complete":
-		var next := Chapters.next_entry(data)
-		if not next.is_empty() and data.get("has_next",false):
-			buttons.next.detail = ("第二章 · " if Chapters.chapter_key(next) == "spatial_01" else "第一章 · ")+str(next.title)
-			buttons.next.tooltip_text = buttons.next.text+"\n"+buttons.next.detail
-		if Chapters.is_final(data):
-			heading.text = "旅程完成"
-			buttons.next.display_text = "终章 · 已抵达"
-			buttons.select.display_text = "回望旅程"
-			buttons.select.detail = "重访已完成的关卡"
-			buttons.select.tooltip_text = "回望旅程 · 返回关卡选择"
-			_subtitle.text = str(data.get("title",""))+"\n"+("旅程进度已保存" if data.get("saved",false) else "进度尚未保存，请重试保存")
-		elif not data.get("has_next",false):
-			buttons.next.display_text = "暂无可前往的下一关"
+		_present_completion(data)
 	_layout()
 
+func _add_chapter_progress(data: Dictionary, compact: bool) -> void:
+	var index := 0
+	for group in Chapters.groups(data):
+		var header := ChapterProgress.new()
+		header.compact = compact
+		header.title = group.title
+		header.completed = group.completed
+		header.total = group.total
+		header.set_meta("chapter_header",true)
+		header.set_meta("completed",group.completed)
+		header.set_meta("total",group.total)
+		body.add_child(header)
+		body.move_child(header,index)
+		_rows.append({"node":header,"height":header.custom_minimum_size.y})
+		index += 1 if compact else group.entries.size()+1
+
+func _present_completion(data: Dictionary) -> void:
+	# Keep the inherited ID and has_next gate. A disabled successor has no
+	# visible row, hit target or focus stop.
+	buttons.next.visible = not buttons.next.disabled
+	var next := Chapters.next_entry(data)
+	if buttons.next.visible and not next.is_empty():
+		if next.id in data.get("completed",[]):
+			buttons.next.display_text = "重玩下一关"
+		buttons.next.detail = ("第二章 · " if Chapters.chapter_key(next) == "spatial_01" else "第一章 · ")+str(next.title)
+		buttons.next.tooltip_text = buttons.next.display_text+"\n"+buttons.next.detail
+	var progress := Chapters.completion_status(data)
+	if progress.is_empty(): return
+	# The controller supplies post-Goal progress, never a first-clear event.
+	var saved := "进度已保存" if data.get("saved",false) else "进度尚未保存，请重试保存"
+	_subtitle.text = str(data.get("title",""))+"\n"+progress+"\n"+saved
+	if Chapters.is_final(data) and buttons.next.disabled:
+		heading.text = "旅程完成"
+		if data.get("saved",false):
+			_journey_seal = JourneySeal.new()
+			heading.add_child(_journey_seal)
+			_journey_seal.position = Vector2(126,-2)
+		_add_chapter_progress(data,true)
+		buttons.select.display_text = "回看关卡进度"
+		buttons.select.detail = "选择任意关卡重玩"
+		buttons.select.tooltip_text = "返回关卡选择，查看进度或重玩"
+		buttons.replay.display_text = "重玩本关"
+		buttons.replay.tooltip_text = "重玩本关  [R]"
+
 func _focus_initial(preferred: String) -> void:
+	# At boot the Host adds the floating shortcut after the first menu build.
+	if screen == "main": _connect_focus()
 	if screen == "select" and preferred.is_empty():
 		var recent := Chapters.recent_entry(_data)
 		var id := "level:"+str(recent.get("id",""))
 		if buttons.has(id) and not buttons[id].disabled:
-			buttons[id].grab_focus()
-			_select_scroll.ensure_control_visible(buttons[id])
+			var item: Control = buttons[id]
+			item.grab_focus()
+			_reveal_level(item)
 			return
 	super._focus_initial(preferred)
 
+func _keep_review_focus() -> void:
+	if screen != "select" or _settings_overlay or Chapters.completion_status(_data).is_empty(): return
+	var item := get_viewport().gui_get_focus_owner()
+	if item is MenuRow and item.catalog_row and item.get_parent() == body:
+		_reveal_level(item)
+
+func _reveal_level(item: Control) -> void:
+	# Wait for the VBox rows and ScrollContainer to finish sorting.
+	await get_tree().process_frame
+	if not is_instance_valid(item) or not item.has_focus(): return
+	if item.get_index() > 0:
+		var previous := body.get_child(item.get_index()-1)
+		if previous is ChapterProgress:
+			_select_scroll.ensure_control_visible(previous)
+	_select_scroll.ensure_control_visible(item)
+
 func _ready() -> void:
 	super._ready()
+	get_viewport().size_changed.connect(_keep_review_focus)
 	# Keep the approved pause action/hit target contract, but carry light ink
 	# on a local dark glass surface without modifying the frozen legacy Row.
 	var original_pause := pause_button
@@ -109,6 +188,7 @@ func _ready() -> void:
 	for item in [["表", 0], ["里", 1]]:
 		var button := Button.new()
 		button.text = item[0]
+		button.toggle_mode = true
 		button.tooltip_text = "展示表世界" if item[1] == 0 else "展示里世界"
 		button.custom_minimum_size = Vector2(48, 48)
 		button.pressed.connect(func():
@@ -123,7 +203,34 @@ func _ready() -> void:
 		button.custom_minimum_size = Vector2(48, 48)
 		button.pressed.connect(func(): backdrop.request_motion(item[1]))
 		_toolbar.add_child(button)
+	_preview_caption_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview_caption_line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_preview_caption_line.add_theme_font_size_override("font_size",16)
+	_preview_caption_line.add_theme_constant_override("outline_size",4)
+	_preview_caption_line.add_theme_color_override("font_outline_color",Color("121d28b0"))
+	root.add_child(_preview_caption_line)
+	for control in _toolbar.get_children():
+		control.focus_entered.connect(_describe_preview)
+		control.focus_exited.connect(_describe_preview)
+		control.mouse_entered.connect(_describe_preview)
+		control.mouse_exited.connect(_describe_preview)
 	_layout()
+
+func _describe_preview() -> void:
+	if not _preview_caption_line.is_inside_tree(): return
+	var choice := -1
+	for button in _toolbar.get_children():
+		if button.is_hovered():
+			choice = button.get_index()
+			break
+		if button.has_focus(): choice = button.get_index()
+	var caption := "表世界" if _world_layer == 0 else "里世界"
+	if choice in [0,1] and choice != _world_layer:
+		caption = "切换到表世界" if choice == 0 else "切换到里世界"
+	elif choice >= 2:
+		caption = "轻转身" if choice == 2 else "侧倾回正"
+		if _reduced_motion: caption = "已减少动态效果"
+	_preview_caption_line.text = caption
 
 func _button(id: String, text: String, action: String, disabled: bool = false,
 		level_id: String = "", icon_name: String = "arrow", detail: String = "", parent: Node = null):
@@ -161,8 +268,11 @@ func set_accessibility(value: Dictionary) -> void:
 	_layout()
 
 func set_settings_overlay(value: bool) -> void:
+	if _settings_overlay == value: return
 	_settings_overlay = value
 	_layout()
+	# Host rebuilds the underlying screen before dismissing its settings overlay.
+	_connect_focus()
 
 func _update_preview(entry: Dictionary, _unlocked: bool) -> void:
 	_preview_id = str(entry.id)
@@ -175,9 +285,20 @@ func _process(_delta: float) -> void:
 func _connect_focus() -> void:
 	# Persistent toolbar controls join each fresh page loop without accumulating
 	# closures pointing at controls freed by the previous page.
-	if is_instance_valid(_toolbar) and _toolbar.visible:
+	if is_instance_valid(_toolbar):
 		for control in _toolbar.get_children():
-			if not control.disabled: focus_order.append(control)
+			focus_order.erase(control)
+			if _toolbar.visible and not control.disabled: focus_order.append(control)
+		# Directional navigation cannot discover the shortcut in another CanvasLayer.
+		var last: Control = _toolbar.get_child(-1)
+		last.focus_neighbor_right = NodePath()
+		for row in get_tree().get_nodes_in_group(MenuRow.FLOATING_SHORTCUT):
+			if not get_parent().is_ancestor_of(row): continue
+			focus_order.erase(row)
+			if screen == "main" and _toolbar.visible and row.is_visible_in_tree() and not row.disabled:
+				last.focus_neighbor_right = last.get_path_to(row)
+				row.focus_neighbor_left = row.get_path_to(last)
+				focus_order.append(row)
 	for index in focus_order.size():
 		var control := focus_order[index]
 		var previous := focus_order[posmod(index - 1, focus_order.size())]
@@ -234,7 +355,11 @@ func _layout() -> void:
 	_subtitle.position = Vector2(28, 180 if screen == "main" else 110)
 	_subtitle.size = Vector2(width - 56, 80)
 	_subtitle.add_theme_font_size_override("font_size", 16)
-	var body_top := 250.0 if screen == "main" else 196.0
+	# A short logical viewport still needs 320 px of actions and a 16 px gap
+	# above the toolbar anchored 72 px from the bottom.
+	# Repeated clicks at Start must land on Keep Progress or empty space.
+	# The OS may report a triple click as a double followed by a single.
+	var body_top := clampf(area.y - 408.0, 236.0, 250.0) if screen in ["main","confirm_new"] else 196.0
 	if screen == "main" and not _subtitle.text.is_empty():
 		body_top = maxf(body_top,_subtitle.position.y+_text_height(_subtitle,width-56)+16)
 	var available := Rect2(24, body_top, width - 48, maxf(80, area.y - body_top - 112))
@@ -250,12 +375,23 @@ func _layout() -> void:
 		body.position = available.position
 		body.size = available.size
 	body.add_theme_constant_override("separation", 6 if screen == "main" else 10)
+	# With the final level focused, keep its entire five-row chapter in the
+	# smallest review viewport. Retain the normal scale whenever it fits.
+	var level_height := 78.0*maxf(1.0,unit)
+	if screen == "select" and not Chapters.completion_status(_data).is_empty():
+		var count: int = Chapters.CHAPTER_SIZES.spatial_01
+		var gaps := (count-1)*body.get_theme_constant("separation")
+		level_height = clampf(floorf((available.size.y-gaps)/count),70.0,level_height)
 	for row in _rows:
 		var node: Control = row.node
 		if node.has_method("configure"): node.configure(unit)
 		if node.has_method("set_palette"): node.set_palette(colors)
-		var row_height := 78 if node is MenuRow and node.catalog_row else 74 if node is ChapterProgress else 72 if node is MenuRow and not node.detail.is_empty() else 56 if screen == "main" else 64
-		node.custom_minimum_size.y = row_height*(1.0 if node is ChapterProgress else maxf(1.0,unit))
+		if node is ChapterProgress: continue
+		if node is MenuRow and node.catalog_row:
+			node.custom_minimum_size.y = level_height
+			continue
+		var row_height := 72 if node is MenuRow and not node.detail.is_empty() else 56 if screen == "main" else 64
+		node.custom_minimum_size.y = row_height*maxf(1.0,unit)
 	for item in _sliders_rows:
 		item.row.custom_minimum_size.y = 80
 		item.label.position = Vector2(8, 0)
@@ -273,9 +409,14 @@ func _layout() -> void:
 		_note.add_theme_color_override("font_color", colors.secondary)
 	for label in [heading, _subtitle, status]:
 		label.add_theme_color_override("font_color", colors.ink)
-	status.position = Vector2(24, area.y - 108)
-	status.size = Vector2(width - 48, 72)
+	if is_instance_valid(_journey_seal):
+		_journey_seal.configure(colors,_reduced_motion)
 	status.add_theme_font_size_override("font_size", 16)
+	status.size = Vector2(width - 48, 0)
+	# Wrap first. The preview controls occupy the bottom 72 px, including
+	# an outer keyboard focus ring. Reserve the full warning above them.
+	status.size.y = status.get_combined_minimum_size().y
+	status.position = Vector2(24,area.y - (84 if show_character else 24) - status.size.y)
 	status.visible = not status.text.is_empty() and not _settings_overlay
 	pause_button.position = Vector2(area.x - 164, 20)
 	pause_button.size = Vector2(144, 44)
@@ -292,21 +433,47 @@ func _layout() -> void:
 		backdrop.set_active(show_character)
 	if _toolbar:
 		_toolbar.position = Vector2(28, area.y - 72)
-		_toolbar.visible = show_character or context_is_runtime
-		for button in _toolbar.get_children():
-			button.disabled = context_is_runtime
-			var style := Palette.panel(colors)
-			style.corner_radius_top_left = 24
-			style.corner_radius_top_right = 24
-			style.corner_radius_bottom_left = 24
-			style.corner_radius_bottom_right = 24
-			button.add_theme_stylebox_override("normal", style)
-			var focus := style.duplicate() as StyleBoxFlat
-			focus.bg_color = Color.TRANSPARENT
-			focus.border_color = colors.accent
-			focus.set_border_width_all(2)
-			button.add_theme_stylebox_override("focus", focus)
-			button.add_theme_color_override("font_color", colors.ink)
+		_toolbar.visible = show_character and not _settings_overlay and screen != "settings"
+		_style_toolbar(colors)
+		_preview_caption_line.visible = _toolbar.visible
+		_preview_caption_line.position = _toolbar.position + Vector2(248,0)
+		_preview_caption_line.size = Vector2(144,48)
+		_preview_caption_line.add_theme_color_override("font_color",colors.ink)
+		_describe_preview()
+
+func _style_toolbar(colors: Dictionary) -> void:
+	# Keep selection inside the circle and keyboard focus outside it. A pointer
+	# over a selected world must not fall back to the theme's rectangular hover.
+	var normal := _disc(colors.face,colors.seam)
+	var hover := _disc(colors.face.blend(colors.hover),colors.accent)
+	var pressed := _disc(colors.accent,colors.accent)
+	var hovered_selection := _disc(colors.accent.blend(colors.hover),colors.ink)
+	var focus := _disc(Color.TRANSPARENT,colors.ink)
+	focus.set_border_width_all(2)
+	focus.set_expand_margin_all(4)
+	focus.set_corner_radius_all(28)
+	for button in _toolbar.get_children():
+		button.disabled = not _toolbar.visible
+		if not button.toggle_mode:
+			button.tooltip_text = "已减少动态效果" if _reduced_motion else ("轻轻转身" if button.get_index() == 2 else "轻轻侧倾")
+			button.modulate.a = 0.68 if _reduced_motion and not _contrast else 1.0
+		if button.toggle_mode:
+			button.set_pressed_no_signal(button == world_buttons[_world_layer])
+		button.add_theme_stylebox_override("normal",normal)
+		button.add_theme_stylebox_override("hover",hover)
+		button.add_theme_stylebox_override("pressed",pressed)
+		button.add_theme_stylebox_override("hover_pressed",hovered_selection)
+		button.add_theme_stylebox_override("focus",focus)
+		button.add_theme_color_override("font_pressed_color",Color(colors.face,1.0))
+		button.add_theme_color_override("font_hover_pressed_color",Color(colors.face,1.0))
+
+func _disc(fill: Color, rim: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = rim
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(24)
+	return style
 
 func _animate_page(_name: String) -> void:
 	if _page_tween and _page_tween.is_valid(): _page_tween.kill()

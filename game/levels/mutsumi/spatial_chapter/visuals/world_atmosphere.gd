@@ -77,6 +77,8 @@ func _ensure_plane() -> void:
 func _on_committed(state: Dictionary) -> void:
 	_world = clampi(int(state.get("player", {}).get("location", {}).get("layer", 0)), 0, 1)
 	if _material != null: _material.set_shader_parameter("inner_world", float(_world))
+	var host := _get_host()
+	if host != null and is_instance_valid(_plane): _sync_plane(host)
 
 func _process(delta: float) -> void:
 	var host := _get_host()
