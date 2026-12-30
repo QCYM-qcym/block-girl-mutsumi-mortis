@@ -82,6 +82,8 @@ func _reset_label(label: Label3D, entry: Dictionary) -> void:
 	label.pixel_size = entry.pixel_size
 	label.font = entry.font
 	label.outline_size = entry.outline
+	label.modulate = entry.ink
+	label.outline_modulate = entry.halo
 
 func _process(_delta: float) -> void:
 	layout_markers()
@@ -115,15 +117,28 @@ func layout_markers() -> void:
 		_leaders.segments.clear()
 		_leaders.queue_redraw()
 	var alive: Dictionary = {}
+	var inner := false
+	if enforce_readability and host.runtime != null and host.runtime.is_loaded():
+		inner = int(host.runtime.get_state().player.location.layer) == 1
 	for label in labels:
 		var id := label.get_instance_id()
 		alive[id] = true
 		if not _originals.has(id):
 			_originals[id] = {"ref":weakref(label),"offset":label.offset,"pixel_size":label.pixel_size,
-				"font":label.font,"outline":label.outline_size}
+				"font":label.font,"outline":label.outline_size,
+				"ink":label.modulate,"halo":label.outline_modulate}
 			if enforce_readability:
 				label.font = Tokens.font(false, 610)
-				label.outline_size = 8
+				# Preserve the authored marker hues. Put the ink on the light
+				# face of the sky and the pale lettering on the dusk face.
+				var accent := label.modulate
+				label.outline_size = 6
+				if inner:
+					label.modulate = accent.lerp(Color("fffaf4"), 0.32)
+					label.outline_modulate = Color("242039")
+				else:
+					label.modulate = accent.darkened(0.67)
+					label.outline_modulate = Color("f4f7ed")
 	for id in _originals.keys():
 		if not alive.has(id):
 			var old = _originals[id].ref.get_ref()
