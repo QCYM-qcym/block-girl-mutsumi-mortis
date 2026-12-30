@@ -32,6 +32,7 @@ var _help: Label
 var _grips: Dictionary = {}
 var _switch_icons: Dictionary = {}
 var _sound_status: Label
+var _restored_sound: Label
 var _presentation_world := 0
 var _presentation_contrast := false
 var _root: Control
@@ -92,16 +93,18 @@ func _build_settings() -> void:
 	column.add_child(_heading)
 	_heading.draw.connect(_draw_heading)
 	_sound_status = Tokens.label("",16)
-	_sound_status.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_sound_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_sound_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_heading.add_child(_sound_status)
-	_sound_status.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	_sound_status.offset_right = -44
-	_sound_status.offset_top = -13
-	_sound_status.offset_bottom = 13
-	_sound_status.draw.connect(_draw_speaker)
-	_sound_status.hide()
+	_restored_sound = Tokens.label("",16)
+	for badge in [_sound_status,_restored_sound]:
+		badge.autowrap_mode = TextServer.AUTOWRAP_OFF
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_heading.add_child(badge)
+		badge.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+		badge.offset_right = -44
+		badge.offset_top = -13
+		badge.offset_bottom = 13
+		badge.draw.connect(_draw_speaker.bind(badge))
+		badge.hide()
 	settings_scroll = ScrollContainer.new()
 	settings_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	settings_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -179,7 +182,9 @@ func _draw_heading() -> void:
 	var colors := Palette.colors(_presentation_world,_presentation_contrast)
 	var at := Vector2(_heading.size.x-14,_heading.size.y*0.5)
 	var start := Vector2(60,at.y)
-	var end := _sound_status.position.x-35 if _sound_status.visible else at.x-18
+	var end := at.x-18
+	for badge in [_sound_status,_restored_sound]:
+		if badge.visible: end = badge.position.x-35
 	_heading.draw_line(start,Vector2(end,at.y),colors.seam,1.0,true)
 	_heading.draw_circle(start,2.0,colors.accent,true,-1,true)
 	_heading.draw_arc(at,11,0.12*PI,1.72*PI,36,colors.accent,1.2,true)
@@ -188,23 +193,30 @@ func _draw_heading() -> void:
 	_heading.draw_texture_rect(Palette.white_icon(Tokens.icon("settings")),Rect2(at-Vector2(8,8),Vector2(16,16)),false,colors.ink)
 
 func _refresh_sound_status(preview_active: bool) -> void:
-	# A failed save rolls back the mix but keeps the draft. The next preview
-	# reapplies the whole draft, even while the error is still on screen.
-	var muted: bool = _draft.muted
-	_sound_status.visible = preview_active and (muted or _draft.master==0)
-	_sound_status.text = "已静音" if muted else "总音量 0%"
-	_sound_status.offset_left = _sound_status.offset_right-(56 if muted else 84)
+	# The host restores the saved mix on failure. Keep that indication separate
+	# from the editable draft until the next full preview, even across theme changes.
+	_sound_status.hide()
+	_restored_sound.hide()
+	var mix := _draft if preview_active else _saved
+	if not _applying and (mix.muted or mix.master==0):
+		var badge := _sound_status if preview_active else _restored_sound
+		if preview_active:
+			badge.text = "已静音" if mix.muted else "总音量 0%"
+		else:
+			badge.text = "已恢复静音" if mix.muted else "总音量已恢复为 0%"
+		badge.offset_left = badge.offset_right-ceilf(badge.get_minimum_size().x)-8
+		badge.show()
 	_heading.queue_redraw()
 
-func _draw_speaker() -> void:
-	var ink := _sound_status.get_theme_color("font_color")
-	var at := Vector2(-13,_sound_status.size.y*0.5)
+func _draw_speaker(badge: Label) -> void:
+	var ink := badge.get_theme_color("font_color")
+	var at := Vector2(-13,badge.size.y*0.5)
 	var cone := PackedVector2Array([Vector2(-8,-3),Vector2(-5,-3),Vector2(0,-7),Vector2(0,7),
 		Vector2(-5,3),Vector2(-8,3),Vector2(-8,-3)])
 	for i in cone.size(): cone[i] += at
-	_sound_status.draw_polyline(cone,ink,1.5,true)
+	badge.draw_polyline(cone,ink,1.5,true)
 	for sign_x in [-1,1]:
-		_sound_status.draw_line(at+Vector2(6-3*sign_x,-3),at+Vector2(6+3*sign_x,3),ink,1.6,true)
+		badge.draw_line(at+Vector2(6-3*sign_x,-3),at+Vector2(6+3*sign_x,3),ink,1.6,true)
 
 func _update_scroll_hint() -> void:
 	var bar := settings_scroll.get_v_scroll_bar()
@@ -486,9 +498,10 @@ func set_presentation(world_layer: int, contrast: bool = false) -> void:
 	chip.expand_margin_left = 27
 	chip.expand_margin_right = 8
 	chip.set_corner_radius_all(13)
-	_sound_status.add_theme_stylebox_override("normal",chip)
-	_sound_status.add_theme_color_override("font_color",colors.ink if contrast else colors.accent)
-	_sound_status.queue_redraw()
+	for badge in [_sound_status,_restored_sound]:
+		badge.add_theme_stylebox_override("normal",chip)
+		badge.add_theme_color_override("font_color",colors.ink if contrast else colors.accent)
+		badge.queue_redraw()
 	for key in _slider_rows: _style_slider(key)
 
 func _style_settings(node: Node, colors: Dictionary) -> void:
@@ -576,6 +589,11 @@ func settings_failed(message: String) -> void:
 	_set_editable(true)
 	_refresh_sound_status(false)
 	error_label.text = message
+	# The cancel target stays the same when the user edits and previews again.
+	if _saved.muted:
+		error_label.text += "\n选「应用」重试，取消将保留静音。"
+	elif _saved.master==0:
+		error_label.text += "\n原总音量为 0%，选「应用」重试。"
 	error_label.show()
 	buttons.apply.grab_focus()
 
