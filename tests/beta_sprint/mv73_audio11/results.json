@@ -1,0 +1,299 @@
+[
+  {
+    "folder": "mv73-audio11-base01",
+    "run": {
+      "mode": "baseline",
+      "head": "690ba6c65994e369c66762d2739b9e9560769b2a",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 235,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 10,
+      "S03": {
+        "shift_to_goal_frames": 0,
+        "post_block_residual_peak": -113.67
+      }
+    },
+    "base": "8af9cd71093d39efe8076ec101555465f497c35f808a1d1ac549fb93ff0d0133",
+    "band_hz": 500,
+    "buses": {
+      "Ambience": -12.0,
+      "Master": 0.0,
+      "SFX": -6.0
+    },
+    "peak": -16.65,
+    "rows": [
+      {
+        "label": "mutsumi_l01",
+        "offset": 3,
+        "disc_gain_error": -0.05,
+        "octave": -2.72,
+        "broadband": -3.5,
+        "peak": -19.51,
+        "step": -40.78,
+        "attenuation": -0.02,
+        "lowest_trim": -2.0
+      },
+      {
+        "label": "mutsumi_l03",
+        "offset": null,
+        "disc_gain_error": 0.46,
+        "octave": 6.8,
+        "broadband": 1.43,
+        "peak": -21.13,
+        "step": -45.3
+      },
+      {
+        "label": "mutsumi_l04",
+        "offset": 1,
+        "disc_gain_error": 0.12,
+        "octave": 1.64,
+        "broadband": -0.48,
+        "peak": -19.27,
+        "step": -41.9,
+        "attenuation": -0.05,
+        "lowest_trim": -2.0
+      },
+      {
+        "label": "mutsumi_l05",
+        "offset": 3,
+        "disc_gain_error": 0.04,
+        "octave": -2.82,
+        "broadband": -4.49,
+        "peak": -16.65,
+        "step": -40.02,
+        "attenuation": -0.02,
+        "lowest_trim": -2.0
+      }
+    ]
+  },
+  {
+    "folder": "mv73-audio11-lab01",
+    "run": {
+      "mode": "lab",
+      "head": "690ba6c65994e369c66762d2739b9e9560769b2a",
+      "code": 0,
+      "diagnostics": [],
+      "checks": null,
+      "failures": null,
+      "findings": null,
+      "finished": null,
+      "goals": 0,
+      "lifecycle": "LAB_PASS"
+    },
+    "base": "8af9cd71093d39efe8076ec101555465f497c35f808a1d1ac549fb93ff0d0133",
+    "band_hz": 500,
+    "buses": {
+      "Ambience": -12.0,
+      "Master": 0.0,
+      "SFX": -6.0
+    },
+    "peak": -18.9,
+    "rows": [
+      {
+        "label": "2_0",
+        "offset": 2,
+        "disc_gain_error": -0.0,
+        "octave": 0.78,
+        "broadband": -0.14,
+        "peak": -19.68,
+        "step": -41.76,
+        "attenuation": 0.0,
+        "recovered": 0.0
+      },
+      {
+        "label": "2_3",
+        "offset": 2,
+        "disc_gain_error": -0.01,
+        "octave": 3.01,
+        "broadband": 2.1,
+        "peak": -20.31,
+        "step": -42.49,
+        "attenuation": -2.27,
+        "recovered": 0.0
+      },
+      {
+        "label": "2_6",
+        "offset": 2,
+        "disc_gain_error": -0.01,
+        "octave": 5.1,
+        "broadband": 4.18,
+        "peak": -20.88,
+        "step": -43.14,
+        "attenuation": -4.46,
+        "recovered": 0.0
+      },
+      {
+        "label": "2_9",
+        "offset": 2,
+        "disc_gain_error": -0.01,
+        "octave": 7.05,
+        "broadband": 6.13,
+        "peak": -21.39,
+        "step": -43.73,
+        "attenuation": -6.58,
+        "recovered": 0.0
+      },
+      {
+        "label": "3_0",
+        "offset": 3,
+        "disc_gain_error": -0.07,
+        "octave": -1.59,
+        "broadband": -2.5,
+        "peak": -19.43,
+        "step": -40.97,
+        "attenuation": 0.0,
+        "recovered": 0.0
+      },
+      {
+        "label": "3_3",
+        "offset": 3,
+        "disc_gain_error": -0.06,
+        "octave": 0.97,
+        "broadband": 0.07,
+        "peak": -20.33,
+        "step": -42.02,
+        "attenuation": -2.58,
+        "recovered": 0.0
+      },
+      {
+        "label": "3_6",
+        "offset": 3,
+        "disc_gain_error": -0.05,
+        "octave": 3.46,
+        "broadband": 2.55,
+        "peak": -21.13,
+        "step": -42.95,
+        "attenuation": -5.12,
+        "recovered": 0.0
+      },
+      {
+        "label": "3_9",
+        "offset": 3,
+        "disc_gain_error": -0.05,
+        "octave": 5.09,
+        "broadband": 4.18,
+        "peak": -21.32,
+        "step": -43.17,
+        "attenuation": -7.0,
+        "recovered": 0.0
+      },
+      {
+        "label": "4_0",
+        "offset": 4,
+        "disc_gain_error": -0.08,
+        "octave": -2.76,
+        "broadband": -3.69,
+        "peak": -18.9,
+        "step": -40.38,
+        "attenuation": 0.0,
+        "recovered": 0.0
+      },
+      {
+        "label": "4_3",
+        "offset": 4,
+        "disc_gain_error": -0.07,
+        "octave": -0.28,
+        "broadband": -1.21,
+        "peak": -19.55,
+        "step": -41.15,
+        "attenuation": -2.51,
+        "recovered": 0.0
+      },
+      {
+        "label": "4_6",
+        "offset": 4,
+        "disc_gain_error": -0.07,
+        "octave": 2.07,
+        "broadband": 1.13,
+        "peak": -20.14,
+        "step": -41.86,
+        "attenuation": -4.95,
+        "recovered": 0.0
+      },
+      {
+        "label": "4_9",
+        "offset": 4,
+        "disc_gain_error": -0.06,
+        "octave": 4.26,
+        "broadband": 3.31,
+        "peak": -20.67,
+        "step": -42.52,
+        "attenuation": -7.32,
+        "recovered": 0.0
+      }
+    ]
+  },
+  {
+    "folder": "mv73-audio11-duck01",
+    "run": {
+      "mode": "duck",
+      "head": "690ba6c65994e369c66762d2739b9e9560769b2a",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 235,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 10,
+      "S03": {
+        "shift_to_goal_frames": 0,
+        "post_block_residual_peak": -113.67
+      }
+    },
+    "base": "8af9cd71093d39efe8076ec101555465f497c35f808a1d1ac549fb93ff0d0133",
+    "band_hz": 500,
+    "buses": {
+      "Ambience": -12.0,
+      "Master": 0.0,
+      "SFX": -6.0
+    },
+    "peak": -17.84,
+    "rows": [
+      {
+        "label": "mutsumi_l01",
+        "offset": 3,
+        "disc_gain_error": -0.02,
+        "octave": 0.66,
+        "broadband": 0.09,
+        "peak": -21.58,
+        "step": -43.19,
+        "attenuation": -5.49,
+        "lowest_trim": -8.0
+      },
+      {
+        "label": "mutsumi_l03",
+        "offset": null,
+        "disc_gain_error": 0.46,
+        "octave": 7.59,
+        "broadband": 1.67,
+        "peak": -21.12,
+        "step": -45.64
+      },
+      {
+        "label": "mutsumi_l04",
+        "offset": 2,
+        "disc_gain_error": 0.02,
+        "octave": 2.11,
+        "broadband": 1.04,
+        "peak": -20.24,
+        "step": -42.85,
+        "attenuation": -6.0,
+        "lowest_trim": -8.0
+      },
+      {
+        "label": "mutsumi_l05",
+        "offset": 3,
+        "disc_gain_error": -0.02,
+        "octave": 0.8,
+        "broadband": -0.98,
+        "peak": -20.94,
+        "step": -43.5,
+        "attenuation": -5.72,
+        "lowest_trim": -8.0
+      }
+    ]
+  }
+]
