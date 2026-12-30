@@ -2,6 +2,7 @@ extends Node
 ## Presentation-only decluttering of the existing billboard action labels.
 ## Keep a readable screen size without moving anchors or changing Runtime state.
 const MARGIN := 12.0
+const Tokens = preload("res://game/shell/visual_01/tokens.gd")
 var enforce_readability := false
 const GAP := 8.0
 var _host: WeakRef
@@ -14,10 +15,10 @@ class EdgeLeaders extends Node2D:
 		var rim := Color("172e38")
 		var core := Color("f4e6b9")
 		for line in segments:
-			draw_line(line[0], line[1], rim, 3.6, true)
-			draw_line(line[0], line[1], core, 1.6, true)
-			draw_circle(line[1], 4.0, rim, true, -1.0, true)
-			draw_circle(line[1], 2.35, core, true, -1.0, true)
+			draw_line(line[0], line[1], rim, 3.0, true)
+			draw_line(line[0], line[1], core, 1.25, true)
+			draw_circle(line[1], 4.5, rim, true, -1.0, true)
+			draw_arc(line[1], 2.8, 0, TAU, 24, core, 1.4, true)
 
 var _leaders: EdgeLeaders
 
@@ -45,9 +46,15 @@ func _restore() -> void:
 	for entry in _originals.values():
 		var label = entry.ref.get_ref()
 		if is_instance_valid(label):
-			label.offset = entry.offset
-			label.pixel_size = entry.pixel_size
+			_reset_label(label, entry)
 	_originals.clear()
+
+func _reset_label(label: Label3D, entry: Dictionary) -> void:
+	label.offset = entry.offset
+	label.pixel_size = entry.pixel_size
+	label.font = entry.font
+	label.outline_size = entry.outline
+
 func _process(_delta: float) -> void:
 	layout_markers()
 
@@ -74,13 +81,16 @@ func layout_markers() -> void:
 		var id := label.get_instance_id()
 		alive[id] = true
 		if not _originals.has(id):
-			_originals[id] = {"ref":weakref(label),"offset":label.offset,"pixel_size":label.pixel_size}
+			_originals[id] = {"ref":weakref(label),"offset":label.offset,"pixel_size":label.pixel_size,
+				"font":label.font,"outline":label.outline_size}
+			if enforce_readability:
+				label.font = Tokens.font(false, 610)
+				label.outline_size = 8
 	for id in _originals.keys():
 		if not alive.has(id):
 			var old = _originals[id].ref.get_ref()
 			if is_instance_valid(old):
-				old.offset = _originals[id].offset
-				old.pixel_size = _originals[id].pixel_size
+				_reset_label(old, _originals[id])
 			_originals.erase(id)
 	labels.sort_custom(func(a,b): return _sort_key(a) < _sort_key(b))
 	var occupied: Array[Rect2] = [_actor_bounds(actor,camera).grow(GAP)]
