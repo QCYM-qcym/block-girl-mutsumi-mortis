@@ -46,6 +46,10 @@ func _ready() -> void:
 	host.contextual_keys = true
 	host.lab_id = map_id
 	add_child(host)
+	# Keep ambient light independent of the previous chapter on Compatibility.
+	# Scope the default environment to this camera, never the shared World3D.
+	if host.camera.environment == null and get_world_3d().environment == null:
+		host.camera.environment = Environment.new()
 	# The wrapper owns input routing; the Shell alone handles Escape.
 	host.set_process_input(false)
 	host.set_process_unhandled_key_input(false)

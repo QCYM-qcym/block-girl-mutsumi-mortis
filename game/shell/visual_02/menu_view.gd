@@ -141,15 +141,15 @@ func _focus_initial(preferred: String) -> void:
 	super._focus_initial(preferred)
 
 func _keep_review_focus() -> void:
-	if screen != "select" or _settings_overlay or Chapters.completion_status(_data).is_empty(): return
+	if screen != "select" or _settings_overlay: return
 	var item := get_viewport().gui_get_focus_owner()
-	if item is MenuRow and item.catalog_row and item.get_parent() == body:
+	if item is MenuRow and item.get_parent() == body:
 		_reveal_level(item)
 
 func _reveal_level(item: Control) -> void:
 	# Wait for the VBox rows and ScrollContainer to finish sorting.
 	await get_tree().process_frame
-	if not is_instance_valid(item) or not item.has_focus(): return
+	if screen != "select" or _settings_overlay or not is_instance_valid(item) or not item.has_focus() or item.get_parent() != body: return
 	if item.get_index() > 0:
 		var previous := body.get_child(item.get_index()-1)
 		if previous is ChapterProgress:

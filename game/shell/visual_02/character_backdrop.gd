@@ -233,6 +233,9 @@ func _ready() -> void:
  _camera.position = Vector3(0, 3.2, 10)
  _stage.add_child(_camera)
  _camera.look_at(Vector3(0, 1.9, 0))
+ # Move along the optical axis so the ground at the bottom of a square
+ # orthographic frame stays beyond the near plane. Projection is unchanged.
+ _camera.translate_object_local(Vector3(0, 0, 7))
  _camera.current = true
  resized.connect(_resize)
  visibility_changed.connect(_sync_activity)
