@@ -5,6 +5,7 @@ const ExtraHint = preload("res://game/shell/visual_02/extra_hint.gd")
 const Glyphs = preload("res://game/shell/visual_02/lucide/glyphs.gd")
 const DIRECTIONS := ["北", "东", "南", "西"]
 var world_layer := -1
+var _quadrant := 0
 var _contrast := false
 var _options := {"hint_strength":1, "input_hints":true, "contrast":false}
 var _palette: Dictionary
@@ -60,19 +61,23 @@ func sync() -> void:
 	var feedback: String = page.feedback if spatial else (level.feedback.text if level.feedback.visible else "")
 	var controls: String = page.controls if spatial else level.footer.text
 	var contact := int(page.get("contact_face",0))
+	var upper := int(page.get("upper_face",0))
 	var extra := ""
 	if enhanced_hints and _strip.modulate.a > 0.0 and feedback.is_empty():
 		extra = ExtraHint.describe(level, spatial, layer_id, cue)
-	var signature := [layer_id, camera, title, objective, feedback, controls, cue, page.contrast, page.input_hints, contact, extra]
+	var signature := [layer_id, camera, title, objective, feedback, controls, cue, page.contrast, page.input_hints, contact, upper, extra, _strip.modulate.a > 0]
 	if _last == signature: return
 	_last = signature
 	world_layer = layer_id
+	_quadrant = camera
 	_contrast = page.contrast
 	_palette = Palette.colors(world_layer, _contrast)
 	title_label.text = title
 	var world: String = level.get_world_label() if spatial else ("表世界 · 若叶睦" if world_layer == 0 else "里世界 · Mortis")
-	world_label.text = world + "     /     " + DIRECTIONS[camera] + "向"
-	if contact > 0: world_label.text += "     /     朝下  %d" % contact
+	var gap := "  /  " if upper > 0 else "     /     "
+	world_label.text = world + gap + DIRECTIONS[camera] + "向"
+	if upper > 0: world_label.text += gap + "朝上  %d" % upper
+	if contact > 0: world_label.text += gap + "朝下  %d" % contact
 	objective_label.text = objective
 	_strip.text = cue
 	if not spatial:
@@ -136,6 +141,14 @@ func _layout() -> void:
 	feedback_label.position = Vector2((area.x-feedback_label.size.x)/2,bottom-feedback_label.size.y-6)
 	_fit(_strip,roundi(18*_unit),rail,Vector2(18,8)*_unit,roundi(28*_unit))
 	_strip.position = Vector2((area.x-_strip.size.x)/2,feedback_label.position.y-_strip.size.y-6)
+	# Keep the lower playfield clear when a short cue and a rejection fit
+	# on the same line. Wrapped guidance still gets its own full-width row.
+	var combined := _strip.size.x + feedback_label.size.x + 8*_unit
+	if feedback_label.visible and _strip.modulate.a > 0 and combined <= rail and _strip.get_line_count() == 1:
+		var row_height := maxf(_strip.size.y, feedback_label.size.y)
+		var center_y := bottom - 8*_unit - row_height/2
+		_strip.position = Vector2((area.x-combined)/2, center_y-_strip.size.y/2).round()
+		feedback_label.position = Vector2(_strip.position.x+_strip.size.x+8*_unit, center_y-feedback_label.size.y/2).round()
 	if not feedback_label.visible:
 		# The vacant feedback slot can sit beside the cue without reserving a row.
 		feedback_label.size = Vector2.ZERO
@@ -152,10 +165,27 @@ func _draw_hint_glyph() -> void:
 func _draw_panels() -> void:
 	if _palette.is_empty(): return
 	_decor.draw_style_box(_box(_palette.face,roundi(19*_unit),_palette.seam),_header)
-	var center := _header.position + Vector2(36,35)*_unit
-	_decor.draw_circle(center,22*_unit,_palette.edge)
-	_decor.draw_arc(center,22*_unit,0,TAU,64,_palette.seam,1.4,true)
-	_decor.draw_arc(center,22*_unit,-PI*0.86,-PI*0.18,32,_palette.accent,2.0,true)
+	var center := _header.position + Vector2(36,33)*_unit
+	_draw_compass(center)
 	var key := "moon" if world_layer == 1 else "sun"
 	if _icons.has(key):
 		_decor.draw_texture_rect(_icons[key],Rect2(center-Vector2.ONE*12*_unit,Vector2.ONE*24*_unit),false,_palette.accent)
+
+func _draw_compass(center: Vector2) -> void:
+	# Same fixed N/E/S/W order as the caption, with a shaped pointer
+	# so the active quarter is readable without hue discrimination.
+	_decor.draw_circle(center, 24*_unit, _palette.edge)
+	_decor.draw_arc(center, 18*_unit, 0, TAU, 64, _palette.seam, _unit, true)
+	for i in range(16):
+		var angle := -PI/2 + i*TAU/16
+		var outward := Vector2.from_angle(angle)*_unit
+		if i == _quadrant*4:
+			var tangent := outward.orthogonal()
+			_decor.draw_arc(center, 24*_unit, angle-0.51, angle+0.51, 24, _palette.accent, 2*_unit, true)
+			_decor.draw_colored_polygon(PackedVector2Array([
+				center + outward*28, center + outward*21 + tangent*4,
+				center + outward*21 - tangent*4]), _palette.ink)
+		else:
+			var cardinal := i%4 == 0
+			_decor.draw_line(center + outward*21, center + outward*(26 if cardinal else 23),
+				_palette.secondary if cardinal else _palette.seam, _unit*(2 if cardinal else 1), true)

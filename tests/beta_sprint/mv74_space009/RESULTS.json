@@ -1,0 +1,3824 @@
+[
+  {
+    "evidence": "E:/godot/qa/mv74-space009-fp02",
+    "renderer": "forward_plus",
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "process": {
+      "renderer": "forward_plus",
+      "base": "c4c987a187aa824f3184b7b7bcb4b195d192a503",
+      "import_changes": [],
+      "import_diagnostics": [],
+      "exit": 0,
+      "checks": 353,
+      "trials": 12,
+      "screenshots": 4,
+      "diagnostics": [],
+      "source_drift": [],
+      "passed": true,
+      "desktop": "private never switched",
+      "os_input": false,
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    "groups": [
+      {
+        "map": "face_lock_lab",
+        "variant": "baseline",
+        "trials": [
+          {
+            "repeat": 0,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.24
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.256
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 4.021
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.484
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.014
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 4.498
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 4.223
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 8.858
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 24.145
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.001
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 9.213
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.08
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.018
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 0.772
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.0
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 4.885
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 158.676
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 40,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 40,
+              "marker_layout.layout_markers": 40,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 41,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 39
+            },
+            "terminal_frame": 362,
+            "terminal_window_wall_max_ms": 162.998,
+            "terminal_window_render_cpu_max_ms": 0.740000009536743,
+            "terminal_window_render_gpu_max_ms": 0.116999998688698,
+            "steady_gpu_ms": 0.112000003457069,
+            "steady_draw_calls": 124.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.167,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 1,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.238
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.217
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 4.12
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.351
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.015
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 4.264
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 4.088
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 8.471
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 23.434
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 9.376
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.104
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.019
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 0.868
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.001
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 4.893
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 147.217
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 5005,
+            "terminal_window_wall_max_ms": 150.761,
+            "terminal_window_render_cpu_max_ms": 0.324000000953674,
+            "terminal_window_render_gpu_max_ms": 0.0939999967813492,
+            "steady_gpu_ms": 0.0869999974966049,
+            "steady_draw_calls": 124.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.006,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 2,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.313
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.272
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 6.89
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.43300000000000005
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.018
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 7.494
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 6.33
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 14.137
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 36.798
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.001
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 15.553
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.131
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.027
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 3.299
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.0
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 7.898
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 220.958
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 6807,
+            "terminal_window_wall_max_ms": 225.501,
+            "terminal_window_render_cpu_max_ms": 0.513999998569489,
+            "terminal_window_render_gpu_max_ms": 0.111000001430511,
+            "steady_gpu_ms": 0.0900000035762787,
+            "steady_draw_calls": 124.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.295,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          }
+        ],
+        "method_ms": {
+          "accents.svg_cache_miss": {
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.001
+          },
+          "chapter_framing.fit_board": {
+            "median": 4.12,
+            "min": 4.021,
+            "max": 6.89
+          },
+          "core_lab._build_geometry": {
+            "median": 4.498,
+            "min": 4.264,
+            "max": 7.494
+          },
+          "marker_layout.layout_markers": {
+            "median": 0.43300000000000005,
+            "min": 0.351,
+            "max": 0.484
+          },
+          "mechanism_accents._finish_supports": {
+            "median": 0.256,
+            "min": 0.217,
+            "max": 0.272
+          },
+          "mechanism_accents._rebuild": {
+            "median": 4.893,
+            "min": 4.885,
+            "max": 7.898
+          },
+          "mechanism_accents._symbol": {
+            "median": 0.868,
+            "min": 0.772,
+            "max": 3.299
+          },
+          "numbered_actor._sync": {
+            "median": 0.104,
+            "min": 0.08,
+            "max": 0.131
+          },
+          "path.new_pass": {
+            "median": 0.001,
+            "min": 0.0,
+            "max": 0.001
+          },
+          "path_finish._refresh": {
+            "median": 0.24,
+            "min": 0.238,
+            "max": 0.313
+          },
+          "spatial_lab._build_action_markers": {
+            "median": 4.223,
+            "min": 4.088,
+            "max": 6.33
+          },
+          "spatial_lab._build_geometry": {
+            "median": 8.858,
+            "min": 8.471,
+            "max": 14.137
+          },
+          "spatial_lab._finish_shift": {
+            "median": 158.676,
+            "min": 147.217,
+            "max": 220.958
+          },
+          "spatial_lab._on_committed": {
+            "median": 24.145,
+            "min": 23.434,
+            "max": 36.798
+          },
+          "spatial_level._on_committed": {
+            "median": 9.376,
+            "min": 9.213,
+            "max": 15.553
+          },
+          "world_atmosphere._on_committed": {
+            "median": 0.019,
+            "min": 0.018,
+            "max": 0.027
+          },
+          "world_atmosphere._sync_plane": {
+            "median": 0.015,
+            "min": 0.014,
+            "max": 0.018
+          }
+        },
+        "terminal_window_wall_max_ms": {
+          "median": 162.998,
+          "min": 150.761,
+          "max": 225.501
+        },
+        "terminal_window_render_cpu_max_ms": {
+          "median": 0.513999998569489,
+          "min": 0.324000000953674,
+          "max": 0.740000009536743
+        },
+        "terminal_window_render_gpu_max_ms": {
+          "median": 0.111000001430511,
+          "min": 0.0939999967813492,
+          "max": 0.116999998688698
+        },
+        "steady_gpu_ms": {
+          "median": 0.0900000035762787,
+          "min": 0.0869999974966049,
+          "max": 0.112000003457069
+        },
+        "steady_draw_calls": {
+          "median": 124.0,
+          "min": 124.0,
+          "max": 124.0
+        },
+        "steady_resources": {
+          "median": 408.0,
+          "min": 408.0,
+          "max": 408.0
+        },
+        "steady_wall_ms": {
+          "median": 1.167,
+          "min": 1.006,
+          "max": 1.295
+        }
+      },
+      {
+        "map": "face_lock_lab",
+        "variant": "geometry",
+        "trials": [
+          {
+            "repeat": 0,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.22
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.22
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 0.39799999999999996
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.372
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.016
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 3.608
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 0.69
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 0.753
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.434
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 1.351
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 16.12
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 1.983
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.089
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.022
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 1.1
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.001
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 1.478
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 128.898
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 1536,
+            "terminal_window_wall_max_ms": 132.72,
+            "terminal_window_render_cpu_max_ms": 0.446000009775162,
+            "terminal_window_render_gpu_max_ms": 0.112999998033047,
+            "steady_gpu_ms": 0.0869999974966049,
+            "steady_draw_calls": 124.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.06,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 1,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.207
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.157
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 0.363
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.29
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.013
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 4.179
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 0.826
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 0.876
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.53
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 1.542
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 17.688
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 2.034
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.149
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.018
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 0.7330000000000001
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.0
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 1.08
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 126.992
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 4089,
+            "terminal_window_wall_max_ms": 130.52,
+            "terminal_window_render_cpu_max_ms": 0.449000000953674,
+            "terminal_window_render_gpu_max_ms": 0.115000002086163,
+            "steady_gpu_ms": 0.0879999995231628,
+            "steady_draw_calls": 124.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.126,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 2,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.238
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.212
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 0.384
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.34099999999999997
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.014
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 4.352
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 0.6990000000000001
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 0.758
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.415
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 1.295
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 18.113
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 2.088
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.09
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.018
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 0.903
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.001
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 1.408
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 112.4
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 7600,
+            "terminal_window_wall_max_ms": 116.007,
+            "terminal_window_render_cpu_max_ms": 0.428000003099442,
+            "terminal_window_render_gpu_max_ms": 0.126000002026558,
+            "steady_gpu_ms": 0.0939999967813492,
+            "steady_draw_calls": 124.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 0.879,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          }
+        ],
+        "method_ms": {
+          "accents.svg_cache_miss": {
+            "median": 0.001,
+            "min": 0.0,
+            "max": 0.001
+          },
+          "chapter_framing.fit_board": {
+            "median": 0.384,
+            "min": 0.363,
+            "max": 0.39799999999999996
+          },
+          "core_lab._build_geometry": {
+            "median": 0.758,
+            "min": 0.753,
+            "max": 0.876
+          },
+          "geometry.hit": {
+            "median": 0.6990000000000001,
+            "min": 0.69,
+            "max": 0.826
+          },
+          "geometry.miss": {
+            "median": 4.179,
+            "min": 3.608,
+            "max": 4.352
+          },
+          "marker_layout.layout_markers": {
+            "median": 0.34099999999999997,
+            "min": 0.29,
+            "max": 0.372
+          },
+          "mechanism_accents._finish_supports": {
+            "median": 0.212,
+            "min": 0.157,
+            "max": 0.22
+          },
+          "mechanism_accents._rebuild": {
+            "median": 1.408,
+            "min": 1.08,
+            "max": 1.478
+          },
+          "mechanism_accents._symbol": {
+            "median": 0.903,
+            "min": 0.7330000000000001,
+            "max": 1.1
+          },
+          "numbered_actor._sync": {
+            "median": 0.09,
+            "min": 0.089,
+            "max": 0.149
+          },
+          "path.new_pass": {
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "path_finish._refresh": {
+            "median": 0.22,
+            "min": 0.207,
+            "max": 0.238
+          },
+          "spatial_lab._build_action_markers": {
+            "median": 0.434,
+            "min": 0.415,
+            "max": 0.53
+          },
+          "spatial_lab._build_geometry": {
+            "median": 1.351,
+            "min": 1.295,
+            "max": 1.542
+          },
+          "spatial_lab._finish_shift": {
+            "median": 126.992,
+            "min": 112.4,
+            "max": 128.898
+          },
+          "spatial_lab._on_committed": {
+            "median": 17.688,
+            "min": 16.12,
+            "max": 18.113
+          },
+          "spatial_level._on_committed": {
+            "median": 2.034,
+            "min": 1.983,
+            "max": 2.088
+          },
+          "world_atmosphere._on_committed": {
+            "median": 0.018,
+            "min": 0.018,
+            "max": 0.022
+          },
+          "world_atmosphere._sync_plane": {
+            "median": 0.014,
+            "min": 0.013,
+            "max": 0.016
+          }
+        },
+        "terminal_window_wall_max_ms": {
+          "median": 130.52,
+          "min": 116.007,
+          "max": 132.72
+        },
+        "terminal_window_render_cpu_max_ms": {
+          "median": 0.446000009775162,
+          "min": 0.428000003099442,
+          "max": 0.449000000953674
+        },
+        "terminal_window_render_gpu_max_ms": {
+          "median": 0.115000002086163,
+          "min": 0.112999998033047,
+          "max": 0.126000002026558
+        },
+        "steady_gpu_ms": {
+          "median": 0.0879999995231628,
+          "min": 0.0869999974966049,
+          "max": 0.0939999967813492
+        },
+        "steady_draw_calls": {
+          "median": 124.0,
+          "min": 124.0,
+          "max": 124.0
+        },
+        "steady_resources": {
+          "median": 408.0,
+          "min": 408.0,
+          "max": 408.0
+        },
+        "steady_wall_ms": {
+          "median": 1.06,
+          "min": 0.879,
+          "max": 1.126
+        }
+      },
+      {
+        "map": "rubik_spatial_puzzle_01",
+        "variant": "baseline",
+        "trials": [
+          {
+            "repeat": 0,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.34400000000000003
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.251
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 6.579
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.6829999999999999
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.015
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 6.776
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 6.746
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 13.791
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 37.933
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.002
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 40.664
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.077
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.022
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 6.599
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.002
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 12.964
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 268.712
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 2332,
+            "terminal_window_wall_max_ms": 281.95,
+            "terminal_window_render_cpu_max_ms": 7.67899990081787,
+            "terminal_window_render_gpu_max_ms": 0.120999999344349,
+            "steady_gpu_ms": 0.112999998033047,
+            "steady_draw_calls": 152.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.675,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 1,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.42800000000000005
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.358
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 6.718
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.516
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.013999999999999999
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 6.989
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 6.888
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 14.116
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 38.857
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.001
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 41.713
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.088
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.018
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 6.892
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.001
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 13.476
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 295.779
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 6142,
+            "terminal_window_wall_max_ms": 300.402,
+            "terminal_window_render_cpu_max_ms": 0.495000004768372,
+            "terminal_window_render_gpu_max_ms": 0.125,
+            "steady_gpu_ms": 0.108999997377396,
+            "steady_draw_calls": 152.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.768,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 2,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.473
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.337
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 6.598
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.526
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.012
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 7.502
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 7.122
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 14.919
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 37.861
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 40.316
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.088
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.017
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 5.402
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.001
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 12.475
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 292.054
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 8184,
+            "terminal_window_wall_max_ms": 297.043,
+            "terminal_window_render_cpu_max_ms": 0.514999985694885,
+            "terminal_window_render_gpu_max_ms": 0.119999997317791,
+            "steady_gpu_ms": 0.10700000077486,
+            "steady_draw_calls": 152.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.865,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          }
+        ],
+        "method_ms": {
+          "accents.svg_cache_miss": {
+            "median": 0.001,
+            "min": 0.001,
+            "max": 0.002
+          },
+          "chapter_framing.fit_board": {
+            "median": 6.598,
+            "min": 6.579,
+            "max": 6.718
+          },
+          "core_lab._build_geometry": {
+            "median": 6.989,
+            "min": 6.776,
+            "max": 7.502
+          },
+          "marker_layout.layout_markers": {
+            "median": 0.526,
+            "min": 0.516,
+            "max": 0.6829999999999999
+          },
+          "mechanism_accents._finish_supports": {
+            "median": 0.337,
+            "min": 0.251,
+            "max": 0.358
+          },
+          "mechanism_accents._rebuild": {
+            "median": 12.964,
+            "min": 12.475,
+            "max": 13.476
+          },
+          "mechanism_accents._symbol": {
+            "median": 6.599,
+            "min": 5.402,
+            "max": 6.892
+          },
+          "numbered_actor._sync": {
+            "median": 0.088,
+            "min": 0.077,
+            "max": 0.088
+          },
+          "path.new_pass": {
+            "median": 0.001,
+            "min": 0.0,
+            "max": 0.002
+          },
+          "path_finish._refresh": {
+            "median": 0.42800000000000005,
+            "min": 0.34400000000000003,
+            "max": 0.473
+          },
+          "spatial_lab._build_action_markers": {
+            "median": 6.888,
+            "min": 6.746,
+            "max": 7.122
+          },
+          "spatial_lab._build_geometry": {
+            "median": 14.116,
+            "min": 13.791,
+            "max": 14.919
+          },
+          "spatial_lab._finish_shift": {
+            "median": 292.054,
+            "min": 268.712,
+            "max": 295.779
+          },
+          "spatial_lab._on_committed": {
+            "median": 37.933,
+            "min": 37.861,
+            "max": 38.857
+          },
+          "spatial_level._on_committed": {
+            "median": 40.664,
+            "min": 40.316,
+            "max": 41.713
+          },
+          "world_atmosphere._on_committed": {
+            "median": 0.018,
+            "min": 0.017,
+            "max": 0.022
+          },
+          "world_atmosphere._sync_plane": {
+            "median": 0.013999999999999999,
+            "min": 0.012,
+            "max": 0.015
+          }
+        },
+        "terminal_window_wall_max_ms": {
+          "median": 297.043,
+          "min": 281.95,
+          "max": 300.402
+        },
+        "terminal_window_render_cpu_max_ms": {
+          "median": 0.514999985694885,
+          "min": 0.495000004768372,
+          "max": 7.67899990081787
+        },
+        "terminal_window_render_gpu_max_ms": {
+          "median": 0.120999999344349,
+          "min": 0.119999997317791,
+          "max": 0.125
+        },
+        "steady_gpu_ms": {
+          "median": 0.108999997377396,
+          "min": 0.10700000077486,
+          "max": 0.112999998033047
+        },
+        "steady_draw_calls": {
+          "median": 152.0,
+          "min": 152.0,
+          "max": 152.0
+        },
+        "steady_resources": {
+          "median": 408.0,
+          "min": 408.0,
+          "max": 408.0
+        },
+        "steady_wall_ms": {
+          "median": 1.768,
+          "min": 1.675,
+          "max": 1.865
+        }
+      },
+      {
+        "map": "rubik_spatial_puzzle_01",
+        "variant": "geometry",
+        "trials": [
+          {
+            "repeat": 0,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.573
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.542
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 0.691
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.555
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.018000000000000002
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 7.491
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 1.106
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 1.171
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.764
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 2.159
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 30.034
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.001
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 22.546
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.088
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.018
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 6.739
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.001
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 7.333
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 338.365
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 3115,
+            "terminal_window_wall_max_ms": 345.035,
+            "terminal_window_render_cpu_max_ms": 2.3989999294281,
+            "terminal_window_render_gpu_max_ms": 0.101000003516674,
+            "steady_gpu_ms": 0.0869999974966049,
+            "steady_draw_calls": 152.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.874,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 1,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.403
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.359
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 0.657
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.487
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.015
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 5.457
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 1.425
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 1.403
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.884
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 2.554
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 28.133
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.002
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 27.888
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.12
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.023
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 7.422999999999999
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.003
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 8.095
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 274.579
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 5617,
+            "terminal_window_wall_max_ms": 279.527,
+            "terminal_window_render_cpu_max_ms": 0.495000004768372,
+            "terminal_window_render_gpu_max_ms": 0.111000001430511,
+            "steady_gpu_ms": 0.108000002801418,
+            "steady_draw_calls": 152.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.839,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 2,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.383
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.345
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 0.7310000000000001
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.789
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.013000000000000001
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 4.47
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 1.453
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 1.008
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.707
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 1.932
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 21.024
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 27.61
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.143
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.016
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 6.9799999999999995
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.0
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 7.802
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 247.826
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 8843,
+            "terminal_window_wall_max_ms": 252.939,
+            "terminal_window_render_cpu_max_ms": 0.492000013589859,
+            "terminal_window_render_gpu_max_ms": 0.111000001430511,
+            "steady_gpu_ms": 0.10700000077486,
+            "steady_draw_calls": 152.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.717,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          }
+        ],
+        "method_ms": {
+          "accents.svg_cache_miss": {
+            "median": 0.001,
+            "min": 0.0,
+            "max": 0.003
+          },
+          "chapter_framing.fit_board": {
+            "median": 0.691,
+            "min": 0.657,
+            "max": 0.7310000000000001
+          },
+          "core_lab._build_geometry": {
+            "median": 1.171,
+            "min": 1.008,
+            "max": 1.403
+          },
+          "geometry.hit": {
+            "median": 1.425,
+            "min": 1.106,
+            "max": 1.453
+          },
+          "geometry.miss": {
+            "median": 5.457,
+            "min": 4.47,
+            "max": 7.491
+          },
+          "marker_layout.layout_markers": {
+            "median": 0.555,
+            "min": 0.487,
+            "max": 0.789
+          },
+          "mechanism_accents._finish_supports": {
+            "median": 0.359,
+            "min": 0.345,
+            "max": 0.542
+          },
+          "mechanism_accents._rebuild": {
+            "median": 7.802,
+            "min": 7.333,
+            "max": 8.095
+          },
+          "mechanism_accents._symbol": {
+            "median": 6.9799999999999995,
+            "min": 6.739,
+            "max": 7.422999999999999
+          },
+          "numbered_actor._sync": {
+            "median": 0.12,
+            "min": 0.088,
+            "max": 0.143
+          },
+          "path.new_pass": {
+            "median": 0.001,
+            "min": 0.0,
+            "max": 0.002
+          },
+          "path_finish._refresh": {
+            "median": 0.403,
+            "min": 0.383,
+            "max": 0.573
+          },
+          "spatial_lab._build_action_markers": {
+            "median": 0.764,
+            "min": 0.707,
+            "max": 0.884
+          },
+          "spatial_lab._build_geometry": {
+            "median": 2.159,
+            "min": 1.932,
+            "max": 2.554
+          },
+          "spatial_lab._finish_shift": {
+            "median": 274.579,
+            "min": 247.826,
+            "max": 338.365
+          },
+          "spatial_lab._on_committed": {
+            "median": 28.133,
+            "min": 21.024,
+            "max": 30.034
+          },
+          "spatial_level._on_committed": {
+            "median": 27.61,
+            "min": 22.546,
+            "max": 27.888
+          },
+          "world_atmosphere._on_committed": {
+            "median": 0.018,
+            "min": 0.016,
+            "max": 0.023
+          },
+          "world_atmosphere._sync_plane": {
+            "median": 0.015,
+            "min": 0.013000000000000001,
+            "max": 0.018000000000000002
+          }
+        },
+        "terminal_window_wall_max_ms": {
+          "median": 279.527,
+          "min": 252.939,
+          "max": 345.035
+        },
+        "terminal_window_render_cpu_max_ms": {
+          "median": 0.495000004768372,
+          "min": 0.492000013589859,
+          "max": 2.3989999294281
+        },
+        "terminal_window_render_gpu_max_ms": {
+          "median": 0.111000001430511,
+          "min": 0.101000003516674,
+          "max": 0.111000001430511
+        },
+        "steady_gpu_ms": {
+          "median": 0.10700000077486,
+          "min": 0.0869999974966049,
+          "max": 0.108000002801418
+        },
+        "steady_draw_calls": {
+          "median": 152.0,
+          "min": 152.0,
+          "max": 152.0
+        },
+        "steady_resources": {
+          "median": 408.0,
+          "min": 408.0,
+          "max": 408.0
+        },
+        "steady_wall_ms": {
+          "median": 1.839,
+          "min": 1.717,
+          "max": 1.874
+        }
+      }
+    ]
+  },
+  {
+    "evidence": "E:/godot/qa/mv74-space009-gl01",
+    "renderer": "gl_compatibility",
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "process": {
+      "renderer": "gl_compatibility",
+      "base": "c4c987a187aa824f3184b7b7bcb4b195d192a503",
+      "import_changes": [],
+      "import_diagnostics": [],
+      "exit": 0,
+      "checks": 353,
+      "trials": 12,
+      "screenshots": 4,
+      "diagnostics": [],
+      "source_drift": [],
+      "passed": true,
+      "desktop": "private never switched",
+      "os_input": false,
+      "engine_sha256": "ab1824f85bfd8e0e4128182c000c4003a3e042245b2967848d089b2a04b22424"
+    },
+    "groups": [
+      {
+        "map": "face_lock_lab",
+        "variant": "baseline",
+        "trials": [
+          {
+            "repeat": 0,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.163
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.152
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 2.785
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.361
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.012
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 2.901
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 2.644
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 5.64
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 16.512
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.001
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 6.496
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.107
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.016
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 0.772
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.0
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 3.459
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 113.538
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 40,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 40,
+              "marker_layout.layout_markers": 40,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 41,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 39
+            },
+            "terminal_frame": 921,
+            "terminal_window_wall_max_ms": 116.446,
+            "terminal_window_render_cpu_max_ms": 0.273999989032745,
+            "terminal_window_render_gpu_max_ms": 0.123000003397465,
+            "steady_gpu_ms": 0.136000007390976,
+            "steady_draw_calls": 128.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 0.79,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 1,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.21600000000000003
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.21
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 3.4659999999999997
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.33299999999999996
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.014
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 4.252
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 3.537
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 7.95
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 23.695
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 8.193
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.07
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.024
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 0.9410000000000001
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.001
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 4.637
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 133.181
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 6307,
+            "terminal_window_wall_max_ms": 135.787,
+            "terminal_window_render_cpu_max_ms": 0.531000018119812,
+            "terminal_window_render_gpu_max_ms": 0.239999994635582,
+            "steady_gpu_ms": 0.243000000715256,
+            "steady_draw_calls": 128.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.197,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 2,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.191
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.162
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 3.984
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.291
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.012
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 3.264
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 3.974
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 7.357
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 23.068
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 9.075
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.086
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.017
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 0.911
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.0
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 4.916
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 148.93
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 8411,
+            "terminal_window_wall_max_ms": 151.853,
+            "terminal_window_render_cpu_max_ms": 0.414000004529953,
+            "terminal_window_render_gpu_max_ms": 0.178000003099442,
+            "steady_gpu_ms": 0.129999995231628,
+            "steady_draw_calls": 128.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.049,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          }
+        ],
+        "method_ms": {
+          "accents.svg_cache_miss": {
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.001
+          },
+          "chapter_framing.fit_board": {
+            "median": 3.4659999999999997,
+            "min": 2.785,
+            "max": 3.984
+          },
+          "core_lab._build_geometry": {
+            "median": 3.264,
+            "min": 2.901,
+            "max": 4.252
+          },
+          "marker_layout.layout_markers": {
+            "median": 0.33299999999999996,
+            "min": 0.291,
+            "max": 0.361
+          },
+          "mechanism_accents._finish_supports": {
+            "median": 0.162,
+            "min": 0.152,
+            "max": 0.21
+          },
+          "mechanism_accents._rebuild": {
+            "median": 4.637,
+            "min": 3.459,
+            "max": 4.916
+          },
+          "mechanism_accents._symbol": {
+            "median": 0.911,
+            "min": 0.772,
+            "max": 0.9410000000000001
+          },
+          "numbered_actor._sync": {
+            "median": 0.086,
+            "min": 0.07,
+            "max": 0.107
+          },
+          "path.new_pass": {
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.001
+          },
+          "path_finish._refresh": {
+            "median": 0.191,
+            "min": 0.163,
+            "max": 0.21600000000000003
+          },
+          "spatial_lab._build_action_markers": {
+            "median": 3.537,
+            "min": 2.644,
+            "max": 3.974
+          },
+          "spatial_lab._build_geometry": {
+            "median": 7.357,
+            "min": 5.64,
+            "max": 7.95
+          },
+          "spatial_lab._finish_shift": {
+            "median": 133.181,
+            "min": 113.538,
+            "max": 148.93
+          },
+          "spatial_lab._on_committed": {
+            "median": 23.068,
+            "min": 16.512,
+            "max": 23.695
+          },
+          "spatial_level._on_committed": {
+            "median": 8.193,
+            "min": 6.496,
+            "max": 9.075
+          },
+          "world_atmosphere._on_committed": {
+            "median": 0.017,
+            "min": 0.016,
+            "max": 0.024
+          },
+          "world_atmosphere._sync_plane": {
+            "median": 0.012,
+            "min": 0.012,
+            "max": 0.014
+          }
+        },
+        "terminal_window_wall_max_ms": {
+          "median": 135.787,
+          "min": 116.446,
+          "max": 151.853
+        },
+        "terminal_window_render_cpu_max_ms": {
+          "median": 0.414000004529953,
+          "min": 0.273999989032745,
+          "max": 0.531000018119812
+        },
+        "terminal_window_render_gpu_max_ms": {
+          "median": 0.178000003099442,
+          "min": 0.123000003397465,
+          "max": 0.239999994635582
+        },
+        "steady_gpu_ms": {
+          "median": 0.136000007390976,
+          "min": 0.129999995231628,
+          "max": 0.243000000715256
+        },
+        "steady_draw_calls": {
+          "median": 128.0,
+          "min": 128.0,
+          "max": 128.0
+        },
+        "steady_resources": {
+          "median": 408.0,
+          "min": 408.0,
+          "max": 408.0
+        },
+        "steady_wall_ms": {
+          "median": 1.049,
+          "min": 0.79,
+          "max": 1.197
+        }
+      },
+      {
+        "map": "face_lock_lab",
+        "variant": "geometry",
+        "trials": [
+          {
+            "repeat": 0,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.155
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.155
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 0.278
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.257
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.009000000000000001
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 2.953
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 0.499
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 0.466
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.274
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 0.827
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 11.812
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 1.4
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.054
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.013
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 0.777
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.001
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 1.045
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 88.134
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 2385,
+            "terminal_window_wall_max_ms": 90.948,
+            "terminal_window_render_cpu_max_ms": 0.298000007867813,
+            "terminal_window_render_gpu_max_ms": 0.143999993801117,
+            "steady_gpu_ms": 0.137999996542931,
+            "steady_draw_calls": 128.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 0.83,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 1,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.28500000000000003
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.253
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 0.474
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.393
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.015
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 4.41
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 0.9430000000000001
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 0.871
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.503
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 1.512
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 21.648
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.001
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 2.331
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.095
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.02
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 1.512
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.0
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 1.941
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 158.081
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 5399,
+            "terminal_window_wall_max_ms": 161.489,
+            "terminal_window_render_cpu_max_ms": 0.52700001001358,
+            "terminal_window_render_gpu_max_ms": 0.310000002384186,
+            "steady_gpu_ms": 0.127000004053116,
+            "steady_draw_calls": 128.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.106,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 2,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.16
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.152
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 0.3
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.245
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.009000000000000001
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 2.759
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 0.46599999999999997
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 0.416
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.262
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 0.764
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 12.394
+              },
+              "path.new_pass": {
+                "calls": 2,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 1.381
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.061
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.012
+              },
+              "mechanism_accents._symbol": {
+                "calls": 6,
+                "total_ms": 0.6900000000000001
+              },
+              "accents.svg_cache_miss": {
+                "calls": 1,
+                "total_ms": 0.0
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 0.92
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 101.964
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 2,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 9307,
+            "terminal_window_wall_max_ms": 104.062,
+            "terminal_window_render_cpu_max_ms": 0.393999993801117,
+            "terminal_window_render_gpu_max_ms": 0.395000010728836,
+            "steady_gpu_ms": 0.179000005125999,
+            "steady_draw_calls": 128.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.099,
+            "new_block_count": 6,
+            "prior_block_count": 6,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          }
+        ],
+        "method_ms": {
+          "accents.svg_cache_miss": {
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.001
+          },
+          "chapter_framing.fit_board": {
+            "median": 0.3,
+            "min": 0.278,
+            "max": 0.474
+          },
+          "core_lab._build_geometry": {
+            "median": 0.466,
+            "min": 0.416,
+            "max": 0.871
+          },
+          "geometry.hit": {
+            "median": 0.499,
+            "min": 0.46599999999999997,
+            "max": 0.9430000000000001
+          },
+          "geometry.miss": {
+            "median": 2.953,
+            "min": 2.759,
+            "max": 4.41
+          },
+          "marker_layout.layout_markers": {
+            "median": 0.257,
+            "min": 0.245,
+            "max": 0.393
+          },
+          "mechanism_accents._finish_supports": {
+            "median": 0.155,
+            "min": 0.152,
+            "max": 0.253
+          },
+          "mechanism_accents._rebuild": {
+            "median": 1.045,
+            "min": 0.92,
+            "max": 1.941
+          },
+          "mechanism_accents._symbol": {
+            "median": 0.777,
+            "min": 0.6900000000000001,
+            "max": 1.512
+          },
+          "numbered_actor._sync": {
+            "median": 0.061,
+            "min": 0.054,
+            "max": 0.095
+          },
+          "path.new_pass": {
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.001
+          },
+          "path_finish._refresh": {
+            "median": 0.16,
+            "min": 0.155,
+            "max": 0.28500000000000003
+          },
+          "spatial_lab._build_action_markers": {
+            "median": 0.274,
+            "min": 0.262,
+            "max": 0.503
+          },
+          "spatial_lab._build_geometry": {
+            "median": 0.827,
+            "min": 0.764,
+            "max": 1.512
+          },
+          "spatial_lab._finish_shift": {
+            "median": 101.964,
+            "min": 88.134,
+            "max": 158.081
+          },
+          "spatial_lab._on_committed": {
+            "median": 12.394,
+            "min": 11.812,
+            "max": 21.648
+          },
+          "spatial_level._on_committed": {
+            "median": 1.4,
+            "min": 1.381,
+            "max": 2.331
+          },
+          "world_atmosphere._on_committed": {
+            "median": 0.013,
+            "min": 0.012,
+            "max": 0.02
+          },
+          "world_atmosphere._sync_plane": {
+            "median": 0.009000000000000001,
+            "min": 0.009000000000000001,
+            "max": 0.015
+          }
+        },
+        "terminal_window_wall_max_ms": {
+          "median": 104.062,
+          "min": 90.948,
+          "max": 161.489
+        },
+        "terminal_window_render_cpu_max_ms": {
+          "median": 0.393999993801117,
+          "min": 0.298000007867813,
+          "max": 0.52700001001358
+        },
+        "terminal_window_render_gpu_max_ms": {
+          "median": 0.310000002384186,
+          "min": 0.143999993801117,
+          "max": 0.395000010728836
+        },
+        "steady_gpu_ms": {
+          "median": 0.137999996542931,
+          "min": 0.127000004053116,
+          "max": 0.179000005125999
+        },
+        "steady_draw_calls": {
+          "median": 128.0,
+          "min": 128.0,
+          "max": 128.0
+        },
+        "steady_resources": {
+          "median": 408.0,
+          "min": 408.0,
+          "max": 408.0
+        },
+        "steady_wall_ms": {
+          "median": 1.099,
+          "min": 0.83,
+          "max": 1.106
+        }
+      },
+      {
+        "map": "rubik_spatial_puzzle_01",
+        "variant": "baseline",
+        "trials": [
+          {
+            "repeat": 0,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.363
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.348
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 6.664
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.716
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.013000000000000001
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 6.838
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 6.654
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 13.702
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 38.875
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.002
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 32.474
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.08
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.017
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 7.4750000000000005
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.001
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 13.616
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 299.565
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 3523,
+            "terminal_window_wall_max_ms": 304.82,
+            "terminal_window_render_cpu_max_ms": 0.412999987602234,
+            "terminal_window_render_gpu_max_ms": 0.17399999499321,
+            "steady_gpu_ms": 0.115000002086163,
+            "steady_draw_calls": 158.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.542,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 1,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.373
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.348
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 6.674
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.498
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.012
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 5.839
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 5.628
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 11.683
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 32.083
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 36.099
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.088
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.017
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 7.731
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.001
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 14.387
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 288.768
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 7549,
+            "terminal_window_wall_max_ms": 292.622,
+            "terminal_window_render_cpu_max_ms": 0.456000000238419,
+            "terminal_window_render_gpu_max_ms": 0.234999999403954,
+            "steady_gpu_ms": 0.162000000476837,
+            "steady_draw_calls": 158.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.857,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 2,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.307
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.278
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 4.753
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.39799999999999996
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.013000000000000001
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 6.816
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 5.41
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 12.463
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 39.069
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.001
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 28.387
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.095
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.019
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 4.756
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.002
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 9.202
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 289.655
+              }
+            },
+            "initialization_counts": {
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 9917,
+            "terminal_window_wall_max_ms": 293.173,
+            "terminal_window_render_cpu_max_ms": 0.360000014305115,
+            "terminal_window_render_gpu_max_ms": 0.100000001490116,
+            "steady_gpu_ms": 0.138999998569489,
+            "steady_draw_calls": 158.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.53,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          }
+        ],
+        "method_ms": {
+          "accents.svg_cache_miss": {
+            "median": 0.001,
+            "min": 0.001,
+            "max": 0.002
+          },
+          "chapter_framing.fit_board": {
+            "median": 6.664,
+            "min": 4.753,
+            "max": 6.674
+          },
+          "core_lab._build_geometry": {
+            "median": 6.816,
+            "min": 5.839,
+            "max": 6.838
+          },
+          "marker_layout.layout_markers": {
+            "median": 0.498,
+            "min": 0.39799999999999996,
+            "max": 0.716
+          },
+          "mechanism_accents._finish_supports": {
+            "median": 0.348,
+            "min": 0.278,
+            "max": 0.348
+          },
+          "mechanism_accents._rebuild": {
+            "median": 13.616,
+            "min": 9.202,
+            "max": 14.387
+          },
+          "mechanism_accents._symbol": {
+            "median": 7.4750000000000005,
+            "min": 4.756,
+            "max": 7.731
+          },
+          "numbered_actor._sync": {
+            "median": 0.088,
+            "min": 0.08,
+            "max": 0.095
+          },
+          "path.new_pass": {
+            "median": 0.001,
+            "min": 0.0,
+            "max": 0.002
+          },
+          "path_finish._refresh": {
+            "median": 0.363,
+            "min": 0.307,
+            "max": 0.373
+          },
+          "spatial_lab._build_action_markers": {
+            "median": 5.628,
+            "min": 5.41,
+            "max": 6.654
+          },
+          "spatial_lab._build_geometry": {
+            "median": 12.463,
+            "min": 11.683,
+            "max": 13.702
+          },
+          "spatial_lab._finish_shift": {
+            "median": 289.655,
+            "min": 288.768,
+            "max": 299.565
+          },
+          "spatial_lab._on_committed": {
+            "median": 38.875,
+            "min": 32.083,
+            "max": 39.069
+          },
+          "spatial_level._on_committed": {
+            "median": 32.474,
+            "min": 28.387,
+            "max": 36.099
+          },
+          "world_atmosphere._on_committed": {
+            "median": 0.017,
+            "min": 0.017,
+            "max": 0.019
+          },
+          "world_atmosphere._sync_plane": {
+            "median": 0.013000000000000001,
+            "min": 0.012,
+            "max": 0.013000000000000001
+          }
+        },
+        "terminal_window_wall_max_ms": {
+          "median": 293.173,
+          "min": 292.622,
+          "max": 304.82
+        },
+        "terminal_window_render_cpu_max_ms": {
+          "median": 0.412999987602234,
+          "min": 0.360000014305115,
+          "max": 0.456000000238419
+        },
+        "terminal_window_render_gpu_max_ms": {
+          "median": 0.17399999499321,
+          "min": 0.100000001490116,
+          "max": 0.234999999403954
+        },
+        "steady_gpu_ms": {
+          "median": 0.138999998569489,
+          "min": 0.115000002086163,
+          "max": 0.162000000476837
+        },
+        "steady_draw_calls": {
+          "median": 158.0,
+          "min": 158.0,
+          "max": 158.0
+        },
+        "steady_resources": {
+          "median": 408.0,
+          "min": 408.0,
+          "max": 408.0
+        },
+        "steady_wall_ms": {
+          "median": 1.542,
+          "min": 1.53,
+          "max": 1.857
+        }
+      },
+      {
+        "map": "rubik_spatial_puzzle_01",
+        "variant": "geometry",
+        "trials": [
+          {
+            "repeat": 0,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.327
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.257
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 0.537
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.425
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.011
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 5.056
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 1.192
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 0.907
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.769
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 1.88
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 24.043
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.0
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 30.963
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.067
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.018
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 6.058
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.002
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 6.654
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 255.949
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 4434,
+            "terminal_window_wall_max_ms": 259.341,
+            "terminal_window_render_cpu_max_ms": 0.328000009059906,
+            "terminal_window_render_gpu_max_ms": 0.156000003218651,
+            "steady_gpu_ms": 0.152999997138977,
+            "steady_draw_calls": 158.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.307,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 1,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.391
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.269
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 3.2680000000000002
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.542
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.013
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 10.242
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 3.926
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 1.186
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.864
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 2.34
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 42.665
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.001
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 46.058
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.1
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.02
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 10.735
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.001
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 11.776
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 301.967
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 7007,
+            "terminal_window_wall_max_ms": 306.289,
+            "terminal_window_render_cpu_max_ms": 0.45100000500679,
+            "terminal_window_render_gpu_max_ms": 0.470999985933304,
+            "steady_gpu_ms": 0.244000002741814,
+            "steady_draw_calls": 158.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 2.616,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          },
+          {
+            "repeat": 2,
+            "methods": {
+              "path_finish._refresh": {
+                "calls": 2,
+                "total_ms": 0.345
+              },
+              "mechanism_accents._finish_supports": {
+                "calls": 1,
+                "total_ms": 0.268
+              },
+              "chapter_framing.fit_board": {
+                "calls": 2,
+                "total_ms": 0.789
+              },
+              "marker_layout.layout_markers": {
+                "calls": 2,
+                "total_ms": 0.699
+              },
+              "world_atmosphere._sync_plane": {
+                "calls": 2,
+                "total_ms": 0.011
+              },
+              "geometry.miss": {
+                "calls": 1,
+                "total_ms": 4.548
+              },
+              "geometry.hit": {
+                "calls": 5,
+                "total_ms": 1.298
+              },
+              "core_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 0.962
+              },
+              "spatial_lab._build_action_markers": {
+                "calls": 1,
+                "total_ms": 0.763
+              },
+              "spatial_lab._build_geometry": {
+                "calls": 1,
+                "total_ms": 1.946
+              },
+              "spatial_lab._on_committed": {
+                "calls": 1,
+                "total_ms": 21.507
+              },
+              "path.new_pass": {
+                "calls": 3,
+                "total_ms": 0.001
+              },
+              "spatial_level._on_committed": {
+                "calls": 1,
+                "total_ms": 26.805
+              },
+              "numbered_actor._sync": {
+                "calls": 1,
+                "total_ms": 0.088
+              },
+              "world_atmosphere._on_committed": {
+                "calls": 1,
+                "total_ms": 0.017
+              },
+              "mechanism_accents._symbol": {
+                "calls": 12,
+                "total_ms": 4.848
+              },
+              "accents.svg_cache_miss": {
+                "calls": 4,
+                "total_ms": 0.003
+              },
+              "mechanism_accents._rebuild": {
+                "calls": 1,
+                "total_ms": 5.449
+              },
+              "spatial_lab._finish_shift": {
+                "calls": 1,
+                "total_ms": 265.582
+              }
+            },
+            "initialization_counts": {
+              "geometry.miss": 1,
+              "geometry.hit": 10,
+              "core_lab._build_geometry": 3,
+              "spatial_lab._build_action_markers": 3,
+              "spatial_lab._build_geometry": 3,
+              "spatial_lab._on_committed": 2,
+              "path.new_pass": 3,
+              "path_finish._refresh": 41,
+              "path_finish.bind": 1,
+              "numbered_actor._sync": 1,
+              "numbered_actor.bind": 1,
+              "chapter_framing.fit_board": 41,
+              "marker_layout.layout_markers": 41,
+              "marker_layout.bind": 1,
+              "world_atmosphere._ensure_plane": 1,
+              "world_atmosphere._sync_plane": 42,
+              "world_atmosphere._on_committed": 1,
+              "world_atmosphere.bind": 1,
+              "accents.svg_cache_miss": 2,
+              "mechanism_accents._symbol": 10,
+              "mechanism_accents._rebuild": 1,
+              "mechanism_accents.bind": 1,
+              "mechanism_accents._finish_supports": 40
+            },
+            "terminal_frame": 10563,
+            "terminal_window_wall_max_ms": 268.402,
+            "terminal_window_render_cpu_max_ms": 0.386999994516373,
+            "terminal_window_render_gpu_max_ms": 0.148000001907349,
+            "steady_gpu_ms": 0.159999996423721,
+            "steady_draw_calls": 158.0,
+            "steady_resources": 408.0,
+            "steady_wall_ms": 1.626,
+            "new_block_count": 10,
+            "prior_block_count": 10,
+            "skin_id_preserved": true,
+            "backdrop_id_preserved": true
+          }
+        ],
+        "method_ms": {
+          "accents.svg_cache_miss": {
+            "median": 0.002,
+            "min": 0.001,
+            "max": 0.003
+          },
+          "chapter_framing.fit_board": {
+            "median": 0.789,
+            "min": 0.537,
+            "max": 3.2680000000000002
+          },
+          "core_lab._build_geometry": {
+            "median": 0.962,
+            "min": 0.907,
+            "max": 1.186
+          },
+          "geometry.hit": {
+            "median": 1.298,
+            "min": 1.192,
+            "max": 3.926
+          },
+          "geometry.miss": {
+            "median": 5.056,
+            "min": 4.548,
+            "max": 10.242
+          },
+          "marker_layout.layout_markers": {
+            "median": 0.542,
+            "min": 0.425,
+            "max": 0.699
+          },
+          "mechanism_accents._finish_supports": {
+            "median": 0.268,
+            "min": 0.257,
+            "max": 0.269
+          },
+          "mechanism_accents._rebuild": {
+            "median": 6.654,
+            "min": 5.449,
+            "max": 11.776
+          },
+          "mechanism_accents._symbol": {
+            "median": 6.058,
+            "min": 4.848,
+            "max": 10.735
+          },
+          "numbered_actor._sync": {
+            "median": 0.088,
+            "min": 0.067,
+            "max": 0.1
+          },
+          "path.new_pass": {
+            "median": 0.001,
+            "min": 0.0,
+            "max": 0.001
+          },
+          "path_finish._refresh": {
+            "median": 0.345,
+            "min": 0.327,
+            "max": 0.391
+          },
+          "spatial_lab._build_action_markers": {
+            "median": 0.769,
+            "min": 0.763,
+            "max": 0.864
+          },
+          "spatial_lab._build_geometry": {
+            "median": 1.946,
+            "min": 1.88,
+            "max": 2.34
+          },
+          "spatial_lab._finish_shift": {
+            "median": 265.582,
+            "min": 255.949,
+            "max": 301.967
+          },
+          "spatial_lab._on_committed": {
+            "median": 24.043,
+            "min": 21.507,
+            "max": 42.665
+          },
+          "spatial_level._on_committed": {
+            "median": 30.963,
+            "min": 26.805,
+            "max": 46.058
+          },
+          "world_atmosphere._on_committed": {
+            "median": 0.018,
+            "min": 0.017,
+            "max": 0.02
+          },
+          "world_atmosphere._sync_plane": {
+            "median": 0.011,
+            "min": 0.011,
+            "max": 0.013
+          }
+        },
+        "terminal_window_wall_max_ms": {
+          "median": 268.402,
+          "min": 259.341,
+          "max": 306.289
+        },
+        "terminal_window_render_cpu_max_ms": {
+          "median": 0.386999994516373,
+          "min": 0.328000009059906,
+          "max": 0.45100000500679
+        },
+        "terminal_window_render_gpu_max_ms": {
+          "median": 0.156000003218651,
+          "min": 0.148000001907349,
+          "max": 0.470999985933304
+        },
+        "steady_gpu_ms": {
+          "median": 0.159999996423721,
+          "min": 0.152999997138977,
+          "max": 0.244000002741814
+        },
+        "steady_draw_calls": {
+          "median": 158.0,
+          "min": 158.0,
+          "max": 158.0
+        },
+        "steady_resources": {
+          "median": 408.0,
+          "min": 408.0,
+          "max": 408.0
+        },
+        "steady_wall_ms": {
+          "median": 1.626,
+          "min": 1.307,
+          "max": 2.616
+        }
+      }
+    ]
+  }
+]

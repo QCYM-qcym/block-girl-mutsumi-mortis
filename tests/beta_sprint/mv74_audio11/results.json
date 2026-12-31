@@ -1,0 +1,96 @@
+{
+  "campaign": {
+    "folder": "mv74-audio11-full01",
+    "run": {
+      "mode": "duck",
+      "head": "c4c987a187aa824f3184b7b7bcb4b195d192a503",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 235,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 10,
+      "S03": {
+        "shift_to_goal_frames": 4096,
+        "post_block_residual_peak": -113.67
+      }
+    },
+    "base": "2ed05cd4c632156c0e611d7453a10315ba92d98b5cc0ad66239478606add5d1a",
+    "band_hz": 500,
+    "buses": {
+      "Ambience": -12.0,
+      "Master": 0.0,
+      "SFX": -6.0
+    },
+    "peak": -17.69,
+    "rows": [
+      {
+        "label": "mutsumi_l01",
+        "offset": 3,
+        "disc_gain_error": 0.07,
+        "octave": 0.38,
+        "broadband": -1.08,
+        "peak": -18.01,
+        "step": -41.01,
+        "attenuation": -5.17,
+        "lowest_trim": -8.0
+      },
+      {
+        "label": "mutsumi_l03",
+        "offset": null,
+        "disc_gain_error": 0.1,
+        "octave": 5.63,
+        "broadband": 2.01,
+        "peak": -19.84,
+        "step": -44.04
+      },
+      {
+        "label": "mutsumi_l04",
+        "offset": 3,
+        "disc_gain_error": 0.06,
+        "octave": 0.9,
+        "broadband": -1.08,
+        "peak": -17.69,
+        "step": -40.25,
+        "attenuation": -4.89,
+        "lowest_trim": -8.0
+      },
+      {
+        "label": "mutsumi_l05",
+        "offset": 2,
+        "disc_gain_error": 0.02,
+        "octave": 1.71,
+        "broadband": -0.2,
+        "peak": -19.14,
+        "step": -42.71,
+        "attenuation": -5.99,
+        "lowest_trim": -8.0
+      }
+    ]
+  },
+  "lab": {
+    "folder": "mv74-audio11-lab01",
+    "rows": [
+      {
+        "label": "2_6",
+        "octave": 5.1,
+        "attenuation": -4.46,
+        "recovered": 0.0
+      },
+      {
+        "label": "3_6",
+        "octave": 3.46,
+        "attenuation": -5.12,
+        "recovered": 0.0
+      },
+      {
+        "label": "4_6",
+        "octave": 2.43,
+        "attenuation": -5.26,
+        "recovered": 0.0
+      }
+    ],
+    "status": "LAB_PASS"
+  }
+}

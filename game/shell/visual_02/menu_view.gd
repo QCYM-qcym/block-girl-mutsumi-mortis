@@ -1,5 +1,6 @@
 extends "res://game/shell/visual_01/approved_shell_view.gd"
 ## Presentation only. All actions, catalog state and save gating remain in ApprovedView.
+signal preview_accepted
 signal presentation_world_selected(layer: int)
 const Palette = preload("res://game/shell/visual_02/palette.gd")
 const MenuRow = preload("res://game/shell/visual_02/menu_row.gd")
@@ -7,16 +8,23 @@ const Backdrop = preload("res://game/shell/visual_02/character_backdrop.gd")
 const Chapters = preload("res://game/shell/visual_02/chapter_catalog.gd")
 const ChapterProgress = preload("res://game/shell/visual_02/chapter_progress.gd")
 const JourneySeal = preload("res://game/shell/visual_02/journey_seal.gd")
+const WorldGlyphs = preload("res://game/shell/visual_02/lucide/glyphs.gd")
 const SETTINGS_RETURN_GUARDS := {"main": ["quit"], "pause": ["main", "select", "reset"]}
+const RETRY_INK := Color("ffda98")
+var _sheet_bottom := 0.0
+var _pause_icons := {}
 var _journey_seal: Control
 var backdrop
 var world_buttons: Array[Button] = []
 var _menu_veil: TextureRect
 var _toolbar: HBoxContainer
 var _preview_caption_line := Label.new()
+var _caption_shade := TextureRect.new()
+var _showing_write_error := false
 var _world_layer := 0
 var _contrast := false
 var _reduced_motion := false
+var _input_hints := true
 var _settings_overlay := false
 var _press_screen := ""
 var _release_point := Vector2.ZERO
@@ -102,6 +110,7 @@ func _present_completion(data: Dictionary) -> void:
 			buttons.next.display_text = "重玩下一关"
 		buttons.next.detail = ("第二章 · " if Chapters.chapter_key(next) == "spatial_01" else "第一章 · ")+str(next.title)
 		buttons.next.tooltip_text = buttons.next.display_text+"\n"+buttons.next.detail
+		buttons.next.compact_detail = str(next.title)
 	var progress := Chapters.completion_status(data)
 	if progress.is_empty(): return
 	# The controller supplies post-Goal progress, never a first-clear event.
@@ -112,7 +121,7 @@ func _present_completion(data: Dictionary) -> void:
 		if data.get("saved",false):
 			_journey_seal = JourneySeal.new()
 			heading.add_child(_journey_seal)
-			_journey_seal.position = Vector2(126,-2)
+			_journey_seal.position = Vector2(138,0)
 		_add_chapter_progress(data,true)
 		buttons.select.display_text = "回看关卡进度"
 		buttons.select.detail = "选择任意关卡重玩"
@@ -133,16 +142,27 @@ func _focus_initial(preferred: String) -> void:
 			return
 	super._focus_initial(preferred)
 
+func set_status(message: String) -> void:
+	_showing_write_error = false
+	super.set_status(message)
+
+func show_write_error(message: String) -> void:
+	_showing_write_error = true
+	super.set_status(message)
+
+func clear_write_error() -> void:
+	if _showing_write_error: set_status("")
+
 func _keep_review_focus() -> void:
-	if screen != "select" or _settings_overlay or Chapters.completion_status(_data).is_empty(): return
+	if screen != "select" or _settings_overlay: return
 	var item := get_viewport().gui_get_focus_owner()
-	if item is MenuRow and item.catalog_row and item.get_parent() == body:
+	if item is MenuRow and item.get_parent() == body:
 		_reveal_level(item)
 
 func _reveal_level(item: Control) -> void:
 	# Wait for the VBox rows and ScrollContainer to finish sorting.
 	await get_tree().process_frame
-	if not is_instance_valid(item) or not item.has_focus(): return
+	if screen != "select" or _settings_overlay or not is_instance_valid(item) or not item.has_focus() or item.get_parent() != body: return
 	if item.get_index() > 0:
 		var previous := body.get_child(item.get_index()-1)
 		if previous is ChapterProgress:
@@ -151,6 +171,7 @@ func _reveal_level(item: Control) -> void:
 
 func _ready() -> void:
 	super._ready()
+	_panel.draw.connect(_draw_runtime_sheet)
 	get_viewport().size_changed.connect(_keep_review_focus)
 	# Keep the approved pause action/hit target contract, but carry light ink
 	# on a local dark glass surface without modifying the frozen legacy Row.
@@ -158,6 +179,7 @@ func _ready() -> void:
 	root.remove_child(original_pause)
 	original_pause.queue_free()
 	pause_button = MenuRow.new()
+	pause_button.pause_chip = true
 	pause_button.text = "暂停  [Esc]"
 	pause_button.display_text = "暂停  Esc"
 	pause_button.glyph = Tokens.icon("pause")
@@ -167,6 +189,11 @@ func _ready() -> void:
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(backdrop)
 	overlay.move_child(backdrop, 0)
+	var iris := preload("res://game/shell/visual_02/menu_iris.gd").new()
+	iris.name = "MenuIris"
+	backdrop.add_child(iris)
+	if backdrop.is_node_ready(): iris.bind(backdrop)
+	else: backdrop.ready.connect(iris.bind.bind(backdrop), CONNECT_ONE_SHOT)
 	var gradient := Gradient.new()
 	gradient.offsets = PackedFloat32Array([0.0, 0.28, 0.62, 1.0])
 	gradient.colors = PackedColorArray([Color(0.025, 0.055, 0.075, 0.86), Color(0.025, 0.055, 0.075, 0.64), Color(0.025, 0.055, 0.075, 0.08), Color(0.025, 0.055, 0.075, 0)])
@@ -192,8 +219,10 @@ func _ready() -> void:
 		button.tooltip_text = "展示表世界" if item[1] == 0 else "展示里世界"
 		button.custom_minimum_size = Vector2(48, 48)
 		button.pressed.connect(func():
+			var changed := _world_layer != int(item[1])
 			set_world_layer(item[1])
-			presentation_world_selected.emit(item[1]))
+			presentation_world_selected.emit(item[1])
+			if changed: preview_accepted.emit())
 		_toolbar.add_child(button)
 		world_buttons.append(button)
 	for item in [["转", "turn"], ["倾", "lean"]]:
@@ -201,8 +230,18 @@ func _ready() -> void:
 		button.text = item[0]
 		button.tooltip_text = "轻轻转身" if item[1] == "turn" else "轻轻侧倾"
 		button.custom_minimum_size = Vector2(48, 48)
-		button.pressed.connect(func(): backdrop.request_motion(item[1]))
+		button.pressed.connect(func():
+			if backdrop.request_motion(item[1]): preview_accepted.emit())
 		_toolbar.add_child(button)
+	var wash := GradientTexture1D.new()
+	wash.gradient = Gradient.new()
+	wash.gradient.offsets = PackedFloat32Array([0.0,0.54,1.0])
+	wash.gradient.colors = PackedColorArray([Color("10293755"),Color("10293791"),Color("10293700")])
+	_caption_shade.texture = wash
+	_caption_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_caption_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_caption_shade)
+	root.move_child(_caption_shade,_toolbar.get_index())
 	_preview_caption_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_preview_caption_line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_preview_caption_line.add_theme_font_size_override("font_size",16)
@@ -234,7 +273,7 @@ func _describe_preview() -> void:
 
 func _button(id: String, text: String, action: String, disabled: bool = false,
 		level_id: String = "", icon_name: String = "arrow", detail: String = "", parent: Node = null):
-	var button := MenuRow.new()
+	var button := PauseRow.new() if screen == "pause" else MenuRow.new()
 	button.text = text
 	button.display_text = text.replace("  [Esc]", "").replace("  [R]", "")
 	button.detail = detail
@@ -260,6 +299,7 @@ func set_world_layer(value: int) -> void:
 func set_accessibility(value: Dictionary) -> void:
 	_contrast = bool(value.get("contrast", false))
 	_reduced_motion = bool(value.get("reduced_motion", false))
+	_input_hints = bool(value.get("input_hints", true))
 	if root: root.theme = Palette.theme(_world_layer, _contrast)
 	if backdrop: backdrop.set_reduced_motion(_reduced_motion)
 	pause_button.set_reduced_motion(_reduced_motion)
@@ -323,7 +363,8 @@ func _layout() -> void:
 			navigation.get_parent().remove_child(navigation)
 			navigation.queue_free()
 	panel_rect = Rect2(0, 0, width, area.y)
-	context_is_runtime = screen in ["pause", "complete"] or (_current_level() != null and (screen == "settings" or _settings_overlay))
+	var runtime_sheet := screen in ["pause", "complete"]
+	context_is_runtime = runtime_sheet or (_current_level() != null and (screen == "settings" or _settings_overlay))
 	var show_character := not context_is_runtime and (screen in ["main", "select", "confirm_new", "settings"] or _settings_overlay)
 	_background.visible = false
 	_world_field.visible = false
@@ -345,7 +386,7 @@ func _layout() -> void:
 	_shade.visible = context_is_runtime and screen != "playing"
 	_panel.position = Vector2.ZERO
 	_panel.size = Vector2(width, area.y)
-	_panel.color = colors.face
+	_panel.color = Color.TRANSPARENT if runtime_sheet else colors.face
 	_panel.visible = screen != "main"
 	if _menu_veil: _menu_veil.visible = show_character
 	_content.visible = not _settings_overlay
@@ -355,6 +396,10 @@ func _layout() -> void:
 	_subtitle.position = Vector2(28, 180 if screen == "main" else 110)
 	_subtitle.size = Vector2(width - 56, 80)
 	_subtitle.add_theme_font_size_override("font_size", 16)
+	if not runtime_sheet and _subtitle.has_theme_constant_override("line_spacing"):
+		heading.add_theme_font_override("font", Tokens.font(true))
+		_subtitle.add_theme_font_override("font", Tokens.font())
+		_subtitle.remove_theme_constant_override("line_spacing")
 	# A short logical viewport still needs 320 px of actions and a 16 px gap
 	# above the toolbar anchored 72 px from the bottom.
 	# Repeated clicks at Start must land on Keep Progress or empty space.
@@ -418,13 +463,13 @@ func _layout() -> void:
 	status.size.y = status.get_combined_minimum_size().y
 	status.position = Vector2(24,area.y - (84 if show_character else 24) - status.size.y)
 	status.visible = not status.text.is_empty() and not _settings_overlay
+	if runtime_sheet:
+		_layout_runtime_sheet(available,colors)
 	pause_button.position = Vector2(area.x - 164, 20)
 	pause_button.size = Vector2(144, 44)
 	pause_button.configure(0.7)
-	var pause_colors := Palette.colors(1,_contrast)
-	pause_colors.face = Color(0.035,0.055,0.085,0.97 if _contrast else 0.86)
-	if pause_button.has_method("set_palette"): pause_button.set_palette(pause_colors)
-	_pause_surface.color = pause_colors.face
+	if pause_button.has_method("set_palette"): pause_button.set_palette(colors)
+	_pause_surface.color = Color.TRANSPARENT
 	_pause_surface.position = pause_button.position
 	_pause_surface.size = pause_button.size
 	if backdrop:
@@ -438,10 +483,246 @@ func _layout() -> void:
 		_preview_caption_line.visible = _toolbar.visible
 		_preview_caption_line.position = _toolbar.position + Vector2(248,0)
 		_preview_caption_line.size = Vector2(144,48)
+		_caption_shade.visible = _toolbar.visible and _world_layer == 0
+		_caption_shade.position = Vector2(0,area.y-79)
+		_caption_shade.size = Vector2(640,79)
+		_caption_shade.modulate.a = 1.0 - smoothstep(1.2,1.72,area.x/maxf(area.y,1.0))
 		_preview_caption_line.add_theme_color_override("font_color",colors.ink)
 		_describe_preview()
 
+func _layout_runtime_sheet(available: Rect2, colors: Dictionary) -> void:
+	# Keep the input shield and original row coordinates. Only the painted
+	# surface ends after the last visible action and optional store message.
+	heading.add_theme_font_override("font",Tokens.font(true,650))
+	heading.add_theme_font_size_override("font_size",32)
+	heading.position = Vector2(86,32)
+	heading.size = Vector2(available.size.x-62,54)
+	_subtitle.add_theme_font_override("font",Tokens.font(false,520))
+	_subtitle.add_theme_constant_override("line_spacing",7)
+	var three_lines := _subtitle.text.count("\n")==2
+	_subtitle.position = Vector2(58,104 if three_lines else 114)
+	_subtitle.size = Vector2(available.size.x-42,80 if three_lines else 58)
+	if screen=="pause":
+		heading.size.x = 90
+		_world_label.visible = not _settings_overlay
+		_world_label.text = "表世界" if _world_layer == 0 else "里世界"
+		_world_label.position = Vector2(_panel.size.x-83,41)
+		_world_label.size = Vector2(60,30)
+		_world_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_world_label.add_theme_font_override("font",Tokens.font(false,520))
+		_world_label.add_theme_font_size_override("font_size",16)
+		_world_label.add_theme_color_override("font_color",colors.ink if _contrast else colors.accent)
+		_subtitle.add_theme_font_size_override("font_size",19)
+		_subtitle.size.y = 30
+		_subtitle.position.y = 108 if _input_hints else 130
+		_footnote.visible = _input_hints
+		_footnote.text = "↑ ↓  选择　Enter  确认　Esc  继续"
+		_footnote.position = Vector2(24,147)
+		_footnote.size = Vector2(available.size.x,32)
+		_footnote.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_footnote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_footnote.add_theme_font_size_override("font_size",16)
+		_footnote.add_theme_color_override("font_color",colors.ink)
+	var gap := body.get_theme_constant("separation")
+	var end := available.position.y-gap
+	for row in body.get_children():
+		if row.visible: end += ceilf(row.custom_minimum_size.y)+gap
+	end = minf(end,available.end.y)
+	if status.visible:
+		status.position.y = minf(status.position.y,end+18)
+		if screen=="complete" and not _data.get("saved",false):
+			status.add_theme_color_override("font_color",colors.ink if _contrast else RETRY_INK)
+		end = status.position.y+status.size.y
+	_sheet_bottom = minf(_panel.size.y-10,end+18)
+	_panel.queue_redraw()
+
+func _draw_runtime_sheet() -> void:
+	if screen not in ["pause","complete"]: return
+	var colors := Palette.colors(_world_layer,_contrast)
+	var width := _panel.size.x
+	var sheet := Tokens.flat(colors.face)
+	sheet.set_corner_radius_all(16)
+	sheet.set_border_width_all(1)
+	sheet.border_color = Color(colors.seam,0.42)
+	sheet.shadow_color = Color(colors.face.darkened(0.75),0.32)
+	sheet.shadow_size = 9
+	if screen == "pause" and not _contrast:
+		sheet.bg_color = Color(colors.face,0.86)
+	_panel.draw_style_box(sheet,Rect2(10,14,width-20,_sheet_bottom-14))
+	if screen == "pause": _draw_pause_header(colors,width)
+	# The crest identifies the page. Only the existing JourneySeal awards
+	# the saved finale, and it retains its own playback and motion settings.
+	var at := Vector2(49,56)
+	_panel.draw_circle(at,21,Color(colors.accent,0.10),true,-1,true)
+	_panel.draw_arc(at,22,0.15*PI,1.8*PI,60,colors.accent,1.5,true)
+	_panel.draw_arc(at,18,1.48*PI,2.45*PI,36,colors.seam,1.0,true)
+	_panel.draw_circle(at+Vector2(21,-6),2.4,colors.leaf,true,-1,true)
+	var icon := "pause" if screen=="pause" else "arch"
+	_panel.draw_texture_rect(Palette.white_icon(Tokens.icon(icon)),Rect2(at-Vector2.ONE*14,Vector2.ONE*28),false,colors.ink)
+	var mid := Vector2(width*0.5,91)
+	_panel.draw_line(Vector2(28,91),mid-Vector2(8,0),colors.seam,1,true)
+	_panel.draw_line(mid+Vector2(8,0),Vector2(width-28,91),colors.seam,1,true)
+	_panel.draw_colored_polygon(PackedVector2Array([mid+Vector2.LEFT*4,mid+Vector2.UP*3,
+		mid+Vector2.RIGHT*4,mid+Vector2.DOWN*3]),colors.accent)
+	# Use the inherited multiline label so the complete announcement and
+	# screen-reader order are unchanged. The last line is the save result.
+	var line := _subtitle.get_line_height()
+	var y := _subtitle.position.y+line*0.5
+	_panel.draw_texture_rect(Palette.white_icon(Tokens.icon("steps")),Rect2(29,y-10,20,20),false,colors.accent)
+	if screen!="complete": return
+	var saved: bool = _data.get("saved",false)
+	var tint: Color = colors.accent if saved else RETRY_INK
+	if _contrast: tint = colors.ink
+	y += (_subtitle.get_line_count()-1)*(line+_subtitle.get_theme_constant("line_spacing"))
+	var band := Tokens.flat(Color(tint,0.10 if saved else 0.16))
+	band.set_corner_radius_all(7)
+	_panel.draw_style_box(band,Rect2(24,y-15,width-48,30))
+	var sign := Palette.white_icon(Tokens.icon("check" if saved else "reset"))
+	_panel.draw_texture_rect(sign,Rect2(28,y-11,22,22),false,tint)
+
+func _draw_pause_header(colors: Dictionary, width: float) -> void:
+	# Mirror the HUD's world symbol, using the same bundled Lucide artwork.
+	var key := "sun" if _world_layer == 0 else "moon"
+	if not _pause_icons.has(key):
+		var image := Image.new()
+		if image.load_svg_from_string(WorldGlyphs.SVG[key].replace("currentColor","#ffffff"),3.0) == OK:
+			_pause_icons[key] = ImageTexture.create_from_image(image)
+	if _pause_icons.has(key):
+		_panel.draw_texture_rect(_pause_icons[key],Rect2(width-112,46,20,20),false,colors.accent)
+	if _input_hints:
+		var band := Tokens.flat(Color(colors.accent,0.10))
+		band.set_corner_radius_all(7)
+		_panel.draw_style_box(band,_footnote.get_rect())
+	if not _contrast:
+		var clear := Color(colors.accent,0)
+		_panel.draw_polyline_colors(PackedVector2Array([Vector2(27,15),Vector2(74,15),Vector2(width-27,15)]),
+			PackedColorArray([clear,Color(colors.accent,0.55),clear]),1.2,true)
+
+# Only pause rows use this finish. Native Button input, focus neighbours,
+# press displacement and cancellation of both tweens stay with MenuRow.
+class PauseRow extends MenuRow:
+	func _animate_press(value: float, seconds: float) -> void:
+		super._animate_press(value,seconds)
+		_canvas.queue_redraw()
+
+	func _draw_row() -> void:
+		var colors := presentation_colors
+		var unit := clampf(scale_unit,0.8,1.3)
+		var focused := has_focus() and not disabled
+		var hovered := is_hovered() and not disabled
+		var held := get_draw_mode() in [Button.DRAW_PRESSED,Button.DRAW_HOVER_PRESSED]
+		var focus := maxf(_focus_amount,0.4 if focused else 0.0)
+		var centre := Vector2(31*unit,size.y*0.5+_press_amount)
+		var accent: Color = colors.accent
+		if focused or hovered or held:
+			# Reserve the outline and the solid icon for the action Enter
+			# will activate, even when the pointer rests on a different row.
+			var fill := 0.08*focus if focused else 0.07
+			if held: fill = 0.15
+			var band := Tokens.flat(Color(accent,fill))
+			band.set_corner_radius_all(10)
+			if focused:
+				band.set_border_width_all(2 if held else 1)
+				band.border_color = colors.ink if held else accent
+			_canvas.draw_style_box(band,Rect2(Vector2.ZERO,size).grow(-1))
+		if focus > 0.001:
+			_draw_wash(unit,0.62*focus)
+			_draw_orbit(centre,unit,accent,focus)
+		var ink: Color = colors.ink if hovered else colors.secondary
+		var rim: Color = accent if focused or hovered else colors.seam
+		var radius := 19.0*unit
+		_canvas.draw_circle(centre,radius,accent if focused else colors.edge,true,-1,true)
+		_canvas.draw_arc(centre,radius,0,TAU,48,rim,1.25*unit,true)
+		_canvas.draw_arc(centre,radius-3*unit,3.5,5.3,22,Color(colors.ink,0.46),unit,true)
+		if focused:
+			ink = Color(colors.face,1.0)
+			_draw_glint(Vector2(size.x-20*unit,centre.y),unit*focus,accent)
+		if glyph:
+			var extent := Vector2.ONE*25*unit
+			_canvas.draw_texture_rect(Palette.white_icon(glyph),Rect2(centre-extent*0.5,extent),false,ink)
+
+# A passive overlay keeps native button text, press handlers and focus geometry.
+class PreviewMark extends Control:
+	var button: Button
+	var role: int
+	var palette: Dictionary
+	var reduced := false
+	var amount := 0.0
+	var motion: Tween
+
+	func _init(owner_button: Button, index: int) -> void:
+		button = owner_button
+		role = index
+		name = "PreviewMark"
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		focus_mode = Control.FOCUS_NONE
+		for event in [button.mouse_entered, button.mouse_exited, button.focus_entered,
+				button.focus_exited, button.visibility_changed, button.button_down, button.button_up]:
+			event.connect(_refresh)
+
+	func configure(colors: Dictionary, quiet: bool) -> void:
+		palette = colors
+		reduced = quiet
+		_refresh()
+
+	func _refresh() -> void:
+		if not is_inside_tree(): return
+		var active := button.is_visible_in_tree() and (button.is_hovered() or button.has_focus())
+		var target := 1.0 if active else 0.0
+		if motion and motion.is_valid(): motion.kill()
+		if reduced or not button.is_visible_in_tree() or is_equal_approx(amount,target):
+			_set_amount(target)
+		else:
+			motion = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			motion.tween_method(_set_amount, amount, target, 0.16)
+
+	func _set_amount(value: float) -> void:
+		amount = value
+		queue_redraw()
+
+	func _draw() -> void:
+		if palette.is_empty(): return
+		var tint: Color = palette.accent
+		if role == 4:
+			# Leave the Host's steps icon, text and focus border intact.
+			var end := Vector2(size.x - 23 + 5 * amount, size.y * 0.5)
+			draw_line(end-Vector2(27 + 5 * amount,0), end, tint, 1.4, true)
+			draw_polyline(PackedVector2Array([end-Vector2(6,6),end,end-Vector2(6,-6)]),tint,1.6,true)
+			draw_circle(end-Vector2(33 + 5 * amount,0),2.0,palette.leaf,true,-1,true)
+			return
+		if button.get_draw_mode() in [Button.DRAW_PRESSED, Button.DRAW_HOVER_PRESSED]: tint = Color(palette.face,1.0)
+		var center := Vector2(24,12)
+		draw_set_transform(center, (amount * 0.22 if role == 0 else 0.0), Vector2.ONE * (1.0 + 0.09 * amount))
+		match role:
+			0:
+				draw_circle(Vector2.ZERO,3.15,tint,false,1.35,true)
+				for i in 8:
+					var ray := Vector2.from_angle(i*PI/4)
+					draw_line(ray*4.7,ray*6.5,tint,1.25,true)
+			1:
+				draw_arc(Vector2.ZERO,5.0,-1.48,-6.36,24,tint,1.4,true)
+				draw_arc(Vector2(2.6,-2.6),4.7,1.2,3.52,20,tint,1.6,true)
+				draw_circle(Vector2(3.5,-3.5),1.25,tint,true,-1,true)
+			2:
+				draw_arc(Vector2.ZERO,5.4,-0.3,4.78,24,tint,1.6,true)
+				draw_polyline(PackedVector2Array([Vector2(-1,-7),Vector2(3,-5),Vector2(-1,-2)]),tint,1.5,true)
+			3:
+				draw_set_transform(center, -0.35 - 0.14 * amount)
+				draw_rect(Rect2(-4.5,-4.5,9,9),tint,false,1.5,true)
+				draw_set_transform(center)
+				draw_line(Vector2(-7,7),Vector2(7,7),tint,1,true)
+
+func _mark(button: Button, role: int, colors: Dictionary) -> void:
+	var mark := button.get_node_or_null("PreviewMark") as PreviewMark
+	if not mark:
+		mark = PreviewMark.new(button,role)
+		button.add_child(mark)
+		mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mark.configure(colors,_reduced_motion)
+
 func _style_toolbar(colors: Dictionary) -> void:
+	for row in get_tree().get_nodes_in_group(MenuRow.FLOATING_SHORTCUT):
+		if get_parent().is_ancestor_of(row): _mark(row,4,colors)
 	# Keep selection inside the circle and keyboard focus outside it. A pointer
 	# over a selected world must not fall back to the theme's rectangular hover.
 	var normal := _disc(colors.face,colors.seam)
@@ -454,9 +735,12 @@ func _style_toolbar(colors: Dictionary) -> void:
 	focus.set_corner_radius_all(28)
 	for button in _toolbar.get_children():
 		button.disabled = not _toolbar.visible
+		button.add_theme_font_override("font",Tokens.font(false,550))
+		button.add_theme_font_size_override("font_size",19)
+		_mark(button,button.get_index(),colors)
 		if not button.toggle_mode:
 			button.tooltip_text = "已减少动态效果" if _reduced_motion else ("轻轻转身" if button.get_index() == 2 else "轻轻侧倾")
-			button.modulate.a = 0.68 if _reduced_motion and not _contrast else 1.0
+			button.modulate.a = 0.84 if _reduced_motion and not _contrast else 1.0
 		if button.toggle_mode:
 			button.set_pressed_no_signal(button == world_buttons[_world_layer])
 		button.add_theme_stylebox_override("normal",normal)
@@ -469,6 +753,7 @@ func _style_toolbar(colors: Dictionary) -> void:
 
 func _disc(fill: Color, rim: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
+	style.content_margin_top = 15.0
 	style.bg_color = fill
 	style.border_color = rim
 	style.set_border_width_all(1)

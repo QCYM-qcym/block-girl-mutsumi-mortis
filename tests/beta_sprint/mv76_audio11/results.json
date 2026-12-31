@@ -1,0 +1,454 @@
+[
+  {
+    "evidence": "mv76-audio11-quick01",
+    "process": {
+      "mode": "short",
+      "head": "b73513ff793bdd1566a3caf46b15dcd70c02aec7",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 50,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 0
+    },
+    "peak": -22.02,
+    "idle_fx": -200.0,
+    "idle_errors": 0,
+    "idle_error": -123.57,
+    "origin": 12354,
+    "loops": [],
+    "menu_restarted": true,
+    "ui": [
+      [
+        102400,
+        -200.0,
+        -200.0
+      ],
+      [
+        131072,
+        -200.0,
+        -200.0
+      ],
+      [
+        172032,
+        -35.24,
+        -200.0
+      ],
+      [
+        548864,
+        -35.24,
+        -200.0
+      ],
+      [
+        548864,
+        -35.24,
+        -200.0
+      ]
+    ],
+    "pause": [
+      {
+        "label": "L01_inner",
+        "tail_ms": 11.6,
+        "silent_peak": -200.0,
+        "blend": 0.15384,
+        "heads": [
+          [
+            "music_surface",
+            92.88
+          ],
+          [
+            "music_inner",
+            92.88
+          ],
+          [
+            "sfx_world_shift",
+            92.88
+          ]
+        ],
+        "settled_fx": -200.0
+      },
+      {
+        "label": "L01_surface",
+        "tail_ms": 11.6,
+        "silent_peak": -200.0,
+        "blend": 0.7436,
+        "exit_fx": -200.0,
+        "menu_peak": -39.38
+      },
+      {
+        "label": "S01_inner",
+        "tail_ms": 11.6,
+        "silent_peak": -200.0,
+        "blend": 1.0,
+        "heads": [
+          [
+            "music_surface",
+            11.61
+          ],
+          [
+            "music_inner",
+            11.61
+          ],
+          [
+            "sfx_world_shift",
+            11.61
+          ]
+        ],
+        "settled_fx": -200.0
+      },
+      {
+        "label": "S01_exit",
+        "tail_ms": 11.6,
+        "silent_peak": -200.0,
+        "blend": 1.0,
+        "exit_fx": -200.0,
+        "menu_peak": -39.19
+      }
+    ]
+  },
+  {
+    "evidence": "mv76-audio11-loop01",
+    "process": {
+      "mode": "long",
+      "head": "b73513ff793bdd1566a3caf46b15dcd70c02aec7",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 49,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 0
+    },
+    "peak": -22.04,
+    "idle_fx": -200.0,
+    "idle_errors": 1,
+    "idle_error": -44.75,
+    "origin": 28738,
+    "loops": [
+      {
+        "seam": 1204738,
+        "deviations": [
+          0
+        ],
+        "count": 1,
+        "seam_values": [
+          0.0,
+          0.0
+        ],
+        "master_values": [
+          0.0,
+          0.0
+        ],
+        "step": -45.02,
+        "error": -44.75,
+        "period_error": null
+      },
+      {
+        "seam": 2380738,
+        "deviations": [],
+        "count": 0,
+        "seam_values": [
+          0.005790655501186848,
+          0.005247951485216618
+        ],
+        "master_values": [
+          0.005790655501186848,
+          0.005247951485216618
+        ],
+        "step": -74.94,
+        "error": -123.78,
+        "period_error": -44.75
+      }
+    ],
+    "menu_restarted": true,
+    "ui": [
+      [
+        2527232,
+        -200.0,
+        -200.0
+      ],
+      [
+        2551808,
+        -200.0,
+        -200.0
+      ],
+      [
+        2592768,
+        -35.24,
+        -200.0
+      ],
+      [
+        2969600,
+        -200.0,
+        -200.0
+      ],
+      [
+        2994176,
+        -35.24,
+        -200.0
+      ]
+    ],
+    "pause": [
+      {
+        "label": "L01_inner",
+        "tail_ms": 11.6,
+        "silent_peak": -200.0,
+        "blend": 0.15384,
+        "heads": [
+          [
+            "music_surface",
+            11.61
+          ],
+          [
+            "music_inner",
+            11.61
+          ],
+          [
+            "sfx_world_shift",
+            11.61
+          ]
+        ],
+        "settled_fx": -200.0
+      },
+      {
+        "label": "L01_surface",
+        "tail_ms": 11.6,
+        "silent_peak": -200.0,
+        "blend": 0.7436,
+        "exit_fx": -200.0,
+        "menu_peak": -39.38
+      },
+      {
+        "label": "S01_inner",
+        "tail_ms": 11.6,
+        "silent_peak": -200.0,
+        "blend": 0.164996410256406,
+        "heads": [
+          [
+            "music_surface",
+            104.49
+          ],
+          [
+            "music_inner",
+            104.49
+          ],
+          [
+            "sfx_world_shift",
+            104.49
+          ]
+        ],
+        "settled_fx": -200.0
+      },
+      {
+        "label": "S01_exit",
+        "tail_ms": 11.4,
+        "silent_peak": -200.0,
+        "blend": 1.0,
+        "exit_fx": -200.0,
+        "menu_peak": -39.38
+      }
+    ]
+  },
+  {
+    "evidence": "mv76-audio11-loop02",
+    "process": {
+      "mode": "long",
+      "head": "b73513ff793bdd1566a3caf46b15dcd70c02aec7",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 49,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 0
+    },
+    "peak": -22.05,
+    "idle_fx": -200.0,
+    "idle_errors": 1,
+    "idle_error": -44.75,
+    "origin": 12354,
+    "loops": [
+      {
+        "seam": 1188354,
+        "deviations": [
+          0
+        ],
+        "count": 1,
+        "seam_values": [
+          0.0,
+          0.0
+        ],
+        "master_values": [
+          0.0,
+          0.0
+        ],
+        "step": -45.02,
+        "error": -44.75,
+        "period_error": null
+      },
+      {
+        "seam": 2364354,
+        "deviations": [],
+        "count": 0,
+        "seam_values": [
+          0.005790655501186848,
+          0.005247951485216618
+        ],
+        "master_values": [
+          0.005790655501186848,
+          0.005247951485216618
+        ],
+        "step": -74.94,
+        "error": -123.78,
+        "period_error": -44.75
+      }
+    ],
+    "menu_restarted": true,
+    "ui": [
+      [
+        2514944,
+        -200.0,
+        -200.0
+      ],
+      [
+        2539520,
+        -200.0,
+        -200.0
+      ],
+      [
+        2584576,
+        -35.24,
+        -200.0
+      ],
+      [
+        2961408,
+        -200.0,
+        -200.0
+      ],
+      [
+        2981888,
+        -35.24,
+        -200.0
+      ]
+    ],
+    "pause": [
+      {
+        "label": "L01_inner",
+        "tail_ms": 11.6,
+        "silent_peak": -200.0,
+        "blend": 0.15384,
+        "heads": [
+          [
+            "music_surface",
+            11.61
+          ],
+          [
+            "music_inner",
+            11.61
+          ],
+          [
+            "sfx_world_shift",
+            11.61
+          ]
+        ],
+        "settled_fx": -200.0
+      },
+      {
+        "label": "L01_surface",
+        "tail_ms": 11.6,
+        "silent_peak": -200.0,
+        "blend": 0.7436,
+        "exit_fx": -200.0,
+        "menu_peak": -40.16
+      },
+      {
+        "label": "S01_inner",
+        "tail_ms": 11.6,
+        "silent_peak": -200.0,
+        "blend": 0.162209743589747,
+        "heads": [
+          [
+            "music_surface",
+            11.61
+          ],
+          [
+            "music_inner",
+            11.61
+          ],
+          [
+            "sfx_world_shift",
+            11.61
+          ]
+        ],
+        "settled_fx": -200.0
+      },
+      {
+        "label": "S01_exit",
+        "tail_ms": 11.6,
+        "silent_peak": -200.0,
+        "blend": 1.0,
+        "exit_fx": -200.0,
+        "menu_peak": -39.38
+      }
+    ]
+  },
+  {
+    "evidence": "mv76-audio11-plain01",
+    "process": {
+      "mode": "control",
+      "head": "b73513ff793bdd1566a3caf46b15dcd70c02aec7",
+      "code": 0,
+      "diagnostics": [],
+      "checks": null,
+      "failures": null,
+      "findings": null,
+      "finished": null,
+      "goals": 0
+    },
+    "peak": -31.73,
+    "idle_fx": -200.0,
+    "idle_errors": 1,
+    "idle_error": -44.75,
+    "origin": 66,
+    "loops": [
+      {
+        "seam": 1176066,
+        "deviations": [
+          0
+        ],
+        "count": 1,
+        "seam_values": [
+          0.0,
+          0.0
+        ],
+        "master_values": [
+          0.0,
+          0.0
+        ],
+        "step": -45.02,
+        "error": -44.75,
+        "period_error": null
+      },
+      {
+        "seam": 2352066,
+        "deviations": [],
+        "count": 0,
+        "seam_values": [
+          0.005790655501186848,
+          0.005247951485216618
+        ],
+        "master_values": [
+          0.005790655501186848,
+          0.005247951485216618
+        ],
+        "step": -74.94,
+        "error": -123.78,
+        "period_error": -44.75
+      }
+    ],
+    "menu_restarted": null,
+    "ui": [],
+    "pause": []
+  }
+]

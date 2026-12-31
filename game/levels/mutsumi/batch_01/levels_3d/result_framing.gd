@@ -1,11 +1,14 @@
 extends Node
-## Optional Shell child: L03 completion-only camera translation, no gameplay writes.
+## L03 completion-only orthographic framing. Keep the far road on screen.
 const GAP := 20.0
 var _shell: WeakRef
 var _camera: WeakRef
 var _level: WeakRef
 var _native := Transform3D.IDENTITY
 var _applied := Transform3D.IDENTITY
+var _native_size := 0.0
+var _applied_size := 0.0
+var _layout := Vector3.ZERO
 
 func bind(shell: Node) -> void:
 	if _shell != null and _shell.get_ref() == shell: return
@@ -28,6 +31,9 @@ func _restore() -> void:
 	# overwrite it with the snapshot of the previous completion screen.
 	if is_instance_valid(camera) and camera.transform.is_equal_approx(_applied):
 		camera.transform = _native
+	if is_instance_valid(camera) and is_equal_approx(camera.size, _applied_size):
+		camera.size = _native_size
+	_layout = Vector3.ZERO
 	_sync_backdrop()
 	_camera = null
 	_level = null
@@ -53,29 +59,50 @@ func _process(_delta: float) -> void:
 		_level = weakref(level)
 		_camera = weakref(camera)
 		_native = camera.transform
-	elif not camera.transform.is_equal_approx(_applied):
-		_native = camera.transform # Native layout refreshed after a resize.
-	camera.transform = _native
+		_native_size = camera.size
+	else:
+		if not camera.transform.is_equal_approx(_applied):
+			_native = camera.transform
+			_layout = Vector3.ZERO
+		if not is_equal_approx(camera.size, _applied_size):
+			_native_size = camera.size
+			_layout = Vector3.ZERO
 	var viewport := camera.get_viewport().get_visible_rect().size
 	var shell_size: Vector2 = shell.view.get_viewport().get_visible_rect().size
 	# The supported classic attachment fills the Shell viewport. Fail closed
 	# for an unrelated render-size/embedding contract instead of guessing.
 	if not viewport.is_equal_approx(shell_size):
-		_applied = camera.transform
 		return
 	var left := panel.get_global_rect().end.x + GAP
+	var layout := Vector3(viewport.x, viewport.y, left)
+	if layout.is_equal_approx(_layout): return
+	_layout = layout
+	camera.transform = _native
+	camera.size = _native_size
+	_applied_size = camera.size
 	var safe := Rect2(left, GAP, viewport.x - left - GAP, viewport.y - GAP * 2.0)
 	var rect := _mesh_rect(presenter.actor, camera)
 	var exit_node: Node3D = presenter.mechanisms[level.mover.world].get("exit")
 	if is_instance_valid(exit_node): rect = rect.merge(_mesh_rect(exit_node, camera))
-	if rect.size.x > safe.size.x or rect.size.y > safe.size.y:
-		_applied = camera.transform # No zoom or crop workaround for tiny windows.
+	if safe.size.x <= 0 or safe.size.y <= 0:
+		_applied = camera.transform
 		return
+	var road := rect
+	for asset in presenter.assets:
+		if asset.walkable and asset.node.is_visible_in_tree():
+			road = road.merge(_mesh_rect(asset.node, camera))
+	# The road may pass behind the panel, but the actor and exit must clear it.
+	var scale_needed := maxf(1.0, (road.end.x - rect.position.x) / safe.size.x)
+	scale_needed = maxf(scale_needed, road.size.x / (viewport.x - GAP * 2))
+	scale_needed = maxf(scale_needed, road.size.y / safe.size.y)
+	camera.size = _native_size * scale_needed
+	_applied_size = camera.size
+	var center := viewport * 0.5
+	road = Rect2(center + (road.position - center) / scale_needed, road.size / scale_needed)
+	rect = Rect2(center + (rect.position - center) / scale_needed, rect.size / scale_needed)
 	var shift := Vector2.ZERO
-	if rect.position.x < safe.position.x: shift.x = safe.position.x - rect.position.x
-	elif rect.end.x > safe.end.x: shift.x = safe.end.x - rect.end.x
-	if rect.position.y < safe.position.y: shift.y = safe.position.y - rect.position.y
-	elif rect.end.y > safe.end.y: shift.y = safe.end.y - rect.end.y
+	shift.x = clampf(0.0, maxf(left - rect.position.x, GAP - road.position.x), safe.end.x - road.end.x)
+	shift.y = clampf(0.0, GAP - road.position.y, safe.end.y - road.end.y)
 	var offset := (camera.basis.x * -shift.x + camera.basis.y * shift.y) * camera.size / maxf(viewport.y, 1.0)
 	camera.transform = Transform3D(_native.basis, _native.origin + offset)
 	_applied = camera.transform

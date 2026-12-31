@@ -15,7 +15,7 @@ func update(mover, view, delta: float, rotation_committed: bool) -> void:
 		elif _at_entrance(mover) and not mover.graph.link.active:
 			desired = "Q / E    ·    鼠标左右拖动"
 			rotation_hint_seen = true
-		elif not moved:
+		elif not moved and not _approaching_active_link(mover):
 			desired = "W A S D"
 	# Never fade an obsolete action over a new state. Fade in the current cue.
 	if desired != text:
@@ -25,6 +25,10 @@ func update(mover, view, delta: float, rotation_committed: bool) -> void:
 
 func _at_entrance(mover) -> bool:
 	return definition.link_enabled and mover.cell == definition.link_a
+
+func _approaching_active_link(mover) -> bool:
+	return definition.level_id == "mutsumi_l03" and mover.graph.link.active \
+		and not _at_entrance(mover) and mover.cell not in definition.platform_b_cells
 
 func _wants_shift(mover) -> bool:
 	if mover.cell == definition.goal and mover.world == 1: return true
@@ -54,10 +58,12 @@ func objective(mover, view) -> String:
 		if mover.cell.x > mover.graph.PLATE.x: return "门已在身后，继续寻找出口。"
 		if mover.graph.plate_pressed and mover.graph.door_open: return "踏板已压下，门已打开。"
 		if mover.cell == mover.graph.PLATE and mover.world == 1: return "踏板在表世界响应。这里可以切换世界。"
-		return "门仍关闭，留意圆形踏板与门的变化。"
+		return "门还关着，留意踏板上的菱形标记。"
 	return _context_objective(mover)
 
 func _context_objective(mover) -> String:
+	if _approaching_active_link(mover):
+		return "连接已成立，沿路靠近连接标记。"
 	if definition.level_id == "mutsumi_l03" and mover.cell in definition.platform_b_cells:
 		return "已到达另一端，继续寻找出口。"
 	if _wants_shift(mover) and mover.graph.can_stand(mover.cell,1-mover.world):

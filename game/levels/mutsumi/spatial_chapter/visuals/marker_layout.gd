@@ -2,6 +2,7 @@ extends Node
 ## Presentation-only decluttering of the existing billboard action labels.
 ## Keep a readable screen size without moving anchors or changing Runtime state.
 const MARGIN := 12.0
+const Tokens = preload("res://game/shell/visual_01/tokens.gd")
 var enforce_readability := false
 const GAP := 8.0
 var _host: WeakRef
@@ -14,14 +15,41 @@ class EdgeLeaders extends Node2D:
 		var rim := Color("172e38")
 		var core := Color("f4e6b9")
 		for line in segments:
-			draw_line(line[0], line[1], rim, 3.6, true)
-			draw_line(line[0], line[1], core, 1.6, true)
-			draw_circle(line[1], 4.0, rim, true, -1.0, true)
-			draw_circle(line[1], 2.35, core, true, -1.0, true)
+			draw_line(line[0], line[1], rim, 3.0, true)
+			draw_line(line[0], line[1], core, 1.25, true)
+			draw_circle(line[1], 4.5, rim, true, -1.0, true)
+			draw_arc(line[1], 2.8, 0, TAU, 24, core, 1.4, true)
 
 var _leaders: EdgeLeaders
+var _last_inputs: Array = []
+
+func _invalidate_layout() -> void:
+	_last_inputs.clear()
+
+# Compare exact values, never a hash or an approximate camera angle. Include
+# the previous outputs so a host reset of a surviving label also forces layout.
+func _layout_inputs(camera: Camera3D, actor: Node3D, geometry: Node,
+		labels: Array[Label3D], show_edges: bool) -> Array:
+	var inputs := [camera.global_transform, camera.get_camera_transform(), camera.get_camera_projection(),
+		camera.get_viewport().get_visible_rect(), actor.global_transform,
+		enforce_readability, show_edges, is_instance_valid(_leaders)]
+	for block in geometry.get_children():
+		if block is MeshInstance3D and block.is_visible_in_tree():
+			inputs.append([block.global_transform, block.get_aabb()])
+	for label in labels:
+		var source := label.get_parent() as Node3D
+		var font: Font = label.font if label.font != null else ThemeDB.fallback_font
+		if not font.changed.is_connected(_invalidate_layout):
+			font.changed.connect(_invalidate_layout)
+		inputs.append([label.get_instance_id(), label.is_visible_in_tree(),
+			label.global_transform, label.text, font.get_instance_id(), label.font_size,
+			label.horizontal_alignment, label.vertical_alignment, label.outline_size,
+			label.offset, label.pixel_size, source.global_position if source else null,
+			label.get_parent().get_meta("face_id",""), label.get_parent().get_meta("kind","")])
+	return inputs
 
 func suspend_guides() -> void:
+	_invalidate_layout()
 	# The Shell disables processing immediately, before the next redraw.
 	if is_instance_valid(_leaders):
 		_leaders.hide()
@@ -38,6 +66,7 @@ func _exit_tree() -> void:
 	_restore()
 	_host = null
 func _restore() -> void:
+	_invalidate_layout()
 	if is_instance_valid(_leaders):
 		_leaders.hide()
 		_leaders.queue_free()
@@ -45,22 +74,32 @@ func _restore() -> void:
 	for entry in _originals.values():
 		var label = entry.ref.get_ref()
 		if is_instance_valid(label):
-			label.offset = entry.offset
-			label.pixel_size = entry.pixel_size
+			_reset_label(label, entry)
 	_originals.clear()
+
+func _reset_label(label: Label3D, entry: Dictionary) -> void:
+	label.position = entry.position
+	label.offset = entry.offset
+	label.pixel_size = entry.pixel_size
+	label.font = entry.font
+	label.outline_size = entry.outline
+	label.modulate = entry.ink
+	label.outline_modulate = entry.halo
+
 func _process(_delta: float) -> void:
 	layout_markers()
 
 func layout_markers() -> void:
-	if is_instance_valid(_leaders):
-		_leaders.segments.clear()
-		_leaders.queue_redraw()
 	var host = _host.get_ref() if _host != null else null
-	if not is_instance_valid(host): return
+	if not is_instance_valid(host):
+		suspend_guides()
+		return
 	var camera: Camera3D = host.get("camera")
 	var actor: Node3D = host.get("actor")
 	var geometry: Node = host.get("geometry_root")
-	if not is_instance_valid(camera) or not is_instance_valid(actor) or not is_instance_valid(geometry): return
+	if not is_instance_valid(camera) or not is_instance_valid(actor) or not is_instance_valid(geometry):
+		suspend_guides()
+		return
 	var show_edges: bool = enforce_readability and host.get("lab_id") in [&"perspective_fork_lab", &"rubik_spatial_puzzle_01"] and not host.get("paused")
 	var markers := geometry.get_node_or_null("ActionMarkers")
 	var labels: Array[Label3D] = []
@@ -69,18 +108,45 @@ func layout_markers() -> void:
 			for child in marker.get_children():
 				if child is Label3D and child.billboard == BaseMaterial3D.BILLBOARD_ENABLED:
 					labels.append(child)
+	var inputs := _layout_inputs(camera, actor, geometry, labels, show_edges)
+	if inputs == _last_inputs:
+		return
+	# Only cache a fixed point. A changed offset, size or font must settle
+	# before a later external reset can safely be compared with the snapshot.
+	_last_inputs = []
+	if is_instance_valid(_leaders):
+		_leaders.segments.clear()
+		_leaders.queue_redraw()
 	var alive: Dictionary = {}
+	var inner := false
+	if enforce_readability and host.runtime != null and host.runtime.is_loaded():
+		inner = int(host.runtime.get_state().player.location.layer) == 1
 	for label in labels:
 		var id := label.get_instance_id()
 		alive[id] = true
 		if not _originals.has(id):
-			_originals[id] = {"ref":weakref(label),"offset":label.offset,"pixel_size":label.pixel_size}
+			_originals[id] = {"ref":weakref(label),"position":label.position,"offset":label.offset,"pixel_size":label.pixel_size,
+				"font":label.font,"outline":label.outline_size,
+				"ink":label.modulate,"halo":label.outline_modulate}
+			if enforce_readability:
+				if label.get_parent().get_meta("kind", "") == "SHIFT_GATE":
+					label.position.y = 0.45
+				label.font = Tokens.font(false, 610)
+				# Preserve the authored marker hues. Put the ink on the light
+				# face of the sky and the pale lettering on the dusk face.
+				var accent := label.modulate
+				label.outline_size = 6
+				if inner:
+					label.modulate = accent.lerp(Color("fffaf4"), 0.32)
+					label.outline_modulate = Color("242039")
+				else:
+					label.modulate = accent.darkened(0.67)
+					label.outline_modulate = Color("f4f7ed")
 	for id in _originals.keys():
 		if not alive.has(id):
 			var old = _originals[id].ref.get_ref()
 			if is_instance_valid(old):
-				old.offset = _originals[id].offset
-				old.pixel_size = _originals[id].pixel_size
+				_reset_label(old, _originals[id])
 			_originals.erase(id)
 	labels.sort_custom(func(a,b): return _sort_key(a) < _sort_key(b))
 	var occupied: Array[Rect2] = [_actor_bounds(actor,camera).grow(GAP)]
@@ -111,6 +177,8 @@ func layout_markers() -> void:
 		var source := label.get_parent() as Node3D
 		if show_edges and source != null and source.get_meta("kind","") == "MOVE_EDGE":
 			_connect_edge(source, placed, actor, camera)
+	if inputs == _layout_inputs(camera, actor, geometry, labels, show_edges):
+		_last_inputs = inputs
 
 func _connect_edge(source: Node3D, placed: Rect2, actor: Node3D, camera: Camera3D) -> void:
 	# World anchor comes from the authored edge marker, never from a possible

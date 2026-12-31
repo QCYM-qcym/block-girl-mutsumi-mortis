@@ -3,6 +3,31 @@ extends Node
 ## Observes native events only; never drives actor, Presenter, Runtime or audio.
 const VisualState = preload("res://game/feel/animation/fall_landing/fall_visual_state.gd")
 const LIFETIME := 0.22
+# The unit cube hides radii below 0.5. Start at its rim and let the front
+# decelerate as the Presenter releases compression. Keep normal depth testing.
+const WAVE := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
+uniform vec3 tint : source_color;
+uniform vec3 shade : source_color;
+uniform float progress = 0.0;
+void fragment() {
+	vec2 p = (UV - 0.5) * 2.0;
+	float r = length(p);
+	float aa = max(fwidth(r), 0.005);
+	float travel = 1.0 - pow(1.0 - progress, 2.4);
+	float radius = 0.54 + 0.38 * travel;
+	float d = r - radius;
+	float width = mix(0.027, 0.009, travel);
+	float crest = 1.0 - smoothstep(width, width + aa, abs(d));
+	float wake = 1.0 - smoothstep(0.0, 0.15, abs(d + 0.055));
+	float rim = 1.0 - smoothstep(0.0, 0.055 + aa, abs(d + 0.055));
+	float fade = 1.0 - smoothstep(0.15, 1.0, progress);
+	ALBEDO = mix(shade, tint, crest);
+	ALPHA = (0.69 * crest + 0.14 * wake + 0.17 * rim) * fade;
+}
+"""
+var _material: ShaderMaterial
 const OWNER_META := &"landing_echo_owner"
 var _host: Node
 var _runtime: Object
@@ -75,28 +100,19 @@ func _show_ring(anchor: Vector3, normal: Vector3, world: int) -> void:
 	_clear_ring()
 	_ring = MeshInstance3D.new()
 	_ring.name = "LandingContactEcho"
-	var mesh := ImmediateMesh.new()
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 48:
-		var a := TAU * float(i) / 48.0
-		var b := TAU * float(i + 1) / 48.0
-		var outer_a := Vector3(cos(a), 0, sin(a))
-		var outer_b := Vector3(cos(b), 0, sin(b))
-		for vertex in [outer_a, outer_b, outer_a * 0.92, outer_b, outer_b * 0.92, outer_a * 0.92]:
-			mesh.surface_add_vertex(vertex)
-	mesh.surface_end()
-	_ring.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.albedo_color = Color("8eaaa7") if world == 0 else Color("9393af")
-	material.albedo_color.a = 0.26
-	_ring.material_override = material
+	if _material == null:
+		var shader := Shader.new()
+		shader.code = WAVE
+		_material = ShaderMaterial.new()
+		_material.shader = shader
+	_material.set_shader_parameter("tint", Color("d0fff0") if world == 0 else Color("e6e0ff"))
+	_material.set_shader_parameter("shade", Color("286660") if world == 0 else Color("453d72"))
+	_material.set_shader_parameter("progress", 0.0)
+	_ring.mesh = PlaneMesh.new()
+	_ring.material_override = _material
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_ring)
 	_ring.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, normal)), anchor + normal * 0.012)
-	_ring.scale = Vector3.ONE * 0.23
 	_elapsed = 0.0
 
 func _process(delta: float) -> void:
@@ -109,8 +125,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(_ring) or _host.get("paused"): return
 	_elapsed += maxf(delta, 0.0) if is_finite(delta) else 0.0
 	var progress := clampf(_elapsed / LIFETIME, 0.0, 1.0)
-	_ring.scale = Vector3.ONE * lerpf(0.23, 0.58, progress)
-	_ring.material_override.albedo_color.a = 0.26 * (1.0 - progress) * (1.0 - progress)
+	_material.set_shader_parameter("progress", progress)
 	if progress >= 1.0: _clear_ring()
 
 func _clear_ring() -> void:

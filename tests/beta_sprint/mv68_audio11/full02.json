@@ -1,0 +1,696 @@
+{
+  "mv68-audio11-red01": {
+    "process": {
+      "head": "7081f1f153909c36965335efedac4ad0f5c8eaa4",
+      "code": 0,
+      "diagnostics": [
+        "FAIL: spawn mix before resume spatial_world_shift_gate_lab",
+        "FAIL: stable spawn gains spatial_world_shift_gate_lab"
+      ],
+      "checks": 29,
+      "failures": [
+        "spawn mix before resume spatial_world_shift_gate_lab",
+        "stable spawn gains spatial_world_shift_gate_lab"
+      ],
+      "findings": [],
+      "finished": true,
+      "goals": 1
+    },
+    "observations": [
+      {
+        "level": "spatial_world_shift_gate_lab",
+        "paused_at_commit": true,
+        "spawn": 0,
+        "gains": [
+          [
+            -83.0,
+            -3.0
+          ],
+          [
+            -83.0,
+            -3.0
+          ],
+          [
+            -3.0,
+            -83.0
+          ]
+        ],
+        "same_playbacks": true,
+        "positions": [
+          [
+            3.1724,
+            3.1724
+          ],
+          [
+            3.1724,
+            3.1724
+          ],
+          [
+            4.5656,
+            4.5656
+          ]
+        ]
+      }
+    ]
+  },
+  "mv68-audio11-focus01": {
+    "process": {
+      "head": "7081f1f153909c36965335efedac4ad0f5c8eaa4",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 44,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 1
+    },
+    "observations": [
+      {
+        "level": "spatial_world_shift_gate_lab",
+        "paused_at_commit": true,
+        "spawn": 0,
+        "gains": [
+          [
+            -83.0,
+            -3.0
+          ],
+          [
+            -3.0,
+            -83.0
+          ],
+          [
+            -3.0,
+            -83.0
+          ]
+        ],
+        "same_playbacks": true,
+        "positions": [
+          [
+            3.1724,
+            3.1724
+          ],
+          [
+            3.1724,
+            3.1724
+          ],
+          [
+            4.5656,
+            4.5656
+          ]
+        ]
+      },
+      {
+        "level": "spatial_world_shift_gate_lab",
+        "paused_at_commit": true,
+        "spawn": 0,
+        "gains": [
+          [
+            -83.0,
+            -3.0
+          ],
+          [
+            -3.0,
+            -83.0
+          ],
+          [
+            -3.0,
+            -83.0
+          ]
+        ],
+        "same_playbacks": true,
+        "positions": [
+          [
+            5.8892,
+            5.8892
+          ],
+          [
+            5.8892,
+            5.8892
+          ],
+          [
+            7.3752,
+            7.3752
+          ]
+        ]
+      }
+    ]
+  },
+  "mv68-audio11-full02": {
+    "process": {
+      "head": "7081f1f153909c36965335efedac4ad0f5c8eaa4",
+      "code": 0,
+      "diagnostics": [],
+      "checks": 370,
+      "failures": [],
+      "findings": [],
+      "finished": true,
+      "goals": 14
+    },
+    "observations": [
+      {
+        "level": "spatial_world_shift_gate_lab",
+        "paused_at_commit": true,
+        "spawn": 0,
+        "gains": [
+          [
+            -83.0,
+            -3.0
+          ],
+          [
+            -3.0,
+            -83.0
+          ],
+          [
+            -3.0,
+            -83.0
+          ]
+        ],
+        "same_playbacks": true,
+        "positions": [
+          [
+            3.1724,
+            3.1724
+          ],
+          [
+            3.1724,
+            3.1724
+          ],
+          [
+            4.6585,
+            4.6585
+          ]
+        ]
+      },
+      {
+        "level": "spatial_face_lock_lab",
+        "paused_at_commit": true,
+        "spawn": 0,
+        "gains": [
+          [
+            -3.0,
+            -83.0
+          ],
+          [
+            -3.0,
+            -83.0
+          ],
+          [
+            -3.0,
+            -83.0
+          ]
+        ],
+        "same_playbacks": true,
+        "positions": [
+          [
+            2.9867,
+            2.9867
+          ],
+          [
+            2.9867,
+            2.9867
+          ],
+          [
+            4.3799,
+            4.3799
+          ]
+        ]
+      },
+      {
+        "level": "spatial_rubik_spatial_puzzle_01",
+        "paused_at_commit": true,
+        "spawn": 0,
+        "gains": [
+          [
+            -83.0,
+            -3.0
+          ],
+          [
+            -3.0,
+            -83.0
+          ],
+          [
+            -3.0,
+            -83.0
+          ]
+        ],
+        "same_playbacks": true,
+        "positions": [
+          [
+            5.1229,
+            5.1229
+          ],
+          [
+            5.1229,
+            5.1229
+          ],
+          [
+            6.609,
+            6.609
+          ]
+        ]
+      }
+    ]
+  },
+  "normal_shift": [
+    {
+      "blend": 0.0,
+      "db": [
+        -3.0,
+        -83.0
+      ],
+      "id": "spatial_world_shift_gate_lab",
+      "ids": [
+        "-9223371901395530941",
+        "-9223371901378753723"
+      ],
+      "paused": false,
+      "positions": {
+        "complete": 0.0,
+        "discovery": 0.0,
+        "inner": 4.84426307678223,
+        "menu": 0.0,
+        "surface": 4.84426307678223
+      },
+      "target": 0,
+      "world": 0
+    },
+    {
+      "blend": 0.0,
+      "db": [
+        -3.0,
+        -83.0
+      ],
+      "id": "spatial_world_shift_gate_lab",
+      "ids": [
+        "-9223371901395530941",
+        "-9223371901378753723"
+      ],
+      "paused": false,
+      "positions": {
+        "complete": 0.0,
+        "discovery": 0.0,
+        "inner": 5.12290239334106,
+        "menu": 0.0,
+        "surface": 5.12290239334106
+      },
+      "target": 1,
+      "world": 1
+    },
+    {
+      "blend": 0.188186666666666,
+      "db": [
+        -3.09283924102783,
+        -19.7468662261963
+      ],
+      "id": "spatial_world_shift_gate_lab",
+      "ids": [
+        "-9223371901395530941",
+        "-9223371901378753723"
+      ],
+      "paused": false,
+      "positions": {
+        "complete": 0.0,
+        "discovery": 0.0,
+        "inner": 5.21578216552734,
+        "menu": 0.0,
+        "surface": 5.21578216552734
+      },
+      "target": 1,
+      "world": 1
+    },
+    {
+      "blend": 0.188186666666666,
+      "db": [
+        -3.09283924102783,
+        -19.7468662261963
+      ],
+      "id": "spatial_world_shift_gate_lab",
+      "ids": [
+        "-9223371901395530941",
+        "-9223371901378753723"
+      ],
+      "paused": true,
+      "positions": {
+        "complete": 0.0,
+        "discovery": 0.0,
+        "inner": 5.22739219665527,
+        "menu": 0.0,
+        "surface": 5.22739219665527
+      },
+      "target": 1,
+      "world": 1
+    },
+    {
+      "blend": 1.0,
+      "db": [
+        -83.0,
+        -3.0
+      ],
+      "id": "spatial_world_shift_gate_lab",
+      "ids": [
+        "-9223371901395530941",
+        "-9223371901378753723"
+      ],
+      "paused": false,
+      "positions": {
+        "complete": 0.0,
+        "discovery": 0.0,
+        "inner": 5.87755107879639,
+        "menu": 0.0,
+        "surface": 5.87755107879639
+      },
+      "target": 1,
+      "world": 1
+    }
+  ],
+  "replay_edges": [
+    {
+      "action": "replay",
+      "src": "mutsumi_l01",
+      "dst": "mutsumi_l01",
+      "button_ms": 17926,
+      "after_ms": 18019,
+      "load_and_frame_ms": 21,
+      "retained": [
+        "level",
+        "stream",
+        "playback",
+        "stream",
+        "playback"
+      ],
+      "released_ms": [
+        [
+          "complete",
+          22
+        ]
+      ],
+      "edge": {
+        "master80": 80,
+        "music80": 80,
+        "master60": 170,
+        "music60": 170
+      },
+      "outgoing": [
+        [
+          "music_complete",
+          -3.0
+        ]
+      ],
+      "incoming": [
+        [
+          "music_surface",
+          -83.0
+        ],
+        [
+          "music_inner",
+          -83.0
+        ]
+      ],
+      "settled": [
+        [
+          "music_surface",
+          -3.0
+        ],
+        [
+          "music_inner",
+          -83.0
+        ]
+      ],
+      "goal_ms": 15697,
+      "dwell_ms": 2229,
+      "goal_edge": {
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0
+      },
+      "result_tail": {
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0
+      },
+      "master_blocks_dbfs": [
+        -37.8,
+        -39.2,
+        -53.6,
+        -63.9,
+        -52.8,
+        -49.1,
+        -46.1,
+        -44.5,
+        -43.7,
+        -44.2
+      ],
+      "reused": []
+    },
+    {
+      "action": "replay",
+      "src": "spatial_world_shift_gate_lab",
+      "dst": "spatial_world_shift_gate_lab",
+      "button_ms": 79877,
+      "after_ms": 79970,
+      "load_and_frame_ms": 95,
+      "retained": [
+        "level",
+        "stream",
+        "stream",
+        "playback",
+        "stream",
+        "playback",
+        "stream",
+        "stream"
+      ],
+      "released_ms": [
+        [
+          "complete",
+          96
+        ]
+      ],
+      "edge": {
+        "master80": 80,
+        "music80": 80,
+        "master60": 80,
+        "music60": 80
+      },
+      "outgoing": [
+        [
+          "music_complete",
+          -3.0
+        ]
+      ],
+      "incoming": [
+        [
+          "music_surface",
+          -3.0
+        ],
+        [
+          "music_inner",
+          -83.0
+        ]
+      ],
+      "settled": [
+        [
+          "music_surface",
+          -3.0
+        ],
+        [
+          "music_inner",
+          -83.0
+        ]
+      ],
+      "goal_ms": 77740,
+      "dwell_ms": 2137,
+      "goal_edge": {
+        "master80": 0,
+        "music80": 60,
+        "master60": 0,
+        "music60": 70
+      },
+      "result_tail": {
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0
+      },
+      "master_blocks_dbfs": [
+        -36.3,
+        -37.8,
+        -52.3,
+        -50.0,
+        -49.6,
+        -49.9,
+        -49.9,
+        -49.7,
+        -49.4,
+        -40.7
+      ],
+      "reused": [
+        "music_surface",
+        "music_inner"
+      ]
+    },
+    {
+      "action": "replay",
+      "src": "spatial_face_lock_lab",
+      "dst": "spatial_face_lock_lab",
+      "button_ms": 95945,
+      "after_ms": 96038,
+      "load_and_frame_ms": 106,
+      "retained": [
+        "level",
+        "stream",
+        "stream",
+        "playback",
+        "stream",
+        "playback",
+        "stream",
+        "stream"
+      ],
+      "released_ms": [
+        [
+          "complete",
+          106
+        ]
+      ],
+      "edge": {
+        "master80": 70,
+        "music80": 70,
+        "master60": 80,
+        "music60": 80
+      },
+      "outgoing": [
+        [
+          "music_complete",
+          -3.0
+        ]
+      ],
+      "incoming": [
+        [
+          "music_surface",
+          -3.0
+        ],
+        [
+          "music_inner",
+          -83.0
+        ]
+      ],
+      "settled": [
+        [
+          "music_surface",
+          -3.0
+        ],
+        [
+          "music_inner",
+          -83.0
+        ]
+      ],
+      "goal_ms": 93809,
+      "dwell_ms": 2136,
+      "goal_edge": {
+        "master80": 0,
+        "music80": 60,
+        "master60": 0,
+        "music60": 70
+      },
+      "result_tail": {
+        "master80": 0,
+        "music80": 0,
+        "master60": 0,
+        "music60": 0
+      },
+      "master_blocks_dbfs": [
+        -36.3,
+        -37.8,
+        -52.3,
+        -49.0,
+        -49.2,
+        -49.5,
+        -49.6,
+        -49.9,
+        -49.9,
+        -49.7
+      ],
+      "reused": [
+        "music_surface",
+        "music_inner"
+      ]
+    },
+    {
+      "action": "replay",
+      "src": "spatial_rubik_spatial_puzzle_01",
+      "dst": "spatial_rubik_spatial_puzzle_01",
+      "button_ms": 119165,
+      "after_ms": 119258,
+      "load_and_frame_ms": 156,
+      "retained": [
+        "level",
+        "stream",
+        "stream",
+        "playback",
+        "stream",
+        "playback",
+        "stream",
+        "stream"
+      ],
+      "released_ms": [],
+      "edge": {
+        "master80": 90,
+        "music80": 90,
+        "master60": 100,
+        "music60": 100
+      },
+      "outgoing": [],
+      "incoming": [
+        [
+          "music_surface",
+          -3.0
+        ],
+        [
+          "music_inner",
+          -83.0
+        ]
+      ],
+      "settled": [
+        [
+          "music_surface",
+          -3.0
+        ],
+        [
+          "music_inner",
+          -83.0
+        ]
+      ],
+      "goal_ms": 111734,
+      "dwell_ms": 7431,
+      "goal_edge": {
+        "master80": 80,
+        "music80": 150,
+        "master60": 100,
+        "music60": 160
+      },
+      "result_tail": {
+        "master80": 2470,
+        "music80": 2470,
+        "master60": 2840,
+        "music60": 2840
+      },
+      "master_blocks_dbfs": [
+        -200.0,
+        -200.0,
+        -200.0,
+        -49.4,
+        -49.2,
+        -49.5,
+        -47.5,
+        -47.2,
+        -47.5,
+        -47.9
+      ],
+      "reused": [
+        "music_surface",
+        "music_inner"
+      ]
+    }
+  ]
+}

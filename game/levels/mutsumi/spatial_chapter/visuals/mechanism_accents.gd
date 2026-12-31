@@ -1,15 +1,19 @@
 extends Node
 ## Read-only, surface-bound inlays for the five spatial chapter laboratories.
 ## Gate and camera notches describe authored identity, never move permission.
-## All children and resources are owned here; the Host's rebuilt geometry is untouched.
+## Owns inlays and reversible material passes; Host geometry is untouched.
+
+const STONE = preload("res://game/levels/mutsumi/spatial_chapter/visuals/mechanism_accents.gdshader")
+var _stone_passes: Array = []
 
 const Geometry = preload("res://foundation/spatial/surface_geometry.gd")
+const GateRules = preload("res://foundation/rules/spatial_puzzle_rules.gd")
 const Goal = preload("res://foundation/rules/goal_evaluator.gd")
 # The unchanged Host's round action mark ends at +0.0425 above its anchor.
 const SURFACE_LIFT := 0.048
 const COLORS := {
-	"outline": Color("182e40"), "teal": Color("96dfd6"),
-	"indigo": Color("c0c9f2"), "matched": Color("97e2bc"),
+	"outline": Color("182e40"), "teal": Color("adcec1"),
+	"indigo": Color("aeb4ca"), "matched": Color("90ebc0"), "contact": Color("8edfeb"), "ready": Color("ffda99"),
 	"goal": Color("cef0d6"), "paper": Color("f5f2dd")
 }
 
@@ -25,6 +29,8 @@ var _render_revision := 0
 var _last_failure := ""
 var _bound := false
 var _host_has_runtime := false
+var _changing_lock := false
+var _standing_cube: StringName = &""
 
 
 func _init() -> void:
@@ -72,6 +78,7 @@ func _process(_delta: float) -> void:
 		bind(_host)
 		return
 	_sync_current()
+	_finish_supports()
 
 
 func _on_committed(state: Dictionary) -> void:
@@ -116,7 +123,11 @@ func _sync_current(force: bool = false) -> void:
 
 func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: int) -> void:
 	# Resolve once for this render identity, using the real committed world frames.
-	var resolved: Dictionary = Geometry.snapshot(level, state)
+	var prior_locks: Dictionary = {}
+	if scope == _scope:
+		for record in _records:
+			if record.kind == "FACE_LOCK": prior_locks[record.mechanism_id] = record.display_state
+	var resolved: Dictionary = _host.presentation_geometry(state) if _host.has_method("presentation_geometry") else Geometry.snapshot(level, state)
 	_clear_root()
 	_scope = scope.duplicate(true)
 	_last_commit = count
@@ -124,7 +135,7 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 	if not bool(resolved.get("ok", false)):
 		_last_failure = "INVALID_GEOMETRY"
 		return
-	var goal_result: Dictionary = Goal.is_goal(level, state)
+	var goal_result: Dictionary = _host.presentation_goal(state) if _host.has_method("presentation_goal") else Goal.is_goal(level, state)
 	var completed := bool(goal_result.get("ok", false)) and bool(goal_result.get("is_goal", false))
 	var active_layer: int = int(state.player.location.layer)
 	var anchors: Dictionary = {}
@@ -136,6 +147,9 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 	_root.set_meta(&"mv30_mechanism_accents", true)
 	_root.set_meta(&"kind", "MECHANISM_ACCENTS")
 	_host.add_child(_root)
+	var location: Dictionary = state.player.location
+	_standing_cube = location.cube_id
+	var standing := Geometry.face_id(location.cube_id, location.face)
 	var goal_face: StringName = level.goal.face_id
 	var gate_faces: Dictionary = {}
 	var edge_faces: Dictionary = {}
@@ -148,7 +162,11 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 		if not anchors.has(face): continue
 		var record := {"kind": "SHIFT_GATE", "face_id": face, "gate_id": gate.gate_id, "display_state": "AUTHORED"}
 		var marker: Node3D = _marker(anchors[face], record)
-		var ink := "teal" if active_layer == 0 else "indigo"
+		# Match the Host's contextual gate cue. Never mark a remote gate
+		# from another face or infer eligibility from the current camera.
+		var responding := face == standing and GateRules.gate_rejection(level, state) == 0
+		var gate_key := "gate_contact" if responding else "gate"
+		var ink := "contact" if responding else ("teal" if active_layer == 0 else "indigo")
 		if face == goal_face:
 			marker.position += marker.basis * Vector3(-0.29, 0.0, 0.22)
 			marker.scale = Vector3.ONE * 0.42
@@ -158,8 +176,8 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 			marker.position -= marker.basis * Vector3(cos(angle), 0.0, -sin(angle)) * 0.30
 			marker.scale = Vector3.ONE * 0.42
 		else:
-			_fascia(anchors[face], record, "gate", ink)
-		_symbol(marker, "gate", ink)
+			_fascia(anchors[face], record, gate_key, ink)
+		_symbol(marker, gate_key, ink)
 	var mechanisms: Dictionary = {}
 	for value in level.get("mechanisms", []):
 		var mechanism: Dictionary = value
@@ -174,9 +192,13 @@ func _rebuild(level: Dictionary, state: Dictionary, scope: Dictionary, count: in
 		var record := {"kind": "FACE_LOCK", "face_id": mechanism.face_id, "mechanism_id": lock.mechanism_id,
 			"target_local_face": target, "target_number": target + 1, "display_state": "MATCHED" if matched else "READY", "fascia_panel_count": 4}
 		var marker: Node3D = _marker(anchors[mechanism.face_id], record)
-		_symbol(marker, "lock_matched" if matched else "lock_ready", "matched" if matched else "indigo")
+		_changing_lock = prior_locks.has(lock.mechanism_id) and prior_locks[lock.mechanism_id] != record.display_state
+		if _changing_lock and _has_property(_host, &"_reduced_motion") and _host.get("_reduced_motion"):
+			_changing_lock = false
+		_symbol(marker, "lock_matched" if matched else "lock_ready", "matched" if matched else "ready")
 		_target_number(marker, target + 1)
-		_fascia(anchors[mechanism.face_id], record, "lock_matched" if matched else "lock_ready", "matched" if matched else "indigo", target + 1)
+		_fascia(anchors[mechanism.face_id], record, "lock_matched" if matched else "lock_ready", "matched" if matched else "ready", target + 1)
+	_changing_lock = false
 	var edges: Dictionary = {}
 	for value in level.get("perspective_falls", []):
 		var connection: Dictionary = value
@@ -259,7 +281,7 @@ func _symbol(parent: Node3D, key: String, ink: String, quadrants: Array = [], cu
 		# The road's transparent stone pass and the offset arrow swap depth
 		# order on rotation. Draw this inlay after stone, still depth-tested
 		# against the actor and opaque geometry, below the label layer.
-		if key == "forward": material.render_priority = 1
+		material.render_priority = 1 # All inlays must draw after the stone pass.
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_materials[cache_key] = material
@@ -273,17 +295,31 @@ func _symbol(parent: Node3D, key: String, ink: String, quadrants: Array = [], cu
 	stamp.material_override = _materials[cache_key]
 	stamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(stamp)
+	if _changing_lock and key.begins_with("lock_"):
+		# Settle only the enamel, never the target digit or anchor.
+		stamp.scale = Vector3.ONE * 0.94
+		stamp.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).tween_property(stamp, "scale", Vector3.ONE, 0.24)
 
 
 func _artwork(key: String, ink: String, quadrants: Array, current: int) -> String:
-	var rim := '<g fill="#192e41" stroke="%s" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' % ink
+	var rim := '<g fill="#45545b" stroke="%s" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">' % ink
 	var enamel := '<g fill="none" stroke="%s" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">' % ink
 	match key:
-		"gate":
-			return rim + '<circle r="44"/></g>' + enamel + '<path d="M-31 -12 A33 33 0 0 1 31 -12 M-31 12 A33 33 0 0 0 31 12 M-17 -11 L-6 0 -17 11 M3 -11 L14 0 3 11"/></g>'
+		"gate", "gate_contact":
+			var arcs := '<path d="M-30 -13 A33 33 0 0 1 30 -13 M-30 13 A33 33 0 0 0 30 13"/>'
+			if key == "gate_contact":
+				arcs = '<circle r="33"/><circle r="5" cx="-32" fill="#fff3cf" stroke="none"/><circle r="5" cx="32" fill="#fff3cf" stroke="none"/>'
+			return rim + '<circle r="44"/></g>' + enamel + arcs + '<path d="M-15 -11 L-4 0 -15 11 M4 -11 L15 0 4 11"/></g>'
 		"lock_ready", "lock_matched":
-			var end := "V-6" if key == "lock_matched" else "V-23"
-			return rim + '<path d="M-24 -6 V-21 A24 24 0 0 1 24 -21 %s H10 V-21 A10 10 0 0 0 -10 -21 V-6Z"/>' % end + '<rect x="-33" y="-10" width="66" height="51" rx="9"/></g>' + enamel + '<path stroke-width="5" d="M-17 -6 V-21 A17 17 0 0 1 17 -21 %s"/></g>' % end
+			# Use side catches and an open shackle so the number stays clear.
+			var closed := key == "lock_matched"
+			var end := "V-6" if closed else "V-24"
+			var body := '<rect x="-34" y="-9" width="68" height="51" rx="9"/>'
+			var shackle := '<path fill="none" stroke="#384958" stroke-width="15" d="M-18 -5 V-23 A18 18 0 0 1 18 -23 %s"/>' % end
+			shackle += '<path fill="none" stroke-width="7" d="M-18 -5 V-23 A18 18 0 0 1 18 -23 %s"/>' % end
+			var catches := "M-40 16 H-29 M29 16 H40" if not closed else "M-31 16 H-20 M20 16 H31"
+			var seal := '<path stroke-width="5" d="M-8 -25 L-2 -19 9 -31"/>' if closed else ""
+			return rim + shackle + body + '</g>' + enamel + '<path d="%s"/>' % catches + seal + '</g>'
 		"goal", "goal_completed":
 			var core := '<path fill="%s" d="M0 -13 L13 0 0 13 -13 0Z"/>' % ink if key == "goal_completed" else ""
 			var border := "M-39 -39 H39 V39 H-39Z" if key == "goal_completed" else "M-40 -19 V-40 H-19 M19 -40 H40 V-19 M40 19 V40 H19 M-19 40 H-40 V19"
@@ -366,7 +402,44 @@ func _has_property(object: Object, property: StringName) -> bool:
 	return false
 
 
+func _finish_supports() -> void:
+	if not _binding_is_current() or not _runtime.is_loaded(): return
+	var geometry = _host.get("geometry_root")
+	if not is_instance_valid(geometry): return
+	var level: Dictionary = _runtime.get_level()
+	var special: Dictionary = {}
+	for gate in level.get("shift_gates", []):
+		special[gate.source_face_id] = true
+		special[gate.target_face_id] = true
+	for mechanism in level.get("mechanisms", []): special[mechanism.face_id] = true
+	for block in geometry.get_children():
+		if not block is MeshInstance3D: continue
+		var role: String = block.get_meta("presentation_role", "")
+		if role == "NON_WALKABLE_OCCLUDER": continue
+		var eligible := role in ["FALL_TARGET_SUPPORT", "EXIT_GOAL"]
+		for face in level.faces:
+			if face.cube_id == block.get_meta("cube_id", &"") and face.walkable and special.has(face.face_id): eligible = true
+		if not eligible or not block.material_override is StandardMaterial3D: continue
+		var base: StandardMaterial3D = block.material_override
+		if base.next_pass != null: continue
+		var finish := ShaderMaterial.new()
+		finish.shader = STONE
+		finish.set_shader_parameter("stone_color", Color("c1b582") if role == "FALL_TARGET_SUPPORT" else (Color("9cbfae") if role == "EXIT_GOAL" else Color("8994a8")))
+		# The yellow support role also occurs under a fork. Only depict
+		# actual occupancy, never a predicted destination or allowed move.
+		if role == "FALL_TARGET_SUPPORT":
+			finish.set_shader_parameter("landing", true)
+			finish.set_shader_parameter("occupied", block.get_meta("cube_id") == _standing_cube)
+		base.next_pass = finish
+		_stone_passes.append([weakref(base), finish])
+
+
 func _clear_root(detach: bool = true) -> void:
+	for entry in _stone_passes:
+		var base = entry[0].get_ref()
+		if is_instance_valid(base) and base.next_pass == entry[1]: base.next_pass = null
+	_stone_passes.clear()
+	_standing_cube = &""
 	_records.clear()
 	if not is_instance_valid(_root):
 		_root = null

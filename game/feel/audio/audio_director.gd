@@ -5,6 +5,14 @@ signal diagnostic(issue: String)
 const Policy = preload("res://game/feel/audio/event_policy.gd")
 const MUSIC_CUES := ["menu", "surface", "inner", "discovery", "complete"]
 const SFX_CUES := ["cube_roll", "cube_contact", "edge_lean", "edge_recoil", "fall_start", "fall_whoosh", "landing_impact", "perspective_connect", "perspective_disconnect", "world_shift", "goal", "ui_select", "ui_back"]
+# Leave room for the completion music that starts alongside this one-shot.
+const GOAL_SFX_TRIM_DB := -3.0
+const SHIFT_SFX := "sfx:world_shift"
+const DISCONNECT_SFX := "sfx:perspective_disconnect"
+const DUCK_DB := 6.0
+const DUCK_HOLD := 0.20
+const DUCK_END := DUCK_HOLD + 0.16
+var _duck_elapsed := -1.0
 const BASE_DB := {"Master": 0.0, "Ambience": -12.0, "SFX": -6.0}
 const SETTING_BUSES := {"master": "Master", "music": "Ambience", "sfx": "SFX"}
 var manifest_path := "res://production/experimental/game_feel_01/audio/manifest.json"
@@ -20,8 +28,15 @@ var _paused := false
 var _context := "none"
 var _world := 0
 var _blend := 0.0
-var _menu_gain := 0.0
-var _exploration_gain := 0.0
+# Independent envelopes keep a partial fade-in intact when the destination changes.
+const ENTRY_SECONDS := 0.60
+const CROSSFADE_SECONDS := 0.60
+const SHIFT_SECONDS := 0.65
+const RESULT_RELEASE_SECONDS := 0.26
+const REPLAY_FADE_SECONDS := 0.45
+var _replay_remaining := 0.0
+var _bed := 0.0
+var _exploration_mix := 0.0
 var _epoch := 0
 var _queued: Array[Dictionary] = []
 var _settings := {"master": 1.0, "music": 1.0, "sfx": 1.0, "muted": false}
@@ -87,18 +102,37 @@ func _ready() -> void:
 				stream.loop_end = end
 			player.stream = stream
 			_trims[key] = float(entry.get("gain_db", -6.0))
+			if key == "sfx:goal":
+				_trims[key] += GOAL_SFX_TRIM_DB
 			player.volume_db = _trims[key]
 	_update_music()
 
 func _process(delta: float) -> void:
 	if _paused: return
 	_clock += delta
-	_blend = move_toward(_blend, float(_world), delta / 0.65)
-	_menu_gain = move_toward(_menu_gain, 1.0 if _context == "menu" else 0.0, delta / 0.6)
-	_exploration_gain = move_toward(_exploration_gain, 1.0 if _context == "exploration" else 0.0, delta / 0.6)
+	if _duck_elapsed >= 0.0:
+		_update_shift_duck(delta)
+	if _replay_remaining > 0.0:
+		var result: AudioStreamPlayer = _players["music:complete"]
+		if delta >= _replay_remaining or not result.playing:
+			_stop("music:complete")
+		else:
+			_replay_remaining -= delta
+			_gain("music:complete", smoothstep(0.0, REPLAY_FADE_SECONDS, _replay_remaining))
+	# A loading stall should not consume an entire transition in one gain update.
+	var step := minf(delta, 0.05)
+	if _context == "none":
+		# Hold the outgoing chord and world while the result cue takes over.
+		_bed = move_toward(_bed, 0.0, step / RESULT_RELEASE_SECONDS)
+	else:
+		_bed = move_toward(_bed, 1.0, step / ENTRY_SECONDS)
+		_exploration_mix = move_toward(_exploration_mix, float(_context == "exploration"), step / CROSSFADE_SECONDS)
+		if _context == "exploration":
+			_blend = move_toward(_blend, float(_world), step / SHIFT_SECONDS)
 	_update_music()
-	if _context != "menu" and is_zero_approx(_menu_gain): _stop("music:menu")
-	if _context != "exploration" and is_zero_approx(_exploration_gain):
+	if _bed == 0.0 or _exploration_mix == 1.0:
+		_stop("music:menu")
+	if _bed == 0.0 or _exploration_mix == 0.0:
 		_stop("music:surface")
 		_stop("music:inner")
 
@@ -188,36 +222,74 @@ func cancel(identity: Dictionary) -> void:
 	_stop_identity(identity)
 	_drop_queued(identity)
 
+# Only for an explicit classic result -> replay, immediately before the
+# host routes exploration. Never restart an expired cue or extend a fade.
+func clear_for_classic_replay() -> void:
+	clear_for_result_handoff()
+
+# Preserve only the original, still-playing one-shot. All run identities
+# and queued sounds are retired even when the music crosses this boundary.
+func clear_for_result_handoff() -> void:
+	var result: AudioStreamPlayer = _players.get("music:complete")
+	var keep := not _paused and result != null and result.playing
+	if keep and _replay_remaining == 0.0:
+		_replay_remaining = REPLAY_FADE_SECONDS
+	_clear_players(keep)
+
 func clear() -> void:
+	_clear_players(false)
+
+func _clear_players(keep_result: bool) -> void:
 	_epoch += 1
 	_policy.clear()
-	for key in _players: _stop(key)
+	# A pause and a level unload can arrive in one frame. Serialize the stop
+	# batch with the mixer so a pending pause cannot race playback retirement.
+	# Never resume a paused voice or dispatch any cues while holding the lock.
+	var paused_teardown := _paused and is_inside_tree()
+	if paused_teardown: AudioServer.lock()
+	for key in _players:
+		if keep_result and key == "music:complete": continue
+		_stop(key)
+	if paused_teardown: AudioServer.unlock()
 	_tags.clear()
 	_queued.clear()
 	_context = "none"
-	_menu_gain = 0.0
-	_exploration_gain = 0.0
+	_bed = 0.0
+	_exploration_mix = 0.0
 	_update_music()
 
 func _exit_tree() -> void:
 	clear()
 
-func set_music(context: String, world_id: int = 0) -> void:
+func set_music(context: String, world_id: int = 0, carry_result: bool = false) -> void:
 	if not context in ["none", "menu", "exploration"] or not world_id in [0, 1]:
 		_note("invalid music context/world")
 		return
+	if not carry_result and context != "exploration" and _replay_remaining > 0.0:
+		_stop("music:complete")
 	if _context == context:
 		_world = world_id
 		return
 	_context = context
 	_world = world_id
+	if _bed == 0.0:
+		_exploration_mix = float(context == "exploration")
 	if context == "menu":
 		_start_loop("music:menu")
 	elif context == "exploration":
-		_blend = float(world_id)
+		if _bed == 0.0 or _exploration_mix == 0.0:
+			_blend = float(world_id)
 		# One main-thread batch reaches the same audio mix tick; neither restarts on Shift.
 		_start_loop("music:surface")
 		_start_loop("music:inner")
+	_update_music()
+
+# A reset commits the spawn while both exploration players are paused.
+# Keep the playheads and scene envelope intact. Normal shifts still crossfade.
+func sync_paused_spawn(world_id: int) -> void:
+	if not _paused or _context != "exploration" or world_id not in [0, 1]: return
+	_world = world_id
+	_blend = float(world_id)
 	_update_music()
 
 func _start_loop(key: String) -> void:
@@ -228,20 +300,47 @@ func _start_loop(key: String) -> void:
 		player.stream_paused = _paused
 
 func _update_music() -> void:
-	_gain("music:menu", sin(_menu_gain * PI * 0.5))
-	var common := sin(_exploration_gain * PI * 0.5)
-	_gain("music:surface", cos(_blend * PI * 0.5) * common)
-	_gain("music:inner", sin(_blend * PI * 0.5) * common)
+	# Complementary equal-power pairs. Ease the angle, not the two channels
+	# separately, so reversals preserve the current level and total gain power.
+	var level := smoothstep(0.0, 1.0, _bed)
+	var scene_angle := smoothstep(0.0, 1.0, _exploration_mix) * PI * 0.5
+	var world_angle := smoothstep(0.0, 1.0, _blend) * PI * 0.5
+	var exploration := level * sin(scene_angle)
+	_gain("music:menu", level * cos(scene_angle))
+	_gain("music:surface", exploration * cos(world_angle))
+	_gain("music:inner", exploration * sin(world_angle))
 
 func _gain(key: String, amount: float) -> void:
 	var player: AudioStreamPlayer = _players.get(key)
 	if player != null: player.volume_db = linear_to_db(maxf(0.0001, amount)) + _trims[key]
+
+# Only the Shift already sounding when Disconnect starts yields space.
+# Player trims are independent of user bus settings and the music envelopes.
+func _restore_shift() -> void:
+	if _duck_elapsed < 0.0: return
+	_players[SHIFT_SFX].volume_db = _trims[SHIFT_SFX]
+	_duck_elapsed = -1.0
+
+func _update_shift_duck(delta: float) -> void:
+	_duck_elapsed += delta
+	if _duck_elapsed >= DUCK_END or not _players[SHIFT_SFX].playing or not _players[DISCONNECT_SFX].playing:
+		_restore_shift()
+		return
+	var release := smoothstep(DUCK_HOLD, DUCK_END, _duck_elapsed)
+	_players[SHIFT_SFX].volume_db = _trims[SHIFT_SFX] - DUCK_DB * (1.0 - release)
 
 func _play(key: String, identity: Variant) -> void:
 	var player: AudioStreamPlayer = _players.get(key)
 	if player == null or player.stream == null:
 		_note("unavailable cue: " + key)
 		return
+	if key == "music:complete" and _replay_remaining > 0.0:
+		_stop(key)
+	if key == SHIFT_SFX:
+		_restore_shift()
+	elif key == DISCONNECT_SFX and _players.has(SHIFT_SFX) and _players[SHIFT_SFX].playing:
+		_duck_elapsed = 0.0
+		_players[SHIFT_SFX].volume_db = _trims[SHIFT_SFX] - DUCK_DB
 	_tags[key] = identity.duplicate(true) if identity is Dictionary else identity
 	player.play()
 	player.stream_paused = _paused
@@ -251,7 +350,11 @@ func _play(key: String, identity: Variant) -> void:
 
 func _stop(key: String) -> void:
 	var player: AudioStreamPlayer = _players.get(key)
+	if key == SHIFT_SFX or key == DISCONNECT_SFX: _restore_shift()
 	if player != null: player.stop()
+	if key == "music:complete" and _replay_remaining > 0.0:
+		_replay_remaining = 0.0
+		player.volume_db = _trims[key]
 	_tags.erase(key)
 
 func _stop_identity(identity: Dictionary) -> void:

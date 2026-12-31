@@ -1,0 +1,250 @@
+{
+  "process": {
+    "head": "b90cff71155519c512a0c83b149800dec9a4df35",
+    "code": 0,
+    "diagnostics": [],
+    "checks": 264,
+    "failures": [],
+    "findings": [],
+    "finished": true,
+    "goals": 10
+  },
+  "driver": "Dummy",
+  "version": "4.7.2-stable (official)",
+  "repeated_owner_level_cue_identity": 0,
+  "samples": {
+    "menu": 1,
+    "spawn": 10,
+    "pause": 10,
+    "resume": 10,
+    "mute": 2,
+    "unmute": 2,
+    "result": 10,
+    "return": 1
+  },
+  "counts": {
+    "ui_select": 11,
+    "cube_roll": 67,
+    "cube_contact": 67,
+    "world_shift": 13,
+    "perspective_connect": 6,
+    "perspective_disconnect": 4,
+    "goal": 10,
+    "music:complete": 10,
+    "fall_start": 3,
+    "fall_whoosh": 3,
+    "landing_impact": 3
+  },
+  "levels": [
+    {
+      "id": "mutsumi_l01",
+      "peak_db": {
+        "spawn": -37.59,
+        "pause": -200.0,
+        "resume": -41.25,
+        "mute": -52.78,
+        "unmute": -44.67,
+        "result": -42.38
+      },
+      "longest_quiet_seconds": 0.0,
+      "restarts": 0,
+      "cues": {
+        "cube_roll": 15,
+        "cube_contact": 15,
+        "world_shift": 2,
+        "perspective_connect": 1,
+        "perspective_disconnect": 1,
+        "goal": 1,
+        "music:complete": 1,
+        "ui_select": 1
+      }
+    },
+    {
+      "id": "mutsumi_l02",
+      "peak_db": {
+        "spawn": -49.17,
+        "pause": -200.0,
+        "resume": -50.76,
+        "result": -40.66
+      },
+      "longest_quiet_seconds": 0.0,
+      "restarts": 0,
+      "cues": {
+        "cube_roll": 8,
+        "cube_contact": 8,
+        "world_shift": 2,
+        "goal": 1,
+        "music:complete": 1,
+        "ui_select": 1
+      }
+    },
+    {
+      "id": "mutsumi_l03",
+      "peak_db": {
+        "spawn": -46.71,
+        "pause": -200.0,
+        "resume": -50.37,
+        "result": -40.66
+      },
+      "longest_quiet_seconds": 0.0,
+      "restarts": 0,
+      "cues": {
+        "cube_roll": 6,
+        "cube_contact": 6,
+        "perspective_connect": 1,
+        "perspective_disconnect": 1,
+        "goal": 1,
+        "music:complete": 1,
+        "ui_select": 1
+      }
+    },
+    {
+      "id": "mutsumi_l04",
+      "peak_db": {
+        "spawn": -49.17,
+        "pause": -200.0,
+        "resume": -50.76,
+        "result": -41.1
+      },
+      "longest_quiet_seconds": 0.0,
+      "restarts": 0,
+      "cues": {
+        "cube_roll": 11,
+        "cube_contact": 11,
+        "world_shift": 2,
+        "perspective_connect": 1,
+        "perspective_disconnect": 1,
+        "goal": 1,
+        "music:complete": 1,
+        "ui_select": 1
+      }
+    },
+    {
+      "id": "mutsumi_l05",
+      "peak_db": {
+        "spawn": -47.04,
+        "pause": -200.0,
+        "resume": -50.37,
+        "result": -39.44
+      },
+      "longest_quiet_seconds": 0.0,
+      "restarts": 0,
+      "cues": {
+        "cube_roll": 13,
+        "cube_contact": 13,
+        "world_shift": 4,
+        "perspective_connect": 1,
+        "perspective_disconnect": 1,
+        "goal": 1,
+        "music:complete": 1,
+        "ui_select": 1
+      }
+    },
+    {
+      "id": "spatial_world_shift_gate_lab",
+      "peak_db": {
+        "spawn": -49.17,
+        "pause": -200.0,
+        "resume": -52.76,
+        "mute": -42.74,
+        "unmute": -44.97,
+        "result": -41.1
+      },
+      "longest_quiet_seconds": 0.0,
+      "restarts": 0,
+      "cues": {
+        "cube_roll": 2,
+        "cube_contact": 2,
+        "world_shift": 1,
+        "goal": 1,
+        "music:complete": 1,
+        "ui_select": 1
+      }
+    },
+    {
+      "id": "spatial_orientation_loop_lab",
+      "peak_db": {
+        "spawn": -49.17,
+        "pause": -200.0,
+        "resume": -50.76,
+        "result": -41.1
+      },
+      "longest_quiet_seconds": 0.0,
+      "restarts": 0,
+      "cues": {
+        "cube_roll": 2,
+        "cube_contact": 2,
+        "fall_start": 1,
+        "fall_whoosh": 1,
+        "landing_impact": 1,
+        "goal": 1,
+        "music:complete": 1,
+        "ui_select": 1
+      }
+    },
+    {
+      "id": "spatial_face_lock_lab",
+      "peak_db": {
+        "spawn": -49.17,
+        "pause": -200.0,
+        "resume": -50.76,
+        "result": -39.44
+      },
+      "longest_quiet_seconds": 0.0,
+      "restarts": 0,
+      "cues": {
+        "cube_roll": 4,
+        "cube_contact": 4,
+        "perspective_connect": 1,
+        "world_shift": 1,
+        "goal": 1,
+        "music:complete": 1,
+        "ui_select": 1
+      }
+    },
+    {
+      "id": "spatial_perspective_fork_lab",
+      "peak_db": {
+        "spawn": -49.17,
+        "pause": -200.0,
+        "resume": -50.37,
+        "result": -42.38
+      },
+      "longest_quiet_seconds": 0.0,
+      "restarts": 0,
+      "cues": {
+        "fall_start": 1,
+        "fall_whoosh": 1,
+        "landing_impact": 1,
+        "cube_roll": 1,
+        "cube_contact": 1,
+        "goal": 1,
+        "music:complete": 1,
+        "ui_select": 1
+      }
+    },
+    {
+      "id": "spatial_rubik_spatial_puzzle_01",
+      "peak_db": {
+        "spawn": -48.93,
+        "pause": -200.0,
+        "resume": -52.76,
+        "result": -41.1
+      },
+      "longest_quiet_seconds": 0.0,
+      "restarts": 0,
+      "cues": {
+        "cube_roll": 5,
+        "cube_contact": 5,
+        "perspective_connect": 1,
+        "world_shift": 1,
+        "fall_start": 1,
+        "fall_whoosh": 1,
+        "landing_impact": 1,
+        "goal": 1,
+        "music:complete": 1,
+        "ui_select": 1
+      }
+    }
+  ]
+}

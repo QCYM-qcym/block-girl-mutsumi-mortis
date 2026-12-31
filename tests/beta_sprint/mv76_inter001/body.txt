@@ -1,0 +1,118 @@
+var checks := 0
+var failures := []
+var events := []
+var actor
+
+func check(ok, label):
+	checks += 1
+	if not ok:
+		failures.append(label)
+		print("FAIL ",label)
+
+func _initialize():
+	call_deferred("run")
+
+func sample(label):
+	events.append([label,root.mode,root.has_focus(),actor._focused,actor.is_processing(),actor._phase,str(actor._angles),name_of(root.gui_get_focus_owner())])
+	print(events.back())
+
+func interrupt(minimize: bool):
+	var item := root.gui_get_focus_owner()
+	if minimize:
+		root.mode = Window.MODE_MINIMIZED
+		await frames(7)
+		sample("minimized")
+		check(root.mode==Window.MODE_MINIMIZED,"minimized "+section)
+	var automatic: bool = not actor._focused
+	if not automatic and not minimize:
+		root.propagate_notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	sample("native away" if automatic else ("minimized focused" if minimize else "simulated away"))
+	var phase = actor._phase
+	var pose = actor._character.transform
+	await frames(10)
+	sample("after wait")
+	if automatic or not minimize or actor._reduced:
+		check(not actor.is_processing() and phase==actor._phase and pose==actor._character.transform,"suspended "+section)
+	if minimize:
+		root.mode = Window.MODE_WINDOWED
+	if not automatic and not minimize:
+		root.propagate_notification(MainLoop.NOTIFICATION_APPLICATION_FOCUS_IN)
+	await frames(8)
+	sample("back")
+	check(root.mode==Window.MODE_WINDOWED and root.has_focus() and actor._focused,"back "+section)
+	check(item==root.gui_get_focus_owner(),"focus "+section)
+	if view.screen=="main" and not shell.settings_open and not actor._reduced:
+		check(actor.is_processing() and phase<actor._phase,"resumed "+section)
+	await shot(section)
+
+func run():
+	if not out.begins_with("E:/godot/qa/mv76-inter001-") or not OS.get_user_data_dir().replace("\\","/").begins_with(out+"/profile/APPDATA/") or OS.get_cmdline_user_args()!=PackedStringArray(["--shell-save=user://mv76-menu.json"]):
+		quit(2)
+		return
+	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	await scene_changed
+	shell = current_scene
+	view = shell.view
+	host = shell.game_feel
+	ui = host.ui
+	actor = view.backdrop
+	await frames(20)
+	sample("startup")
+	focus("new")
+	await shot("start")
+	for minimize in [false,true]:
+		section = "lean" if minimize else "turn"
+		await click(view._toolbar.get_child(3 if minimize else 2),15)
+		check(actor._angles.length()>0.04,"gesture "+section)
+		sample("before")
+		await interrupt(minimize)
+		await frames(160)
+		check(actor._angles==Vector2.ZERO,"rest "+section)
+	await click(view.world_buttons[1])
+	check(actor._layer==1,"inner")
+	await shot("inner")
+	await click(view.world_buttons[0])
+	await press(KEY_TAB,true)
+	focus("quit")
+	await press(KEY_UP)
+	focus("settings")
+	await press(KEY_ENTER)
+	if modal():
+		section = "settings"
+		await press(KEY_TAB)
+		focus("music")
+		await interrupt(false)
+		await press(KEY_TAB)
+		focus("sfx")
+		await press(KEY_ESCAPE)
+		returned("main")
+	await press(KEY_UP)
+	focus("select")
+	await press(KEY_ENTER)
+	focus(FIRST)
+	if view.screen=="select":
+		section = "select"
+		await interrupt(true)
+		await press(KEY_DOWN)
+		focus("main")
+		await press(KEY_DOWN)
+		focus("settings")
+		await press(KEY_ENTER)
+		if modal():
+			await press(KEY_ESCAPE)
+			returned("select")
+		await press(KEY_ESCAPE)
+	focus("new")
+	await frames(12)
+	check(view.screen=="main" and actor.is_processing(),"menu restored")
+	await shot("returned")
+	await click(view.buttons.settings,8)
+	ui.buttons.reduced_motion.button_pressed = true
+	await click(ui.buttons.apply,12)
+	section = "quiet"
+	var frozen = actor._character.transform
+	await click(view._toolbar.get_child(3),10)
+	await interrupt(true)
+	check(actor._reduced and not actor.is_processing() and frozen==actor._character.transform,"quiet stable")
+	FileAccess.open(out+"/report.json",FileAccess.WRITE).store_string(JSON.stringify({"checks":checks,"failures":failures,"events":events,"shots":shots,"trace":trace,"engine":Engine.get_version_info()},"\t"))
+	shell.call_deferred("request_quit")

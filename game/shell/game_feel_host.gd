@@ -93,6 +93,7 @@ func bind_shell(host: Node) -> void:
 	ui.accessibility_changed.connect(_accessibility)
 	shell.ui_cue_requested.connect(_ui_cue)
 	shell.view.presentation_world_selected.connect(_select_presentation_world)
+	shell.view.preview_accepted.connect(_ui_cue.bind("select"))
 	_build_extra_controls()
 	options=_saved_options();_draft_options=options.duplicate(true)
 	_updating=true;ui.set_accessibility(options);_updating=false
@@ -133,7 +134,10 @@ func _build_extra_controls() -> void:
 	lab_entry.theme=Tokens.theme()
 	lab_entry.custom_minimum_size=Vector2(220,56)
 	ui.add_child(lab_entry)
-	lab_entry.pressed.connect(launch_lab.bind("a"))
+	lab_entry.pressed.connect(func():
+		if shell.settings_open or shell.state != Shell.State.MAIN_MENU: return
+		launch_lab("a")
+		_ui_cue("select"))
 	get_viewport().size_changed.connect(_layout_entry)
 	_layout_entry()
 
@@ -201,6 +205,8 @@ func _save(values: Dictionary) -> void:
 		_apply_values(shell.progress.settings);_route_options(_saved_options())
 		ui.settings_failed(shell.store.last_error)
 		return
+	# Settings persist the whole snapshot, including any pending completion.
+	shell.view.clear_write_error()
 	shell.progress=candidate;shell.dirty=false
 	_apply_values(candidate.settings);_route_options(_draft_options)
 	ui.settings_applied(values)
@@ -215,6 +221,8 @@ func _cancel() -> void:
 	shell.settings_open=false
 	ui._root.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	shell._render_state();shell_state_changed()
+	if not shell._closing_settings_for_quit and shell.state in [Shell.State.MAIN_MENU, Shell.State.LEVEL_SELECT]:
+		_ui_cue("back")
 	_restore_settings_focus.call_deferred()
 
 func _route_options(value: Dictionary) -> void:
@@ -233,45 +241,53 @@ func launch_lab(letter: String) -> void:
 	lab_active=true
 	shell.adapter.enter({"scene":"res://game/shell/game_feel_lab.tscn","adapter":""})
 	if letter!="a": shell.adapter.level.load_map(letter)
+	# Let the menu track cover synchronous scene loading until the lab can play.
+	audio.clear()
 	shell.current_id=""
 	shell._set_state(Shell.State.PLAYING);shell._render_state();shell_state_changed()
 
-func leave_level() -> void:
+func leave_level(keep_menu_audio: bool = false) -> void:
+	var level: Node = shell.adapter.level
+	if is_instance_valid(level) and level.has_signal("presentation_committed") and level.is_connected("presentation_committed", _sync_presentation):
+		level.disconnect("presentation_committed", _sync_presentation)
 	if ui and ui.settings_open: ui.cancel_settings()
 	_bind_runtime(null)
 	_bind_legacy(null)
 	lab_active=false
-	if audio: audio.clear()
+	if audio and not keep_menu_audio: audio.clear()
 
-func shell_state_changed() -> void:
+func shell_state_changed(carry_result: bool = false) -> void:
 	if _closing: return
 	var level: Node=shell.adapter.level
+	# Spatial tweens may commit after this node's frame poll. Match the HUD before draw.
+	if level != null and level.has_signal("presentation_committed") and not level.is_connected("presentation_committed", _sync_presentation):
+		level.connect("presentation_committed", _sync_presentation)
 	var source: Object=level.get_game_feel_runtime() if level!=null and level.has_method("get_game_feel_runtime") else null
 	if level != null and level.has_method("apply_settings"):
 		level.apply_settings(shell.progress.settings)
 	if level != null and level.has_method("apply_accessibility"):
 		level.apply_accessibility(options)
 	_bind_runtime(source)
-	_bind_legacy(level if source==null else null)
+	_bind_legacy(level if source==null else null, carry_result)
 	var paused: bool=shell.state==Shell.State.PAUSED
 	if source: level.set_host_paused(paused)
 	audio.set_paused(paused)
 	if source:
 		if _goal_scope!=_scope: audio.set_music("exploration",source.get_state().player.location.layer)
 		_route_options(options)
-	elif shell.state in [Shell.State.MAIN_MENU,Shell.State.LEVEL_SELECT]: audio.set_music("menu")
+	elif shell.state in [Shell.State.MAIN_MENU,Shell.State.LEVEL_SELECT]: audio.set_music("menu",0,carry_result)
 	elif _legacy_level!=null: _sync_legacy_music()
-	else: audio.set_music("none")
+	else: audio.set_music("none",0,carry_result)
 	lab_entry.visible=shell.state==Shell.State.MAIN_MENU and not shell.settings_open
 	ui.feedback_panel.visible=not paused and not shell.settings_open and not ui.status_label.text.is_empty()
 	_sync_presentation(true)
 
-func _bind_legacy(level: Node) -> void:
+func _bind_legacy(level: Node, carry_result: bool = false) -> void:
 	if level==_legacy_level: return
 	if is_instance_valid(_legacy_level):
 		if _legacy_reset_callback.is_valid() and _legacy_level.controls.reset_requested.is_connected(_legacy_reset_callback):
 			_legacy_level.controls.reset_requested.disconnect(_legacy_reset_callback)
-		audio.clear()
+		if not carry_result: audio.clear()
 	if is_instance_valid(_legacy_audio):
 		if _legacy_callback.is_valid() and _legacy_audio.cue_played.is_connected(_legacy_callback):
 			_legacy_audio.cue_played.disconnect(_legacy_callback)
@@ -311,11 +327,11 @@ func _legacy_cue(cue: String, level: Node, captured_epoch: int) -> void:
 	# Route one voice for these cues; other accepted local mechanism sounds stay intact.
 	_legacy_audio.players[cue].stop()
 
-func prepare_reset() -> void:
+func prepare_reset(keep_result_music: bool = false) -> void:
 	if runtime!=null:
 		_cancel_runtime_audio()
 		audio.set_music("exploration",runtime.get_state().player.location.layer)
-	else: audio.clear()
+	elif not keep_result_music: audio.clear()
 	_goal_scope={}
 
 func _cancel_runtime_audio() -> void:
