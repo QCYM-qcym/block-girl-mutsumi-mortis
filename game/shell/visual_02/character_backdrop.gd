@@ -262,8 +262,8 @@ func set_active(value: bool) -> void:
  _active = value
  _sync_activity()
 
-func request_motion(kind: String) -> void:
- if _reduced or not _can_render(): return
+func request_motion(kind: String) -> bool:
+ if _reduced or not _can_render(): return false
  # Retarget without resetting the current angles or angular velocity.
  if kind == "turn":
   _target = Vector2(deg_to_rad(16.5), 0)
@@ -272,12 +272,13 @@ func request_motion(kind: String) -> void:
   _target = Vector2(0, deg_to_rad(8.0))
   _hold = 0.46
  else:
-  return
+  return false
  # A second tap redirects the current gesture without rewinding its wind-up.
  if _prepare == 0.0 and _angles.is_zero_approx() and _velocity.is_zero_approx():
   _prepare = 0.08
  elif _angles.length() >= 0.001:
   _prepare = 0.0
+ return true
 
 func _reset_motion() -> void:
  _angles = Vector2.ZERO

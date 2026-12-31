@@ -33,6 +33,7 @@ var _grips: Dictionary = {}
 var _switch_icons: Dictionary = {}
 var _sound_status: Label
 var _restored_sound: Label
+var _scroll_pressed := false
 var _presentation_world := 0
 var _presentation_contrast := false
 var _root: Control
@@ -119,6 +120,10 @@ func _build_settings() -> void:
 	_slider_list.add_theme_constant_override("separation",10)
 	fields.add_child(_slider_list)
 	settings_scroll.resized.connect(_fit_fields)
+	settings_scroll.get_v_scroll_bar().gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			_scroll_pressed = event.pressed)
+	get_window().focus_exited.connect(func(): _scroll_pressed = false)
 	for pair in [["master","总音量"],["music","音乐音量"],["sfx","音效音量"],["hint_strength","提示强度"]]:
 		_add_slider(_slider_list,pair[0],pair[1])
 	for pair in [["muted","静音"],["fullscreen","全屏"],["reduced_motion","减少动态效果"]]:
@@ -423,11 +428,11 @@ func _fit_fields() -> void:
 	_slider_list.add_theme_constant_override("separation",clampi(floori(available/gaps),4,10))
 	# ScrollContainer recalculates its page after the resized signal. Only
 	# follow the same focus through this resize, never subsequent wheel input.
-	if not settings_open: return
+	if not settings_open or _scroll_pressed: return
 	var item := get_viewport().gui_get_focus_owner()
 	if not item or not settings_scroll.is_ancestor_of(item): return
 	await get_tree().process_frame
-	if is_inside_tree() and is_instance_valid(item) and item.has_focus():
+	if is_inside_tree() and not _scroll_pressed and is_instance_valid(item) and item.has_focus():
 		_align_settings_focus()
 
 func _align_settings_focus() -> void:
@@ -458,6 +463,8 @@ func _reveal_settings_focus() -> bool:
 	return true
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_scroll_pressed = false
 	# Let pointer scrolling stand. The first edit key only reveals a hidden field.
 	if not settings_open or not event is InputEventKey or not event.pressed: return
 	var key: int = event.keycode if event.keycode!=KEY_NONE else event.physical_keycode
@@ -621,6 +628,7 @@ func cancel_settings() -> void:
 
 func _close_settings() -> void:
 	settings_open = false
+	_scroll_pressed = false
 	_applying = false
 	_set_editable(true)
 	settings_panel.hide()

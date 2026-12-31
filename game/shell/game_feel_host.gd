@@ -93,6 +93,7 @@ func bind_shell(host: Node) -> void:
 	ui.accessibility_changed.connect(_accessibility)
 	shell.ui_cue_requested.connect(_ui_cue)
 	shell.view.presentation_world_selected.connect(_select_presentation_world)
+	shell.view.preview_accepted.connect(_ui_cue.bind("select"))
 	_build_extra_controls()
 	options=_saved_options();_draft_options=options.duplicate(true)
 	_updating=true;ui.set_accessibility(options);_updating=false

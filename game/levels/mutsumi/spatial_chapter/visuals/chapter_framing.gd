@@ -126,15 +126,15 @@ func fit_board(delta: float = 0.0) -> void:
 		if fraction >= 1.0: _release = []
 	var projected := _project_bounds(points, camera.global_basis)
 	var wanted := _fit_height(projected, viewport, safe)
-	# The fork foreshortens sharply midway from west to north. Never zoom
-	# closer than either endpoint, but keep the live fit for wider silhouettes.
-	if host.lab_id in [&"perspective_fork_lab", &"rubik_spatial_puzzle_01"] and state.camera_quadrant == 3:
+	# Opposite diagonals of the fork foreshorten halfway through a turn.
+	# Clamp both directions to the closer endpoint, retaining wider live fits.
+	if host.lab_id in [&"perspective_fork_lab", &"rubik_spatial_puzzle_01"]:
 		var motion: Dictionary = host.get("_camera_motion")
-		if not motion.is_empty() and motion.target.is_equal_approx(View.basis(0)):
+		if not motion.is_empty() and motion.target.is_equal_approx(View.basis(3 - int(state.camera_quadrant))):
 			var parent_basis := camera.get_parent_node_3d().global_basis
-			var west := _project_bounds(points, parent_basis * motion.source)
-			var north := _project_bounds(points, parent_basis * motion.target)
-			wanted = maxf(wanted, minf(_fit_height(west, viewport, safe), _fit_height(north, viewport, safe)))
+			var start := _project_bounds(points, parent_basis * motion.source)
+			var finish := _project_bounds(points, parent_basis * motion.target)
+			wanted = maxf(wanted, minf(_fit_height(start, viewport, safe), _fit_height(finish, viewport, safe)))
 	if not is_finite(wanted) or wanted <= 0.0: return
 	camera.size = wanted
 	_applied_size = wanted

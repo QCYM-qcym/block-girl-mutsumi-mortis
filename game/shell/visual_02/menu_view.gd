@@ -1,5 +1,6 @@
 extends "res://game/shell/visual_01/approved_shell_view.gd"
 ## Presentation only. All actions, catalog state and save gating remain in ApprovedView.
+signal preview_accepted
 signal presentation_world_selected(layer: int)
 const Palette = preload("res://game/shell/visual_02/palette.gd")
 const MenuRow = preload("res://game/shell/visual_02/menu_row.gd")
@@ -218,8 +219,10 @@ func _ready() -> void:
 		button.tooltip_text = "展示表世界" if item[1] == 0 else "展示里世界"
 		button.custom_minimum_size = Vector2(48, 48)
 		button.pressed.connect(func():
+			var changed := _world_layer != int(item[1])
 			set_world_layer(item[1])
-			presentation_world_selected.emit(item[1]))
+			presentation_world_selected.emit(item[1])
+			if changed: preview_accepted.emit())
 		_toolbar.add_child(button)
 		world_buttons.append(button)
 	for item in [["转", "turn"], ["倾", "lean"]]:
@@ -227,7 +230,8 @@ func _ready() -> void:
 		button.text = item[0]
 		button.tooltip_text = "轻轻转身" if item[1] == "turn" else "轻轻侧倾"
 		button.custom_minimum_size = Vector2(48, 48)
-		button.pressed.connect(func(): backdrop.request_motion(item[1]))
+		button.pressed.connect(func():
+			if backdrop.request_motion(item[1]): preview_accepted.emit())
 		_toolbar.add_child(button)
 	var wash := GradientTexture1D.new()
 	wash.gradient = Gradient.new()
