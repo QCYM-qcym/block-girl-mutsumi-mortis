@@ -421,7 +421,14 @@ func _fit_fields() -> void:
 	for inset in _slider_list.get_children():
 		available -= inset.get_combined_minimum_size().y
 	_slider_list.add_theme_constant_override("separation",clampi(floori(available/gaps),4,10))
-	_align_settings_focus.call_deferred()
+	# ScrollContainer recalculates its page after the resized signal. Only
+	# follow the same focus through this resize, never subsequent wheel input.
+	if not settings_open: return
+	var item := get_viewport().gui_get_focus_owner()
+	if not item or not settings_scroll.is_ancestor_of(item): return
+	await get_tree().process_frame
+	if is_inside_tree() and is_instance_valid(item) and item.has_focus():
+		_align_settings_focus()
 
 func _align_settings_focus() -> void:
 	if not settings_open: return
