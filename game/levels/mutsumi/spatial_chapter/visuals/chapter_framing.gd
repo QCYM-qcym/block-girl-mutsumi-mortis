@@ -1,6 +1,7 @@
 extends Node
 ## Optional spatial-chapter framing. Camera basis and all logical geometry stay native.
 const Geometry = preload("res://foundation/spatial/surface_geometry.gd")
+const View = preload("res://foundation/game_feel/view_contract.gd")
 const MAPS := [&"world_shift_gate_lab", &"orientation_loop_lab", &"face_lock_lab", &"perspective_fork_lab", &"rubik_spatial_puzzle_01"]
 const GAP := 12.0
 var _host: WeakRef
@@ -123,14 +124,17 @@ func fit_board(delta: float = 0.0) -> void:
 		# The destination stays fully framed while old-world bounds retire.
 		for point in _release: points.append(Vector3(point).lerp(center, fraction))
 		if fraction >= 1.0: _release = []
-	var projected := Rect2()
-	var first := true
-	for point in points:
-		var local: Vector3 = camera.global_basis.inverse() * Vector3(point)
-		var pixel := Vector2(local.x, local.y)
-		projected = Rect2(pixel, Vector2.ZERO) if first else projected.expand(pixel)
-		first = false
-	var wanted := maxf(projected.size.x * viewport.y / safe.size.x, projected.size.y * viewport.y / safe.size.y)
+	var projected := _project_bounds(points, camera.global_basis)
+	var wanted := _fit_height(projected, viewport, safe)
+	# The fork foreshortens sharply midway from west to north. Never zoom
+	# closer than either endpoint, but keep the live fit for wider silhouettes.
+	if host.lab_id in [&"perspective_fork_lab", &"rubik_spatial_puzzle_01"] and state.camera_quadrant == 3:
+		var motion: Dictionary = host.get("_camera_motion")
+		if not motion.is_empty() and motion.target.is_equal_approx(View.basis(0)):
+			var parent_basis := camera.get_parent_node_3d().global_basis
+			var west := _project_bounds(points, parent_basis * motion.source)
+			var north := _project_bounds(points, parent_basis * motion.target)
+			wanted = maxf(wanted, minf(_fit_height(west, viewport, safe), _fit_height(north, viewport, safe)))
 	if not is_finite(wanted) or wanted <= 0.0: return
 	camera.size = wanted
 	_applied_size = wanted
@@ -144,6 +148,20 @@ func fit_board(delta: float = 0.0) -> void:
 		_shift_camera = camera.transform
 		_shift_size = camera.size
 		_shift_viewport = viewport
+
+func _project_bounds(points: Array, basis: Basis) -> Rect2:
+	var inverse := basis.inverse()
+	var projected := Rect2()
+	var first := true
+	for point in points:
+		var local: Vector3 = inverse * Vector3(point)
+		var pixel := Vector2(local.x, local.y)
+		projected = Rect2(pixel, Vector2.ZERO) if first else projected.expand(pixel)
+		first = false
+	return projected
+
+func _fit_height(bounds: Rect2, viewport: Vector2, safe: Rect2) -> float:
+	return maxf(bounds.size.x * viewport.y / safe.size.x, bounds.size.y * viewport.y / safe.size.y)
 
 func _fallback(host: Node, camera: Camera3D) -> void:
 	camera.size = _native_size
