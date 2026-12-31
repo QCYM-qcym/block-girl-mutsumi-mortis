@@ -9,6 +9,7 @@ var unavailable := false
 var floating_surface := false
 var pause_chip := false
 var _main_action := false
+var compact_detail := ""
 var _hover_amount := 0.0
 
 func _ready() -> void:
@@ -87,6 +88,8 @@ func _layout() -> void:
     _number.add_theme_color_override("font_color",Color(presentation_colors.face,1))
     _detail.add_theme_color_override("font_color",presentation_colors.accent)
  _fit_text(_title,maxi(16,roundi(22*unit)),size.x-left-8)
+ if not compact_detail.is_empty() and _detail.get_theme_font("font").get_string_size(detail,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x > size.x-left-10:
+  _detail.text = compact_detail
  _fit_text(_detail,maxi(16,roundi(16*unit)),size.x-left-8)
  _title.position = Vector2(left,_press_amount)
  _title.size = Vector2(maxf(1,size.x-left-8),size.y if detail.is_empty() else size.y*.59)

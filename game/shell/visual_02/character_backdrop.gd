@@ -348,7 +348,18 @@ func _resize() -> void:
  # Leave room for the outer veil during a tilt on square windows.
  var square := 1.0 - smoothstep(1.0, 1.28, size.x / maxf(size.y, 1.0))
  _camera.size = 4.8 + 0.46 * narrow + 1.72 * square
- _camera.h_offset = -0.32 * square
+ # Project the combined turn/lean silhouette into the space beside the catalog.
+ # Same frame on both pages, including when the catalog is closed.
+ var panel := clampf(size.x * 0.30, 330.0, 440.0)
+ var inset := 11.0
+ var left_extent := 2.34
+ var right_extent := 2.06
+ var available := maxf(size.x - panel - 2.0 * inset, 1.0)
+ _camera.size = maxf(_camera.size, (left_extent + right_extent) * size.y / available)
+ var scale_px := maxf(size.y / _camera.size, 0.001)
+ var center := 0.64 * size.x + 0.32 * square * scale_px
+ var shift := clampf(center, panel + inset + left_extent * scale_px, size.x - inset - right_extent * scale_px) - center
+ _camera.h_offset = -0.32 * square - shift / scale_px
  _camera.v_offset = -0.24 * narrow
  _pose()
 

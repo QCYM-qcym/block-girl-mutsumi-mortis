@@ -18,6 +18,7 @@ var world_buttons: Array[Button] = []
 var _menu_veil: TextureRect
 var _toolbar: HBoxContainer
 var _preview_caption_line := Label.new()
+var _caption_shade := TextureRect.new()
 var _world_layer := 0
 var _contrast := false
 var _reduced_motion := false
@@ -107,6 +108,7 @@ func _present_completion(data: Dictionary) -> void:
 			buttons.next.display_text = "重玩下一关"
 		buttons.next.detail = ("第二章 · " if Chapters.chapter_key(next) == "spatial_01" else "第一章 · ")+str(next.title)
 		buttons.next.tooltip_text = buttons.next.display_text+"\n"+buttons.next.detail
+		buttons.next.compact_detail = str(next.title)
 	var progress := Chapters.completion_status(data)
 	if progress.is_empty(): return
 	# The controller supplies post-Goal progress, never a first-clear event.
@@ -215,6 +217,15 @@ func _ready() -> void:
 		button.custom_minimum_size = Vector2(48, 48)
 		button.pressed.connect(func(): backdrop.request_motion(item[1]))
 		_toolbar.add_child(button)
+	var wash := GradientTexture1D.new()
+	wash.gradient = Gradient.new()
+	wash.gradient.offsets = PackedFloat32Array([0.0,0.54,1.0])
+	wash.gradient.colors = PackedColorArray([Color("10293755"),Color("10293791"),Color("10293700")])
+	_caption_shade.texture = wash
+	_caption_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_caption_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_caption_shade)
+	root.move_child(_caption_shade,_toolbar.get_index())
 	_preview_caption_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_preview_caption_line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_preview_caption_line.add_theme_font_size_override("font_size",16)
@@ -456,6 +467,10 @@ func _layout() -> void:
 		_preview_caption_line.visible = _toolbar.visible
 		_preview_caption_line.position = _toolbar.position + Vector2(248,0)
 		_preview_caption_line.size = Vector2(144,48)
+		_caption_shade.visible = _toolbar.visible and _world_layer == 0
+		_caption_shade.position = Vector2(0,area.y-79)
+		_caption_shade.size = Vector2(640,79)
+		_caption_shade.modulate.a = 1.0 - smoothstep(1.2,1.72,area.x/maxf(area.y,1.0))
 		_preview_caption_line.add_theme_color_override("font_color",colors.ink)
 		_describe_preview()
 
