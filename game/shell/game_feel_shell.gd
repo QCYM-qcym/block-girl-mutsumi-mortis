@@ -8,11 +8,24 @@ var game_feel
 var _closing_settings_for_quit := false
 var _quit_requested := false
 var _classic_replay := false
+var _next_result := false
+var _final_menu := false
 func _ready() -> void:
 	super._ready()
 	game_feel=FeelHost.new();add_child(game_feel);game_feel.bind_shell(self)
 	add_child(result_framing)
 	result_framing.bind(self)
+func start_next_level() -> void:
+	# A failed save returns without entering PLAYING or touching the result.
+	_next_result = state == State.LEVEL_COMPLETE
+	super.start_next_level()
+	_next_result = false
+
+func show_main_menu() -> void:
+	_final_menu = state == State.LEVEL_COMPLETE and catalog.next_id(current_id) == ""
+	super.show_main_menu()
+	_final_menu = false
+
 func start_level(id: String) -> void:
 	# Legacy standalone levels resize their Window in _ready; shared Host owns its viewport.
 	var window:=get_window()
@@ -62,16 +75,20 @@ func _leave_level() -> void:
 	# unload, lab entry and application shutdown still retire all voices.
 	if game_feel:
 		var menu_only := not _quit_requested and adapter.level == null and state in [State.MAIN_MENU, State.LEVEL_SELECT]
-		game_feel.leave_level(menu_only)
+		game_feel.leave_level(menu_only or (_final_menu and not _quit_requested))
 	super._leave_level()
 func _set_state(value: State) -> void:
-	# Next has successfully entered its level. Retire the Shell's result
-	# music before routing playback, leaving the new spatial director alone.
-	if game_feel and state == State.LEVEL_COMPLETE and value == State.PLAYING:
-		if _classic_replay: game_feel.audio.clear_for_classic_replay()
-		else: game_feel.audio.clear()
+	# Consume the intent only on a successful route. Spatial replay keeps
+	# its own paused pair and still retires the Shell cue immediately.
+	var handoff := state == State.LEVEL_COMPLETE and not _quit_requested and (
+		(_next_result and value == State.PLAYING) or (_final_menu and value == State.MAIN_MENU))
+	if game_feel:
+		if handoff: game_feel.audio.clear_for_result_handoff()
+		elif state == State.LEVEL_COMPLETE and value == State.PLAYING:
+			if _classic_replay: game_feel.audio.clear_for_classic_replay()
+			else: game_feel.audio.clear()
 	super._set_state(value)
-	if game_feel: game_feel.shell_state_changed()
+	if game_feel: game_feel.shell_state_changed(handoff)
 func _render_state() -> void:
 	if game_feel and game_feel.lab_active:
 		if state==State.PAUSED: view.show_screen("pause",{"title":"错视实验"})

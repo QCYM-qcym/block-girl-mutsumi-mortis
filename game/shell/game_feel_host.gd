@@ -253,7 +253,7 @@ func leave_level(keep_menu_audio: bool = false) -> void:
 	lab_active=false
 	if audio and not keep_menu_audio: audio.clear()
 
-func shell_state_changed() -> void:
+func shell_state_changed(carry_result: bool = false) -> void:
 	if _closing: return
 	var level: Node=shell.adapter.level
 	# Spatial tweens may commit after this node's frame poll. Match the HUD before draw.
@@ -265,26 +265,26 @@ func shell_state_changed() -> void:
 	if level != null and level.has_method("apply_accessibility"):
 		level.apply_accessibility(options)
 	_bind_runtime(source)
-	_bind_legacy(level if source==null else null)
+	_bind_legacy(level if source==null else null, carry_result)
 	var paused: bool=shell.state==Shell.State.PAUSED
 	if source: level.set_host_paused(paused)
 	audio.set_paused(paused)
 	if source:
 		if _goal_scope!=_scope: audio.set_music("exploration",source.get_state().player.location.layer)
 		_route_options(options)
-	elif shell.state in [Shell.State.MAIN_MENU,Shell.State.LEVEL_SELECT]: audio.set_music("menu")
+	elif shell.state in [Shell.State.MAIN_MENU,Shell.State.LEVEL_SELECT]: audio.set_music("menu",0,carry_result)
 	elif _legacy_level!=null: _sync_legacy_music()
-	else: audio.set_music("none")
+	else: audio.set_music("none",0,carry_result)
 	lab_entry.visible=shell.state==Shell.State.MAIN_MENU and not shell.settings_open
 	ui.feedback_panel.visible=not paused and not shell.settings_open and not ui.status_label.text.is_empty()
 	_sync_presentation(true)
 
-func _bind_legacy(level: Node) -> void:
+func _bind_legacy(level: Node, carry_result: bool = false) -> void:
 	if level==_legacy_level: return
 	if is_instance_valid(_legacy_level):
 		if _legacy_reset_callback.is_valid() and _legacy_level.controls.reset_requested.is_connected(_legacy_reset_callback):
 			_legacy_level.controls.reset_requested.disconnect(_legacy_reset_callback)
-		audio.clear()
+		if not carry_result: audio.clear()
 	if is_instance_valid(_legacy_audio):
 		if _legacy_callback.is_valid() and _legacy_audio.cue_played.is_connected(_legacy_callback):
 			_legacy_audio.cue_played.disconnect(_legacy_callback)

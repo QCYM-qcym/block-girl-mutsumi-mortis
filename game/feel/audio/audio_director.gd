@@ -225,6 +225,11 @@ func cancel(identity: Dictionary) -> void:
 # Only for an explicit classic result -> replay, immediately before the
 # host routes exploration. Never restart an expired cue or extend a fade.
 func clear_for_classic_replay() -> void:
+	clear_for_result_handoff()
+
+# Preserve only the original, still-playing one-shot. All run identities
+# and queued sounds are retired even when the music crosses this boundary.
+func clear_for_result_handoff() -> void:
 	var result: AudioStreamPlayer = _players.get("music:complete")
 	var keep := not _paused and result != null and result.playing
 	if keep and _replay_remaining == 0.0:
@@ -256,11 +261,11 @@ func _clear_players(keep_result: bool) -> void:
 func _exit_tree() -> void:
 	clear()
 
-func set_music(context: String, world_id: int = 0) -> void:
+func set_music(context: String, world_id: int = 0, carry_result: bool = false) -> void:
 	if not context in ["none", "menu", "exploration"] or not world_id in [0, 1]:
 		_note("invalid music context/world")
 		return
-	if context != "exploration" and _replay_remaining > 0.0:
+	if not carry_result and context != "exploration" and _replay_remaining > 0.0:
 		_stop("music:complete")
 	if _context == context:
 		_world = world_id
