@@ -19,6 +19,7 @@ var _menu_veil: TextureRect
 var _toolbar: HBoxContainer
 var _preview_caption_line := Label.new()
 var _caption_shade := TextureRect.new()
+var _showing_write_error := false
 var _world_layer := 0
 var _contrast := false
 var _reduced_motion := false
@@ -139,6 +140,17 @@ func _focus_initial(preferred: String) -> void:
 			_reveal_level(item)
 			return
 	super._focus_initial(preferred)
+
+func set_status(message: String) -> void:
+	_showing_write_error = false
+	super.set_status(message)
+
+func show_write_error(message: String) -> void:
+	_showing_write_error = true
+	super.set_status(message)
+
+func clear_write_error() -> void:
+	if _showing_write_error: set_status("")
 
 func _keep_review_focus() -> void:
 	if screen != "select" or _settings_overlay: return

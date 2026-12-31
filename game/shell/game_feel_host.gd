@@ -205,7 +205,7 @@ func _save(values: Dictionary) -> void:
 		ui.settings_failed(shell.store.last_error)
 		return
 	# Settings persist the whole snapshot, including any pending completion.
-	if shell.dirty: shell.view.set_status("")
+	shell.view.clear_write_error()
 	shell.progress=candidate;shell.dirty=false
 	_apply_values(candidate.settings);_route_options(_draft_options)
 	ui.settings_applied(values)

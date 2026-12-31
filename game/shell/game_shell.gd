@@ -57,7 +57,8 @@ func _can_continue() -> bool:
 
 func _save_progress() -> bool:
 	dirty = not store.save(progress)
-	view.set_status(store.last_error if dirty else "")
+	if dirty: view.show_write_error(store.last_error)
+	else: view.clear_write_error()
 	return not dirty
 
 func request_new_game() -> void:
@@ -78,7 +79,7 @@ func new_game() -> void:
 		view.set_status("第一关尚未注册可运行场景。")
 		return
 	if not store.save(candidate):
-		view.set_status(store.last_error)
+		view.show_write_error(store.last_error)
 		return
 	progress = candidate
 	dirty = false
@@ -98,7 +99,7 @@ func start_level(id: String) -> void:
 	candidate.has_progress = true
 	candidate.recent = id
 	if not store.save(candidate):
-		view.set_status(store.last_error)
+		view.show_write_error(store.last_error)
 		return
 	progress = candidate
 	dirty = false
@@ -196,7 +197,7 @@ func save_settings() -> void:
 	var candidate := progress.duplicate(true)
 	candidate.settings = preview_settings.duplicate(true)
 	if not store.save(candidate):
-		view.set_status(store.last_error)
+		view.show_write_error(store.last_error)
 		return
 	progress = candidate
 	dirty = false
@@ -288,9 +289,11 @@ func handle_shell_input(event: InputEvent) -> bool:
 		candidate.settings.muted = not candidate.settings.get("muted", false)
 		if store.save(candidate):
 			progress = candidate
+			dirty = false
+			view.clear_write_error()
 			Settings.apply(progress.settings, get_window())
 		else:
-			view.set_status(store.last_error)
+			view.show_write_error(store.last_error)
 		return true
 	return false
 

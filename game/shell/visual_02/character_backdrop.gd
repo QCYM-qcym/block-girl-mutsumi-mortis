@@ -8,6 +8,7 @@ var _viewport: SubViewport
 var _stage: Node3D
 var _character: Node3D
 var _camera: Camera3D
+var _camera_home: Vector3
 var _environment: Environment
 var _floor_material: ShaderMaterial
 var _layer := 0
@@ -236,6 +237,7 @@ func _ready() -> void:
  # Move along the optical axis so the ground at the bottom of a square
  # orthographic frame stays beyond the near plane. Projection is unchanged.
  _camera.translate_object_local(Vector3(0, 0, 7))
+ _camera_home = _camera.position
  _camera.current = true
  resized.connect(_resize)
  visibility_changed.connect(_sync_activity)
@@ -364,6 +366,11 @@ func _resize() -> void:
  var shift := clampf(center, panel + inset + left_extent * scale_px, size.x - inset - right_extent * scale_px) - center
  _camera.h_offset = -0.32 * square - shift / scale_px
  _camera.v_offset = -0.24 * narrow
+ # Keep the lower near-plane edge above the ground even on tall windows.
+ # Compute from home each time so repeated resizes cannot accumulate drift.
+ var axis := _camera.basis.z
+ var bottom := _camera_home.y + (_camera.v_offset - _camera.size * 0.5) * _camera.basis.y.y - _camera.near * axis.y
+ _camera.position = _camera_home + axis * maxf(0.0,(0.1-bottom)/axis.y)
  _pose()
 
 func _can_render() -> bool:
