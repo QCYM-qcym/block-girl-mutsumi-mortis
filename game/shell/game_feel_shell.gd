@@ -4,6 +4,7 @@ const FeelHost = preload("res://game/shell/game_feel_host.gd")
 const SpatialLevel = preload("res://game/levels/mutsumi/spatial_chapter/spatial_level.gd")
 const ResultFraming = preload("res://game/levels/mutsumi/batch_01/levels_3d/result_framing.gd")
 var result_framing := ResultFraming.new()
+var pause_framing := preload("res://game/shell/visual_02/pause_framing.gd").new()
 var game_feel
 var _closing_settings_for_quit := false
 var _quit_requested := false
@@ -15,6 +16,12 @@ func _ready() -> void:
 	game_feel=FeelHost.new();add_child(game_feel);game_feel.bind_shell(self)
 	add_child(result_framing)
 	result_framing.bind(self)
+	add_child(pause_framing)
+
+func resume_game() -> void:
+	if state == State.PAUSED and not settings_open: pause_framing.restore()
+	super.resume_game()
+
 func start_next_level() -> void:
 	# A failed save returns without entering PLAYING or touching the result.
 	_next_result = state == State.LEVEL_COMPLETE
@@ -28,6 +35,7 @@ func show_main_menu() -> void:
 
 func start_level(id: String) -> void:
 	# Legacy standalone levels resize their Window in _ready; shared Host owns its viewport.
+	pause_framing.restore()
 	var window:=get_window()
 	var previous_size:=window.size
 	var previous_min:=window.min_size
@@ -45,6 +53,7 @@ func cancel_settings() -> void:
 	else: super.cancel_settings()
 func reset_current() -> void:
 	if state not in [State.PAUSED,State.LEVEL_COMPLETE]: return
+	pause_framing.restore()
 	# Spatial replay rebuilds its own music director. Retire the cue in _set_state.
 	_classic_replay = state == State.LEVEL_COMPLETE and adapter.kind == "p01"
 	if game_feel: game_feel.prepare_reset(_classic_replay or (state == State.LEVEL_COMPLETE and adapter.level is SpatialLevel))
@@ -71,6 +80,7 @@ func _on_setting_preview(key: String,value: Variant) -> void:
 		elif game_feel.ui.buttons.has(key): game_feel.ui.buttons[key].button_pressed=value
 	else: super._on_setting_preview(key,value)
 func _leave_level() -> void:
+	pause_framing.restore()
 	# Menu navigation shares the same music and selection cue. Actual level
 	# unload, lab entry and application shutdown still retire all voices.
 	if game_feel:
