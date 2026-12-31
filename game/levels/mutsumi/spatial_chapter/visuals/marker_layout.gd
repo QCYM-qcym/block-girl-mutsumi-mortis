@@ -78,6 +78,7 @@ func _restore() -> void:
 	_originals.clear()
 
 func _reset_label(label: Label3D, entry: Dictionary) -> void:
+	label.position = entry.position
 	label.offset = entry.offset
 	label.pixel_size = entry.pixel_size
 	label.font = entry.font
@@ -124,10 +125,12 @@ func layout_markers() -> void:
 		var id := label.get_instance_id()
 		alive[id] = true
 		if not _originals.has(id):
-			_originals[id] = {"ref":weakref(label),"offset":label.offset,"pixel_size":label.pixel_size,
+			_originals[id] = {"ref":weakref(label),"position":label.position,"offset":label.offset,"pixel_size":label.pixel_size,
 				"font":label.font,"outline":label.outline_size,
 				"ink":label.modulate,"halo":label.outline_modulate}
 			if enforce_readability:
+				if label.get_parent().get_meta("kind", "") == "SHIFT_GATE":
+					label.position.y = 0.45
 				label.font = Tokens.font(false, 610)
 				# Preserve the authored marker hues. Put the ink on the light
 				# face of the sky and the pale lettering on the dusk face.
